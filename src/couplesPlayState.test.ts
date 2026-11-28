@@ -96,7 +96,7 @@ describe("immediate couple-play STOP", () => {
 
 
 describe("privacy-minimized remote room presence", () => {
-  it("shares only an ephemeral room identifier and consent state", () => {
+  it("shares only an ephemeral room identifier", () => {
     const presence = buildCouplesPlayPresence("ephemeral-room-id");
     expect(presence).toEqual({ participantId: "ephemeral-room-id" });
     expect(Object.keys(presence)).toEqual(["participantId"]);

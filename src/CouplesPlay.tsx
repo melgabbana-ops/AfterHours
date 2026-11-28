@@ -131,7 +131,7 @@ export default function CouplesPlay({ language, onBack }: { language: Language; 
         participantCount: liveParticipants.length,
         partnerPresent: liveParticipants.some(person => person.participantId !== participantId),
         ownConsent: consentRef.current,
-        partnerConsent: liveParticipants.some(person => person.participantId !== participantId && person.consent === true)
+        partnerConsent: false
       })) {
         setStatus("paused");
         setMessage(t("Een start- of hervatverzoek is geweigerd: beide deelnemers moeten aanwezig zijn en instemmen.", "A start or resume request was rejected: both participants must be present and consenting."));
