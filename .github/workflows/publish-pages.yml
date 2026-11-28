@@ -30,6 +30,24 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci --no-audit --no-fund
+      - name: Enforce dependency security audit
+        run: npm audit --audit-level=low
+      - name: Validate service worker syntax
+        run: node --check public/sw.js
+      - name: Validate brand and public visual assets
+        run: npm run check:brand
+      - name: Validate offline app-shell assets
+        run: npm run check:pwa-shell
+      - name: Enforce black and gold visual palette
+        run: npm run check:palette
+      - name: Validate cinematic screen styling
+        run: npm run check:cinematic
+      - name: Validate mobile layout foundations
+        run: npm run check:mobile
+      - name: Audit visual asset resolution
+        run: npm run audit:visuals
+      - name: Validate database migration ledger
+        run: npm run check:migrations
       - name: Run application tests
         run: npm test
       - name: Build production app
