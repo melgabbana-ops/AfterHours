@@ -97,12 +97,12 @@ describe("immediate couple-play STOP", () => {
 
 describe("privacy-minimized remote room presence", () => {
   it("shares only an ephemeral room identifier and consent state", () => {
-    const presence = buildCouplesPlayPresence("ephemeral-room-id", true);
-    expect(presence).toEqual({ participantId: "ephemeral-room-id", consent: true });
-    expect(Object.keys(presence).sort()).toEqual(["consent", "participantId"]);
+    const presence = buildCouplesPlayPresence("ephemeral-room-id");
+    expect(presence).toEqual({ participantId: "ephemeral-room-id" });
+    expect(Object.keys(presence)).toEqual(["participantId"]);
   });
 
   it("rejects a missing ephemeral participant identifier", () => {
-    expect(() => buildCouplesPlayPresence("  ", false)).toThrow("A temporary participant ID is required.");
+    expect(() => buildCouplesPlayPresence("  ")).toThrow("A temporary participant ID is required.");
   });
 });

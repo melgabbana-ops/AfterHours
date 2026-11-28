@@ -48,7 +48,7 @@ export default function CouplesPlay({ language, onBack }: { language: Language; 
   consentRef.current = myConsent;
   connectedRef.current = connected;
   const partnerPresent = participants.some(person => person.participantId !== participantId);
-  const partnerConsented = participants.some(person => person.participantId !== participantId && person.consent === true);
+  const partnerConsented = false; // Consent is never broadcast through the unauthorised public preview channel.
   const ready = mode === "local" ? myConsent && localPartnerConsent : canStartRemotePlay({ connected, serverAuthorized: false, participantCount: participants.length, partnerPresent, ownConsent: myConsent, partnerConsent: partnerConsented });
   const inviteUrl = useMemo(() => {
     const url = new URL(window.location.href);
@@ -156,7 +156,7 @@ export default function CouplesPlay({ language, onBack }: { language: Language; 
           return;
         }
         setConnected(true);
-        await channel.track(buildCouplesPlayPresence(participantId, myConsent));
+        await channel.track(buildCouplesPlayPresence(participantId));
       } else if (state === "CHANNEL_ERROR" || state === "TIMED_OUT" || state === "CLOSED") {
         setConnected(false);
         setMessage(t("Verbinding verbroken. Probeer opnieuw verbinding te maken.", "Connection lost. Try reconnecting."));
@@ -171,9 +171,9 @@ export default function CouplesPlay({ language, onBack }: { language: Language; 
 
   useEffect(() => {
     if (mode === "remote" && connected && channelRef.current) {
-      void channelRef.current.track(buildCouplesPlayPresence(participantId, myConsent));
+      void channelRef.current.track(buildCouplesPlayPresence(participantId));
     }
-  }, [myConsent, name, connected, mode, participantId]);
+  }, [connected, mode, participantId]);
   useEffect(() => {
     if (mode === "remote" && shouldPauseRemotePlay({ connected, active: status === "active", partnerPresent })) {
       setStatus("paused");

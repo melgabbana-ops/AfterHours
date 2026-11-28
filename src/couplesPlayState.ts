@@ -2,14 +2,13 @@ export const ROOM_CODE_LENGTH = 16;
 
 export interface CouplesPlayPresence {
   participantId: string;
-  consent: boolean;
 }
 
 /** Keep public room presence minimal: no account ID, profile name, or other profile data. */
-export function buildCouplesPlayPresence(participantId: string, consent: boolean): CouplesPlayPresence {
+export function buildCouplesPlayPresence(participantId: string): CouplesPlayPresence {
   const ephemeralId = participantId.trim();
   if (!ephemeralId) throw new Error("A temporary participant ID is required.");
-  return { participantId: ephemeralId, consent: consent === true };
+  return { participantId: ephemeralId };
 }
 
 export function normalizeRoomCode(value: string | null | undefined): string {
