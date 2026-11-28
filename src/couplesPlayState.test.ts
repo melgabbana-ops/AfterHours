@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canStartRemotePlay, canResumeRemotePlay, shouldPauseRemotePlay, normalizeRoomCode, ROOM_CODE_LENGTH, stopCouplesPlayImmediately, type CouplesPlayStopChannel } from "./couplesPlayState";
+import { buildCouplesPlayPresence, canStartRemotePlay, canResumeRemotePlay, shouldPauseRemotePlay, normalizeRoomCode, ROOM_CODE_LENGTH, stopCouplesPlayImmediately, type CouplesPlayStopChannel } from "./couplesPlayState";
 
 describe("remote couple play safety", () => {
   const ready = { connected: true, serverAuthorized: true, participantCount: 2, partnerPresent: true, ownConsent: true, partnerConsent: true };
@@ -91,5 +91,18 @@ describe("immediate couple-play STOP", () => {
       "status:stopped",
       "message:Stopped locally",
     ]);
+  });
+});
+
+
+describe("privacy-minimized remote room presence", () => {
+  it("shares only an ephemeral room identifier and consent state", () => {
+    const presence = buildCouplesPlayPresence("ephemeral-room-id", true);
+    expect(presence).toEqual({ participantId: "ephemeral-room-id", consent: true });
+    expect(Object.keys(presence).sort()).toEqual(["consent", "participantId"]);
+  });
+
+  it("rejects a missing ephemeral participant identifier", () => {
+    expect(() => buildCouplesPlayPresence("  ", false)).toThrow("A temporary participant ID is required.");
   });
 });

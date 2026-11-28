@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Copy, Link2, MonitorSmartphone, Pause, Play, ShieldCheck, Users, Wifi, WifiOff } from "lucide-react";
 import { supabase, supabaseConfigured } from "./services/supabase";
-import { canResumeRemotePlay, canStartRemotePlay, shouldPauseRemotePlay, normalizeRoomCode, ROOM_CODE_LENGTH, stopCouplesPlayImmediately } from "./couplesPlayState";
+import { buildCouplesPlayPresence, canResumeRemotePlay, canStartRemotePlay, shouldPauseRemotePlay, normalizeRoomCode, ROOM_CODE_LENGTH, stopCouplesPlayImmediately, type CouplesPlayPresence } from "./couplesPlayState";
 
 type Language = "nl" | "en";
 type Mode = "local" | "remote";
 type PlayStatus = "lobby" | "active" | "paused" | "stopped";
-type PresenceMeta = { [key: string]: unknown; participantId?: string; displayName?: string; consent?: boolean };
+type PresenceMeta = CouplesPlayPresence;
 const prompts = [
   { nl: "Wat heb je vandaag nodig om je op je gemak te voelen?", en: "What do you need today to feel comfortable?" },
   { nl: "Welk signaal gebruiken jullie voor een korte pauze?", en: "What signal will you use for a short pause?" },
@@ -27,11 +27,12 @@ export default function CouplesPlay({ language, onBack }: { language: Language; 
   const [mode, setMode] = useState<Mode>(initialCode ? "remote" : "local");
   const [roomCode, setRoomCode] = useState(initialCode);
   const [joinCode, setJoinCode] = useState(initialCode);
-  const [localParticipantId] = useState(() => crypto.randomUUID());
+
   const [authenticatedUserId, setAuthenticatedUserId] = useState<string | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
-  // Identity hint only. Private-channel RLS is still required for trusted membership.
-  const participantId = authenticatedUserId ?? localParticipantId;
+  // Public room presence uses a fresh, non-account identifier for each auth identity.
+  // Never expose the stable Supabase user ID or the participant name in this channel.
+  const participantId = useMemo(() => crypto.randomUUID(), [authenticatedUserId]);
   const [name, setName] = useState("");
   const [partnerName, setPartnerName] = useState("");
   const [myConsent, setMyConsent] = useState(false);
@@ -155,7 +156,7 @@ export default function CouplesPlay({ language, onBack }: { language: Language; 
           return;
         }
         setConnected(true);
-        await channel.track({ participantId, displayName: name.trim() || t("Deelnemer", "Participant"), consent: myConsent });
+        await channel.track(buildCouplesPlayPresence(participantId, myConsent));
       } else if (state === "CHANNEL_ERROR" || state === "TIMED_OUT" || state === "CLOSED") {
         setConnected(false);
         setMessage(t("Verbinding verbroken. Probeer opnieuw verbinding te maken.", "Connection lost. Try reconnecting."));
@@ -170,7 +171,7 @@ export default function CouplesPlay({ language, onBack }: { language: Language; 
 
   useEffect(() => {
     if (mode === "remote" && connected && channelRef.current) {
-      void channelRef.current.track({ participantId, displayName: name.trim() || t("Deelnemer", "Participant"), consent: myConsent });
+      void channelRef.current.track(buildCouplesPlayPresence(participantId, myConsent));
     }
   }, [myConsent, name, connected, mode, participantId]);
   useEffect(() => {
