@@ -14,7 +14,7 @@ import { isRitualDeckVisible, shouldRevealRitualDraw } from "./ritualDeckAccess"
 import { getRitualDrawHistory } from "./ritualDeckHistory";
 import { isInvitationOwnerAttemptCurrent } from "./invitationOwnerAttempt";
 import { isInvitationAcceptanceAttemptCurrent } from "./invitationAcceptanceAttempt";
-import { consumeInvitationTokenFromUrl } from "./invitationUrl";
+import { buildInvitationDraftUrl, consumeInvitationTokenFromUrl } from "./invitationUrl";
 import {
   enqueuePendingExperienceStop,
   getPendingExperienceStops,
@@ -1819,9 +1819,7 @@ export default function CinematicWorld({
     try {
       const key = "invitation:" + crypto.randomUUID();
       const createdAt = new Date().toISOString();
-      const url = new URL(window.location.href);
-      url.searchParams.set("screen", "cinematic");
-      url.hash = "";
+      const url = new URL(buildInvitationDraftUrl(window.location.href));
       const body = inviteTitle.trim() + "\n\n" + inviteMessage.trim() + "\n\n" + url.toString();
       await persist("invitation", key, { title: inviteTitle.trim(), message: inviteMessage.trim(), createdAt, shareStatus: "draft" }, "secret-sender");
       if (!isOwnerCurrent()) return;

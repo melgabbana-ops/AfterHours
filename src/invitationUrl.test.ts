@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { consumeInvitationTokenFromUrl } from "./invitationUrl";
+import { buildInvitationDraftUrl, consumeInvitationTokenFromUrl } from "./invitationUrl";
 
 describe("invitation URL token handling", () => {
   it("extracts the one-time token and removes it from the URL", () => {
@@ -59,6 +59,22 @@ describe("invitation URL token handling", () => {
     expect(result.token).toBeNull();
     expect(result.hadInviteParameter).toBe(true);
     expect(result.sanitizedUrl).toBe("https://example.test/?screen=cinematic");
+  });
+
+  it("removes incoming bearer tokens before creating a reusable draft invitation URL", () => {
+    const result = buildInvitationDraftUrl(
+      "https://example.test/AfterHours/?invite=query-token&lang=nl#invite=fragment-token"
+    );
+
+    expect(result).toBe("https://example.test/AfterHours/?lang=nl&screen=cinematic");
+    expect(result).not.toContain("query-token");
+    expect(result).not.toContain("fragment-token");
+  });
+
+  it("preserves unrelated query parameters and normalizes the destination screen", () => {
+    expect(buildInvitationDraftUrl(
+      "https://example.test/AfterHours/?screen=old&theme=dark#section"
+    )).toBe("https://example.test/AfterHours/?screen=cinematic&theme=dark");
   });
 
 });

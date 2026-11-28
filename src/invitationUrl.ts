@@ -4,6 +4,15 @@ export interface ConsumedInvitationUrl {
   hadInviteParameter: boolean;
 }
 
+export function buildInvitationDraftUrl(href: string): string {
+  const url = new URL(href);
+  url.searchParams.set("screen", "cinematic");
+  // A reusable draft invitation must never forward an incoming bearer token.
+  url.searchParams.delete("invite");
+  url.hash = "";
+  return url.toString();
+}
+
 /**
  * Read a one-time invitation token from the URL fragment (preferred) or the
  * legacy query parameter, then remove every invite parameter from the URL.
