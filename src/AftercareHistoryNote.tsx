@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useId, useState } from "react";
 import { flushSync } from "react-dom";
 import { BookOpen, LockKeyhole } from "lucide-react";
-import { bindAftercareNoteAutoCollapse } from "./aftercareHistoryPrivacy";
+import { bindAftercareNoteAutoCollapse, isAftercareNoteAvailableForDisclosure } from "./aftercareHistoryPrivacy";
 import {
   hasPrivateSessionNote,
   loadPrivateSessionNote,
@@ -16,15 +16,19 @@ export default function AftercareHistoryNote({ ownerId, sessionId, language }: {
   sessionId: string;
   language: Language;
 }) {
-  const [hasNote, setHasNote] = useState(() => hasPrivateSessionNote(ownerId, sessionId));
+  const disclosureKey = ownerId + ":" + sessionId;
+  const [noteAvailability, setNoteAvailability] = useState(() => ({
+    disclosureKey,
+    available: hasPrivateSessionNote(ownerId, sessionId),
+  }));
   const [openNote, setOpenNote] = useState<{ key: string; note: PrivateSessionNote } | null>(null);
   const disclosureId = useId();
-  const toggleId = `${disclosureId}-toggle`;
-  const contentId = `${disclosureId}-content`;
-  const disclosureKey = `${ownerId}:${sessionId}`;
+  const toggleId = disclosureId + "-toggle";
+  const contentId = disclosureId + "-content";
   // A note from the previous owner/session is never rendered during the first
   // render after props change, even before the cleanup effect runs.
   const note = openNote?.key === disclosureKey ? openNote.note : null;
+  const hasNote = isAftercareNoteAvailableForDisclosure(noteAvailability, disclosureKey);
   const expanded = note !== null;
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
 
@@ -34,8 +38,11 @@ export default function AftercareHistoryNote({ ownerId, sessionId, language }: {
   // itself is loaded only after an explicit user action.
   useEffect(() => {
     closeDisclosure();
-    setHasNote(hasPrivateSessionNote(ownerId, sessionId));
-  }, [ownerId, sessionId, closeDisclosure]);
+    setNoteAvailability({
+      disclosureKey,
+      available: hasPrivateSessionNote(ownerId, sessionId),
+    });
+  }, [ownerId, sessionId, disclosureKey, closeDisclosure]);
 
   // Do not retain unencrypted note text in component state while backgrounded.
   useEffect(() => bindAftercareNoteAutoCollapse(
@@ -58,9 +65,10 @@ export default function AftercareHistoryNote({ ownerId, sessionId, language }: {
       return;
     }
     if (!loaded) {
-      setHasNote(false);
+      setNoteAvailability({ disclosureKey, available: false });
       return;
     }
+    setNoteAvailability({ disclosureKey, available: true });
     setOpenNote({ key: disclosureKey, note: loaded });
   };
 

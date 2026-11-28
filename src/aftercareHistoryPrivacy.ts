@@ -1,6 +1,19 @@
 type VisibilityDocument = Pick<Document, "visibilityState" | "addEventListener" | "removeEventListener">;
 type PageLifecycleWindow = Pick<Window, "addEventListener" | "removeEventListener">;
 
+export interface AftercareNoteAvailability {
+  disclosureKey: string;
+  available: boolean;
+}
+
+/** Do not carry a previous owner's note indicator into a different disclosure. */
+export function isAftercareNoteAvailableForDisclosure(
+  state: AftercareNoteAvailability,
+  disclosureKey: string,
+): boolean {
+  return state.disclosureKey === disclosureKey && state.available;
+}
+
 /**
  * Collapse private aftercare disclosures whenever the page is no longer visible.
  * The initial check uses a normal state update; browser lifecycle events may use

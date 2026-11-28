@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from "vitest";
 import historyNoteSource from "./AftercareHistoryNote.tsx?raw";
-import { bindAftercareNoteAutoCollapse } from "./aftercareHistoryPrivacy";
+import {
+  bindAftercareNoteAutoCollapse,
+  isAftercareNoteAvailableForDisclosure,
+} from "./aftercareHistoryPrivacy";
 
 function createEventHarness() {
   const listeners = new Map<string, Set<EventListener>>();
@@ -48,6 +51,15 @@ function createTargets(initialVisibility: DocumentVisibilityState = "visible") {
 }
 
 describe("aftercare history privacy lock", () => {
+  it("does not carry a previous profile or session note indicator into a new disclosure", () => {
+    const previousDisclosure = { disclosureKey: "owner-a:session-1", available: true };
+
+    expect(isAftercareNoteAvailableForDisclosure(previousDisclosure, "owner-a:session-1")).toBe(true);
+    expect(isAftercareNoteAvailableForDisclosure(previousDisclosure, "owner-b:session-1")).toBe(false);
+    expect(isAftercareNoteAvailableForDisclosure(previousDisclosure, "owner-a:session-2")).toBe(false);
+    expect(isAftercareNoteAvailableForDisclosure({ ...previousDisclosure, available: false }, "owner-a:session-1")).toBe(false);
+  });
+
   it("uses the synchronous collapse callback when the document becomes hidden", () => {
     const targets = createTargets();
     const collapse = vi.fn();
@@ -112,6 +124,7 @@ describe("aftercare history privacy lock", () => {
     expect(historyNoteSource).toContain("bindAftercareNoteAutoCollapse(\n    window,\n    document,");
     expect(historyNoteSource).toContain("const closeDisclosure = useCallback(() => setOpenNote(null), []);");
     expect(historyNoteSource).toContain("closeDisclosure,\n    () => flushSync(closeDisclosure),");
-    expect(historyNoteSource).toContain("[ownerId, sessionId, closeDisclosure]");
+    expect(historyNoteSource).toContain("[ownerId, sessionId, disclosureKey, closeDisclosure]");
+    expect(historyNoteSource).toContain("isAftercareNoteAvailableForDisclosure(noteAvailability, disclosureKey)");
   });
 });
