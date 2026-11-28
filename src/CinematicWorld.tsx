@@ -1,7 +1,7 @@
 import type { KeyboardEvent } from "react";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { bindVaultAutoLock } from "./vaultAutoLock";
-import { createSensoryAudioAttemptGuard } from "./sensoryAudioAttempt";
+import { createSensoryAudioAttemptGuard, shouldStopSensoryAudio } from "./sensoryAudioAttempt";
 import { isExperienceStartAttemptCurrent } from "./experienceStartAttempt";
 import { isExperiencePauseAttemptCurrent } from "./experiencePauseAttempt";
 import { isExperienceResumeAttemptCurrent } from "./experienceResumeAttempt";
@@ -1559,6 +1559,18 @@ export default function CinematicWorld({
       }
     }
   }
+
+  useEffect(() => {
+    const stopOutsideSensorySpace = () => {
+      if (shouldStopSensoryAudio(tab, document.visibilityState === "visible")) {
+        void stopAmbient();
+      }
+    };
+
+    stopOutsideSensorySpace();
+    document.addEventListener("visibilitychange", stopOutsideSensorySpace);
+    return () => document.removeEventListener("visibilitychange", stopOutsideSensorySpace);
+  }, [tab]);
 
   function updateVolume(value: number) {
     setSensoryVolume(value);

@@ -32,3 +32,7 @@ export function createSensoryAudioAttemptGuard() {
     },
   };
 }
+
+export function shouldStopSensoryAudio(activeTab: string, isDocumentVisible: boolean): boolean {
+  return !isDocumentVisible || (activeTab !== "sensory" && activeTab !== "experience");
+}

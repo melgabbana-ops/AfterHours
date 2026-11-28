@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createSensoryAudioAttemptGuard } from "./sensoryAudioAttempt";
+import { createSensoryAudioAttemptGuard, shouldStopSensoryAudio } from "./sensoryAudioAttempt";
 
 describe("Sensory Lab audio attempt guard", () => {
   it("allows only one pending soundscape start", () => {
@@ -41,4 +41,17 @@ describe("Sensory Lab audio attempt guard", () => {
     expect(guard.isCurrent(attempt!)).toBe(false);
     expect(guard.begin()).not.toBeNull();
   });
+  it("keeps audio available only in the two panels that expose its controls", () => {
+    expect(shouldStopSensoryAudio("experience", true)).toBe(false);
+    expect(shouldStopSensoryAudio("sensory", true)).toBe(false);
+    for (const tab of ["director", "vault", "invitation", "dominion", "deck", "club"]) {
+      expect(shouldStopSensoryAudio(tab, true)).toBe(true);
+    }
+  });
+
+  it("stops audio when the document is hidden, even from an audio panel", () => {
+    expect(shouldStopSensoryAudio("experience", false)).toBe(true);
+    expect(shouldStopSensoryAudio("sensory", false)).toBe(true);
+  });
+
 });
