@@ -124,7 +124,7 @@ describe("aftercare history privacy lock", () => {
     expect(historyNoteSource).toContain("bindAftercareNoteAutoCollapse(\n    window,\n    document,");
     expect(historyNoteSource).toContain("const closeDisclosure = useCallback(() => setOpenNote(null), []);");
     expect(historyNoteSource).toContain("closeDisclosure,\n    () => flushSync(closeDisclosure),");
-    expect(historyNoteSource).toContain("[ownerId, sessionId, disclosureKey, closeDisclosure]");
+    expect(historyNoteSource).toContain("[ownerId, sessionId, closeDisclosure]");
     expect(historyNoteSource).toContain("isAftercareNoteAvailableForDisclosure(noteAvailability, disclosureKey)");
   });
 });

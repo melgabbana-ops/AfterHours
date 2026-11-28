@@ -23,8 +23,8 @@ export default function AftercareHistoryNote({ ownerId, sessionId, language }: {
   }));
   const [openNote, setOpenNote] = useState<{ key: string; note: PrivateSessionNote } | null>(null);
   const disclosureId = useId();
-  const toggleId = disclosureId + "-toggle";
-  const contentId = disclosureId + "-content";
+  const toggleId = `${disclosureId}-toggle`;
+  const contentId = `${disclosureId}-content`;
   // A note from the previous owner/session is never rendered during the first
   // render after props change, even before the cleanup effect runs.
   const note = openNote?.key === disclosureKey ? openNote.note : null;
@@ -42,7 +42,7 @@ export default function AftercareHistoryNote({ ownerId, sessionId, language }: {
       disclosureKey,
       available: hasPrivateSessionNote(ownerId, sessionId),
     });
-  }, [ownerId, sessionId, disclosureKey, closeDisclosure]);
+  }, [ownerId, sessionId, closeDisclosure]);
 
   // Do not retain unencrypted note text in component state while backgrounded.
   useEffect(() => bindAftercareNoteAutoCollapse(
