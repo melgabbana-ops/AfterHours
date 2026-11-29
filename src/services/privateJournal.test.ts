@@ -1,7 +1,7 @@
 import journalSource from "../AftercareJournal.tsx?raw";
 // @ts-ignore Node built-ins are available in Vitest; the browser app does not import this test file.
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   createPrivateJournalVault,
   deletePrivateJournalEntry,
@@ -248,6 +248,60 @@ describe("encrypted private journal vault", () => {
     expect((await loadPrivateJournalEntries(key, backingStorage)).map(entry => entry.title)).toEqual(["Bestaande notitie"]);
   });
 
+
+  it("serializes same-owner journal mutations with the browser Web Locks API", async () => {
+    const backingStorage = memoryStorage();
+    const ownerStorage = privateJournalStorageForOwner("shared-owner", backingStorage);
+    const requestedNames: string[] = [];
+    const pending = new Map<string, Promise<void>>();
+    let active = 0;
+    let maxActive = 0;
+
+    vi.stubGlobal("navigator", {
+      locks: {
+        request: async (
+          name: string,
+          options: { mode: string },
+          callback: () => Promise<unknown>,
+        ) => {
+          requestedNames.push(name);
+          expect(options.mode).toBe("exclusive");
+          const previous = pending.get(name) ?? Promise.resolve();
+          let release!: () => void;
+          const gate = new Promise<void>((resolve) => { release = resolve; });
+          const tail = previous.then(() => gate);
+          pending.set(name, tail);
+          await previous;
+          active += 1;
+          maxActive = Math.max(maxActive, active);
+          try {
+            return await callback();
+          } finally {
+            active -= 1;
+            release();
+            if (pending.get(name) === tail) pending.delete(name);
+          }
+        },
+      },
+    });
+
+    try {
+      const results = await Promise.allSettled([
+        createPrivateJournalVault("eerste wachtzin lang genoeg", ownerStorage),
+        createPrivateJournalVault("tweede wachtzin lang genoeg", ownerStorage),
+      ]);
+      expect(results.filter((result) => result.status === "fulfilled")).toHaveLength(1);
+      const failure = results.find((result): result is PromiseRejectedResult => result.status === "rejected");
+      expect(failure?.reason).toBeInstanceOf(Error);
+      expect((failure?.reason as Error).message).toContain("Er bestaat al journal-opslag");
+      expect(requestedNames).toHaveLength(2);
+      expect(requestedNames[0]).toBe(requestedNames[1]);
+      expect(requestedNames[0]).toContain(encodeURIComponent("shared-owner"));
+      expect(maxActive).toBe(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 
   it("does not replace a vault created in another tab while deriving a new key", async () => {
     const targetStorage = memoryStorage();
