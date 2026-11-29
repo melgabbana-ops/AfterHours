@@ -30,6 +30,18 @@ describe("invitation account isolation", () => {
     expect(draftInvitation).toContain("await persist(\"invitation\", key");
   });
 
+  it("does not request or publish an invitation preview after dismissal or account change", () => {
+    const previewStart = world.indexOf("const previewAttempt = {");
+    const previewEnd = world.indexOf("  }, [incomingInviteToken, remoteProfileId]);", previewStart);
+    const previewEffect = world.slice(previewStart, previewEnd);
+    expect(previewEffect).toContain("isInvitationAcceptanceAttemptCurrent");
+    expect(previewEffect).toContain("incomingInviteTokenRef.current");
+    expect(previewEffect.indexOf("if (!isPreviewCurrent()) return;"))
+      .toBeLessThan(previewEffect.indexOf("await previewExperienceInvitation(tokenHash, remoteProfileId)"));
+    expect(previewEffect.indexOf("await previewExperienceInvitation(tokenHash, remoteProfileId)"))
+      .toBeLessThan(previewEffect.indexOf("if (isPreviewCurrent()) setInvitePreview(preview)"));
+  });
+
   it("removes a dismissed one-time token from the active browser history entry", () => {
     const dismissInvitation = world.slice(
       world.indexOf("function dismissIncomingInvitation"),

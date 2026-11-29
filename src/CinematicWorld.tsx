@@ -607,6 +607,17 @@ export default function CinematicWorld({
       setInvitePreviewLoading(false);
       return () => { active = false; };
     }
+    const previewAttempt = {
+      ownerId: remoteProfileId,
+      generation: worldOwnerGenerationRef.current,
+      token: incomingInviteToken,
+    };
+    const isPreviewCurrent = () => active && isInvitationAcceptanceAttemptCurrent(
+      previewAttempt,
+      startContextRef.current.remoteProfileId,
+      worldOwnerGenerationRef.current,
+      incomingInviteTokenRef.current,
+    );
     const loadPreview = async () => {
       setInvitePreviewLoading(true);
       setInvitePreview(null);
@@ -615,12 +626,15 @@ export default function CinematicWorld({
         const tokenBytes = new Uint8Array(incomingInviteToken.match(/.{1,2}/g)!.map((byte) => Number.parseInt(byte, 16)));
         const digest = await crypto.subtle.digest("SHA-256", tokenBytes);
         const tokenHash = Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+        // Closing the invitation or changing accounts while hashing must prevent
+        // the preview RPC from being sent with a token the user has dismissed.
+        if (!isPreviewCurrent()) return;
         const preview = await previewExperienceInvitation(tokenHash, remoteProfileId);
-        if (active) setInvitePreview(preview);
+        if (isPreviewCurrent()) setInvitePreview(preview);
       } catch (cause) {
-        if (active) setError(cause instanceof Error ? cause.message : t("De uitnodiging kan niet worden bekeken.", "The invitation could not be previewed."));
+        if (isPreviewCurrent()) setError(cause instanceof Error ? cause.message : t("De uitnodiging kan niet worden bekeken.", "The invitation could not be previewed."));
       } finally {
-        if (active) setInvitePreviewLoading(false);
+        if (isPreviewCurrent()) setInvitePreviewLoading(false);
       }
     };
     void loadPreview();
