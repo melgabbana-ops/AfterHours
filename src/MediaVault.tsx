@@ -43,6 +43,7 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
   const [message, setMessage] = useState("");
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isVaultLocked, setIsVaultLocked] = useState(false);
+  const [isVaultBackgrounded, setIsVaultBackgrounded] = useState(false);
   const [signedUrl, setSignedUrl] = useState("");
   const [deletingPath, setDeletingPath] = useState("");
   const [captureKind,setCaptureKind] = useState<"photo"|"video"|"voice">("video");
@@ -296,6 +297,7 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
       setItems([]);
       setDeletingPath("");
       setLoading(false);
+      setIsVaultBackgrounded(reason === "background");
       if (reason === "auth") {
         setIsAuthenticated(false);
         vaultLockedRef.current = false;
@@ -318,6 +320,7 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
   const handleCaptureForeground = useCallback(() => {
     if (!vaultNeedsRefreshRef.current || vaultLockedRef.current) return;
     vaultNeedsRefreshRef.current = false;
+    setIsVaultBackgrounded(false);
     void refresh();
   }, [refresh]);
 
@@ -829,7 +832,7 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
     <section className="media-vault auth-panel" aria-labelledby="media-vault-title">
       <span className="eyebrow">{t("PRIVÉOPSLAG", "PRIVATE STORAGE")}</span>
       <h3 id="media-vault-title">{assignmentTitle ? t("Opname bij opdracht", "Assignment capture") : t("Mijn privékluis", "My private vault")}</h3>
-      {isAuthenticated&&!isVaultLocked&&assignmentTitle&&<div className="assignment-captions"><strong>{assignmentTitle}</strong>{assignmentTask&&<p>{assignmentTask}</p>}<small>{t("Media wordt opgeslagen in de privékluis onder de huidige sessie. De opdracht wordt niet als openbare metadata gepubliceerd.","Media is stored privately under the current session. Assignment details are not published as public metadata.")}</small></div>}
+      {isAuthenticated&&!isVaultLocked&&!isVaultBackgrounded&&assignmentTitle&&<div className="assignment-captions"><strong>{assignmentTitle}</strong>{assignmentTask&&<p>{assignmentTask}</p>}<small>{t("Media wordt opgeslagen in de privékluis onder de huidige sessie. De opdracht wordt niet als openbare metadata gepubliceerd.","Media is stored privately under the current session. Assignment details are not published as public metadata.")}</small></div>}
       <p>{t("Afbeeldingen, video en audio blijven privé. Open-links zijn maximaal 60 seconden geldig.", "Images, video and audio stay private. Open links are valid for up to 60 seconds.")}</p>
       {!supabaseConfigured ? (
         <small role="status">{t("Privéopslag verschijnt zodra Supabase is geconfigureerd.", "Private storage will appear once Supabase is configured.")}</small>

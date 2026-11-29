@@ -68,6 +68,17 @@ describe("Black Vault owner and lock-session guards", () => {
     expect(saveVault).toContain("if (isOwnerCurrent()) {");
   });
 
+  it("hides assignment details while the private vault is in the background", () => {
+    const backgroundHandler = mediaVaultSource.slice(
+      mediaVaultSource.indexOf("const handleCaptureBackground = useCallback"),
+      mediaVaultSource.indexOf("const handleCaptureForeground = useCallback"),
+    );
+    expect(mediaVaultSource).toContain("const [isVaultBackgrounded, setIsVaultBackgrounded] = useState(false);");
+    expect(backgroundHandler).toContain('setIsVaultBackgrounded(reason === "background");');
+    expect(mediaVaultSource).toContain("setIsVaultBackgrounded(false);");
+    expect(mediaVaultSource).toContain("{isAuthenticated&&!isVaultLocked&&!isVaultBackgrounded&&assignmentTitle&&");
+  });
+
   it("hides active signed links before a confirmed private-file deletion starts", () => {
     const confirmationIndex = mediaVaultDelete.indexOf("if (deletingPath !== path)");
     const clearLinkIndex = mediaVaultDelete.indexOf("clearSignedUrl();");
