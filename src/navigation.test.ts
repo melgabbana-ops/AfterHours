@@ -43,7 +43,6 @@ describe("initialScreenFromSearch", () => {
   });
 });
 
-
 describe("shouldShowColdIntro", () => {
   it("shows the intro on ordinary cold opens and preserves direct safety access", () => {
     expect(shouldShowColdIntro("")).toBe(true);
@@ -69,14 +68,17 @@ describe("shouldShowTeaser", () => {
     expect(shouldShowTeaser("?maintenance=1")).toBe(false);
   });
 
-  it("never lets the promotional teaser override direct safety, legal, or private invitations", () => {
+  it("never lets the promotional teaser override explicit app, safety or private invitation routes", () => {
     expect(shouldShowTeaser("?teaser=1&stop=1")).toBe(false);
     expect(shouldShowTeaser("?teaser=1&screen=safety")).toBe(false);
     expect(shouldShowTeaser("?teaser=1&screen=legal")).toBe(false);
+    expect(shouldShowTeaser("?teaser=1&screen=profile")).toBe(false);
+    expect(shouldShowTeaser("?teaser=1&screen=settings")).toBe(false);
+    expect(shouldShowTeaser("?teaser=1&screen=home")).toBe(false);
+    expect(shouldShowTeaser("?teaser=1&screen=unknown")).toBe(false);
     expect(shouldShowTeaser("?teaser=1&couple=ABCD2345XY")).toBe(false);
   });
 });
-
 
 describe("shouldShowMaintenancePreview", () => {
   it("shows the preview only when explicitly requested", () => {
@@ -85,10 +87,14 @@ describe("shouldShowMaintenancePreview", () => {
     expect(shouldShowMaintenancePreview("?screen=profile")).toBe(false);
   });
 
-  it("never lets maintenance preview override emergency, legal or private invitation routes", () => {
+  it("never lets maintenance preview override explicit app, emergency or private invitation routes", () => {
     expect(shouldShowMaintenancePreview("?maintenance=1&stop=1")).toBe(false);
     expect(shouldShowMaintenancePreview("?maintenance=1&screen=safety")).toBe(false);
     expect(shouldShowMaintenancePreview("?maintenance=1&screen=legal")).toBe(false);
+    expect(shouldShowMaintenancePreview("?maintenance=1&screen=profile")).toBe(false);
+    expect(shouldShowMaintenancePreview("?maintenance=1&screen=settings")).toBe(false);
+    expect(shouldShowMaintenancePreview("?maintenance=1&screen=home")).toBe(false);
+    expect(shouldShowMaintenancePreview("?maintenance=1&screen=unknown")).toBe(false);
     expect(shouldShowMaintenancePreview("?maintenance=1&couple=ABCD2345XY")).toBe(false);
   });
 });
