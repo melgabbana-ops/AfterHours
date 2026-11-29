@@ -54,4 +54,15 @@ describe("private journal async safety", () => {
   it("keeps the manual lock control available while background work is busy", () => {
     expect(aftercareJournalSource).toContain('<button type="button" onClick={() => lock()}>{t("Vergrendelen","Lock vault")}</button>');
   });
+  it("synchronously locks and clears the previous owner's journal before a new owner can paint", () => {
+    const ownerSwitch = sourceSection("useLayoutEffect(() => {", "  useEffect(() => bindVaultAutoLock(");
+
+    expect(aftercareJournalSource).toContain("const ownerIdRef = useRef(ownerId);");
+    expect(ownerSwitch).toContain("if (ownerIdRef.current === ownerId) return;");
+    expect(ownerSwitch).toContain("ownerIdRef.current = ownerId;");
+    expect(ownerSwitch).toContain("lock();");
+    expect(ownerSwitch).toContain("setVaultExists(hasPrivateJournalVault(journalStorage));");
+    expect(ownerSwitch).toContain("[ownerId, journalStorage, lock]");
+  });
+
 });

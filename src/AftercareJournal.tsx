@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { bindVaultAutoLock, type VaultAutoLockReason } from "./vaultAutoLock";
 import { canContinuePrivateJournalUnlock } from "./privateJournalUnlock";
@@ -35,6 +35,7 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
   const [error, setError] = useState("");
   const [backupPassphrase, setBackupPassphrase] = useState("");
   const lockGeneration = useRef(0);
+  const ownerIdRef = useRef(ownerId);
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
 
   const lock = useCallback((reason?: VaultAutoLockReason) => {
@@ -59,6 +60,14 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
         : language === "nl" ? "De journal-kluis is vergrendeld." : "The journal vault is locked.");
     setError("");
   }, [language]);
+
+  useLayoutEffect(() => {
+    if (ownerIdRef.current === ownerId) return;
+    ownerIdRef.current = ownerId;
+    // Invalidate pending work and clear the previous owner's plaintext before the next paint.
+    lock();
+    setVaultExists(hasPrivateJournalVault(journalStorage));
+  }, [ownerId, journalStorage, lock]);
 
   useEffect(() => bindVaultAutoLock(
     window,
