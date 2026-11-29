@@ -22,6 +22,12 @@ const mediaVaultAuth = mediaVaultSource.slice(
   mediaVaultSource.indexOf("\n  }, [handleCaptureBackground, refresh]);", mediaVaultSource.indexOf("return bindVaultAuthSession")),
 );
 
+const mediaVaultDeleteStart = mediaVaultSource.indexOf("const removeItem = async");
+const mediaVaultDelete = mediaVaultSource.slice(
+  mediaVaultDeleteStart,
+  mediaVaultSource.indexOf("\n\n  return (", mediaVaultDeleteStart),
+);
+
 const lockVault = extract("const lockVault = useCallback", "\n\n  useLayoutEffect");
 const saveVault = extract("async function saveVaultNote()", "\n  async function unlockVault");
 const unlockVault = extract("async function unlockVault(", "\n  async function deleteVaultNote");
@@ -60,6 +66,15 @@ describe("Black Vault owner and lock-session guards", () => {
     expect(saveVault.match(/if \(!isVaultAttemptCurrent\(\)\) return;/g)?.length).toBe(2);
     expect(saveVault).toContain("if (isVaultAttemptCurrent()) {");
     expect(saveVault).toContain("if (isOwnerCurrent()) {");
+  });
+
+  it("hides active signed links before a confirmed private-file deletion starts", () => {
+    const confirmationIndex = mediaVaultDelete.indexOf("if (deletingPath !== path)");
+    const clearLinkIndex = mediaVaultDelete.indexOf("clearSignedUrl();");
+    const deleteRequestIndex = mediaVaultDelete.indexOf("await deletePrivateMedia(path);");
+    expect(confirmationIndex).toBeGreaterThanOrEqual(0);
+    expect(clearLinkIndex).toBeGreaterThan(confirmationIndex);
+    expect(deleteRequestIndex).toBeGreaterThan(clearLinkIndex);
   });
 
   it("keeps vault deletion results scoped to the account that confirmed deletion", () => {
