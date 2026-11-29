@@ -431,4 +431,64 @@ describe("encrypted private journal vault", () => {
     expect((await loadPrivateJournalEntries(key, storage)).map(item => item.id)).toEqual([entry.id]);
   });
 
+
+  it("rejects stale edits from another tab even when both saves share the same timestamp", async () => {
+    const storage = memoryStorage();
+    const key = await createPrivateJournalVault("een lange unieke wachtzin", storage);
+    const timestamp = "2026-11-29T16:30:00.000Z";
+    const original = await savePrivateJournalEntry(
+      key,
+      { title: "Origineel", body: "Eerste versie." },
+      undefined,
+      storage,
+      timestamp,
+    );
+    expect(original.revision).toBeTruthy();
+
+    // Tab A saves after both tabs opened the same original revision.
+    const tabA = await savePrivateJournalEntry(
+      key,
+      { title: "Tab A", body: "Nieuwste versie." },
+      original.id,
+      storage,
+      timestamp,
+      undefined,
+      original.revision,
+    );
+    expect(tabA.revision).toBeTruthy();
+    expect(tabA.revision).not.toBe(original.revision);
+
+    // Tab B still holds the old revision. Matching timestamps must not let it overwrite Tab A.
+    await expect(savePrivateJournalEntry(
+      key,
+      { title: "Tab B", body: "Verouderde tekst." },
+      original.id,
+      storage,
+      timestamp,
+      undefined,
+      original.revision,
+    )).rejects.toThrow("gewijzigd in een ander tabblad");
+
+    const afterConflict = await loadPrivateJournalEntries(key, storage);
+    expect(afterConflict).toHaveLength(1);
+    expect(afterConflict[0].title).toBe("Tab A");
+    expect(afterConflict[0].body).toBe("Nieuwste versie.");
+    expect(afterConflict[0].revision).toBe(tabA.revision);
+
+    // After reopening the latest revision, a subsequent save is accepted.
+    const refreshed = await savePrivateJournalEntry(
+      key,
+      { title: "Tab B bijgewerkt", body: "Bewuste nieuwe versie." },
+      original.id,
+      storage,
+      "2026-11-29T16:31:00.000Z",
+      undefined,
+      tabA.revision,
+    );
+    expect(refreshed.title).toBe("Tab B bijgewerkt");
+    expect(refreshed.revision).not.toBe(tabA.revision);
+    expect(journalSource).toContain("activeRevision.current = entry.revision ?? null;");
+    expect(journalSource).toContain("activeRevision.current,");
+  });
+
 });

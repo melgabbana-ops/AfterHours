@@ -8,6 +8,8 @@ export interface PrivateJournalEntry {
   body: string;
   createdAt: string;
   updatedAt: string;
+  /** Random AES-GCM IV used as a per-save revision token; never stored in plaintext. */
+  revision?: string;
 }
 export interface PrivateJournalDraft { title: string; body: string; }
 export interface EncryptedJournalEntry {
@@ -26,7 +28,7 @@ interface StoredVault {
 type JournalStorage = Pick<Storage, "getItem" | "setItem" | "removeItem"> & { lockName?: string };
 const VERIFIER = "AFTER HOURS PRIVATE JOURNAL · VAULT CHECK · V1";
 
-const CONCURRENT_UPDATE_ERROR = "De journal is gewijzigd in een ander tabblad. Vernieuw de pagina en probeer opnieuw.";
+const CONCURRENT_UPDATE_ERROR = "De journal is gewijzigd in een ander tabblad. Deze bewerking is niet opgeslagen; je invoer is behouden. Kopieer die voordat je de nieuwste versie opent.";
 
 /** Isolate each person's encrypted journal in the same browser profile. */
 export function privateJournalStorageForOwner(ownerId: string, backingStorage?: JournalStorage): JournalStorage {
@@ -175,7 +177,7 @@ async function decryptVaultEntries(key: CryptoKey, vault: StoredVault): Promise<
       || entry.createdAt !== row.createdAt || entry.updatedAt !== row.updatedAt) {
       throw new Error("Een journalnotitie kon niet veilig worden gelezen.");
     }
-    return entry as unknown as PrivateJournalEntry;
+    return { ...(entry as unknown as PrivateJournalEntry), revision: row.iv };
   }));
   return entries.sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
 }
@@ -256,6 +258,7 @@ export async function savePrivateJournalEntry(
   storage?: JournalStorage,
   now = new Date().toISOString(),
   canCommit: () => boolean = () => true,
+  expectedRevision?: string | null,
 ): Promise<PrivateJournalEntry> {
   const title = typeof draft.title === "string" ? draft.title.trim().slice(0, 120) : "";
   const body = typeof draft.body === "string" ? draft.body.trim() : "";
@@ -271,6 +274,9 @@ export async function savePrivateJournalEntry(
     await assertVaultKey(key, vault);
     const existing = entryId ? vault.entries.find((row) => row.id === entryId) : undefined;
     if (entryId && !existing) throw new Error("Deze notitie bestaat niet meer.");
+    if (entryId && expectedRevision !== undefined && existing.iv !== expectedRevision) {
+      throw new Error(CONCURRENT_UPDATE_ERROR);
+    }
     const entry: PrivateJournalEntry = {
       id: existing?.id ?? webCrypto().randomUUID(),
       title: title || "Zonder titel",
@@ -285,7 +291,7 @@ export async function savePrivateJournalEntry(
       ? vault.entries.map((item) => item.id === entry.id ? row : item)
       : [row, ...vault.entries];
     persistVaultIfUnchanged(target, initialRaw, { ...vault, entries });
-    return entry;
+    return { ...entry, revision: encrypted.iv };
   });
 }
 

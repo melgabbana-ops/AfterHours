@@ -34,6 +34,7 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [backupPassphrase, setBackupPassphrase] = useState("");
+  const activeRevision = useRef<string | null>(null);
   const lockGeneration = useRef(0);
   const ownerIdRef = useRef(ownerId);
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
@@ -43,6 +44,7 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
     setKey(null);
     setEntries([]);
     setActiveId(null);
+    activeRevision.current = null;
     setTitle("");
     setBody("");
     setPassphrase("");
@@ -112,6 +114,7 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
       setKey(unlocked);
       setEntries(loaded);
       setActiveId(null);
+      activeRevision.current = null;
       setTitle("");
       setBody("");
       setPassphrase("");
@@ -126,6 +129,7 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
 
   const startNew = () => {
     setActiveId(null);
+    activeRevision.current = null;
     setTitle("");
     setBody("");
     setMessage("");
@@ -133,6 +137,7 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
   };
   const openEntry = (entry: PrivateJournalEntry) => {
     setActiveId(entry.id);
+    activeRevision.current = entry.revision ?? null;
     setTitle(entry.title);
     setBody(entry.body);
     setMessage("");
@@ -146,7 +151,15 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
     setMessage("");
     try {
       const canCommit = () => generation === lockGeneration.current && document.visibilityState === "visible";
-      const saved = await savePrivateJournalEntry(key, { title, body }, activeId ?? undefined, journalStorage, undefined, canCommit);
+      const saved = await savePrivateJournalEntry(
+        key,
+        { title, body },
+        activeId ?? undefined,
+        journalStorage,
+        undefined,
+        canCommit,
+        activeRevision.current,
+      );
       // A background lock may happen after the encrypted write finishes. Do not
       // decrypt the journal again once that operation has been invalidated.
       if (!canCommit()) return;
@@ -154,11 +167,20 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
       if (!canCommit()) return;
       setEntries(loaded);
       setActiveId(saved.id);
+      activeRevision.current = saved.revision ?? null;
       setTitle(saved.title);
       setBody(saved.body);
       setMessage(t("Versleuteld opgeslagen op dit apparaat.", "Encrypted and saved on this device."));
     } catch (reason) {
-      if (generation === lockGeneration.current) setError(reason instanceof Error ? reason.message : t("Opslaan is niet gelukt.", "Could not save the entry."));
+      if (generation === lockGeneration.current) {
+        const message = reason instanceof Error ? reason.message : t("Opslaan is niet gelukt.", "Could not save the entry.");
+        setError(message.includes("gewijzigd in een ander tabblad")
+          ? t(
+            "De journal is gewijzigd in een ander tabblad. Je huidige tekst is behouden. Kopieer deze voordat je de nieuwste versie opent.",
+            "The journal changed in another tab. Your current text has been kept. Copy it before opening the latest version.",
+          )
+          : message);
+      }
     } finally {
       if (generation === lockGeneration.current) setBusy(false);
     }
@@ -238,6 +260,7 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
       if (!canCommit()) return;
       setEntries(loaded);
       setActiveId(null);
+      activeRevision.current = null;
       setTitle("");
       setBody("");
       setBackupPassphrase("");
