@@ -32,9 +32,12 @@ describe("crash-recovery emergency STOP", () => {
     expect(handler).toContain('persisted.consent.status==="revoked"');
   });
 
-  it("does not wait for network access or server confirmation before local STOP", () => {
+  it("starts server revocation asynchronously without delaying the local STOP", () => {
     expect(handler).not.toContain("await ");
-    expect(handler).not.toContain("revokeRemoteConsent");
+    expect(handler).toContain("void revokeRemoteConsent(current.session.id,now)");
+    expect(handler.indexOf("saveState(stoppedState)")).toBeLessThan(handler.indexOf("void revokeRemoteConsent(current.session.id,now)"));
+    expect(handler).toContain(".then(error=>");
+    expect(handler).toContain(".catch(error=>");
     expect(boundary).toContain("serverintrekking wordt opnieuw gecontroleerd zodra de app herstelt");
   });
 
