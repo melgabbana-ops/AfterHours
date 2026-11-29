@@ -1,4 +1,6 @@
-import React, { useState } from "react";
+import React, { useCallback, useLayoutEffect, useState } from "react";
+import { flushSync } from "react-dom";
+import { bindSafetyPlanAutoHide } from "./safetyPlanPrivacy";
 import { Check, Eye, EyeOff, LockKeyhole, Pause, Play, Save, Square, Trash2 } from "lucide-react";
 interface SafetyPlanProps {
   profileId: string;
@@ -34,6 +36,22 @@ export default function SafetyPlan({
   const [message, setMessage] = useState("");
   const [showSafeword, setShowSafeword] = useState(false);
   const [showAmberSignal, setShowAmberSignal] = useState(false);
+  const [privateFieldsHidden, setPrivateFieldsHidden] = useState(false);
+  const hidePrivateFields = useCallback(() => {
+    setPrivateFieldsHidden(true);
+    setShowSafeword(false);
+    setShowAmberSignal(false);
+    const activeElement = document.activeElement;
+    if (activeElement instanceof HTMLElement && activeElement.closest(".safety-plan")) {
+      activeElement.blur();
+    }
+  }, []);
+  useLayoutEffect(() => bindSafetyPlanAutoHide(
+    window,
+    document,
+    hidePrivateFields,
+    () => flushSync(hidePrivateFields),
+  ), [hidePrivateFields]);
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
   const isSessionActive = sessionStatus === "active" || sessionStatus === "paused";
   const readinessCount = Object.values(plan.readiness).filter(Boolean).length;
@@ -144,24 +162,41 @@ export default function SafetyPlan({
 
     </section>
 
-    <label htmlFor="ah-safeword">{t("Stopwoord", "Safeword")} <span>{t("Volledig stoppen", "Stop completely")}</span></label>
-    <div className="safety-signal-field">
-      <input id="ah-safeword" type={showSafeword ? "text" : "password"} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-describedby="safety-signals-help" maxLength={80} value={plan.safeword} onChange={(event) => update("safeword", event.target.value)} placeholder={t("Bijvoorbeeld: ROOD", "For example: RED")}/>
-      <button type="button" className="safety-signal-visibility" aria-label={showSafeword ? t("Verberg stopwoord", "Hide safeword") : t("Toon stopwoord", "Show safeword")} aria-pressed={showSafeword} onClick={() => setShowSafeword((visible) => !visible)}>
-        {showSafeword ? <EyeOff aria-hidden="true"/> : <Eye aria-hidden="true"/>}
-      </button>
-    </div>
-    <label htmlFor="ah-amber-signal">{t("Pauze- of bijstuurwoord", "Pause or slow-down signal")} <span>{t("Even vertragen en afstemmen", "Slow down and check in")}</span></label>
-    <div className="safety-signal-field">
-      <input id="ah-amber-signal" type={showAmberSignal ? "text" : "password"} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-describedby="safety-signals-help" maxLength={80} value={plan.amberSignal} onChange={(event) => update("amberSignal", event.target.value)} placeholder={t("Bijvoorbeeld: ORANJE", "For example: AMBER")}/>
-      <button type="button" className="safety-signal-visibility" aria-label={showAmberSignal ? t("Verberg pauzesignaal", "Hide pause signal") : t("Toon pauzesignaal", "Show pause signal")} aria-pressed={showAmberSignal} onClick={() => setShowAmberSignal((visible) => !visible)}>
-        {showAmberSignal ? <EyeOff aria-hidden="true"/> : <Eye aria-hidden="true"/>}
-      </button>
-    </div>
-    <p className="safety-plan-footnote" id="safety-signals-help">{t("De signalen zijn standaard verborgen op het scherm. Toon ze alleen wanneer je privacy hebt. Wanneer je vrijwillig spraakbediening start, worden deze lokale signalen gebruikt voor STOP en PAUZE. Ze worden niet naar de server gestuurd.", "Signals are hidden on screen by default. Reveal them only when you have privacy. When you voluntarily start voice control, these local signals are used for STOP and PAUSE. They are not sent to the server.")}</p>
-    <label htmlFor="ah-boundaries">{t("Grenzen en afspraken", "Boundaries and agreements")} <span>{t("Bewaar alleen wat veilig voelt op dit apparaat.", "Only save what feels safe to keep on this device.")}</span></label>
-    <textarea id="ah-boundaries" maxLength={1000} rows={3} value={plan.boundaries} onChange={(event) => update("boundaries", event.target.value)} placeholder={t("Wat is niet welkom? Wat vraagt eerst een check-in? Wat helpt bij aftercare?", "What is not welcome? What needs a check-in first? What helps with aftercare?")}/>
-    <div className="safety-plan-actions"><button className="gold" type="button" onClick={save}><Save/>{saved ? " " + t("Opgeslagen", "Saved") : " " + t("Afspraken opslaan", "Save agreements")}</button><button type="button" onClick={clear}><Trash2/> {t("Wissen", "Clear")}</button></div>
+    {privateFieldsHidden ? (
+      <div className="safety-plan-private-locked" role="status" aria-live="polite">
+        <LockKeyhole aria-hidden="true"/>
+        <div className="safety-plan-private-copy">
+          <strong>{t("Privéafspraken verborgen", "Private agreements hidden")}</strong>
+          <p>{t("Stopwoord, pauzesignaal en persoonlijke grenzen zijn verborgen omdat de app naar de achtergrond ging. Je gegevens zijn behouden.", "Safeword, pause signal and personal boundaries were hidden when the app moved to the background. Your details have been kept.")}</p>
+        </div>
+        <button type="button" className="safety-private-reveal" onClick={() => setPrivateFieldsHidden(false)}>{t("Toon privéafspraken", "Show private agreements")}</button>
+      </div>
+    ) : (
+      <div className="safety-plan-private-fields">
+        <div className="safety-plan-private-toolbar">
+          <span className="eyebrow">{t("PRIVÉAFSPRAKEN", "PRIVATE AGREEMENTS")}</span>
+          <button type="button" className="safety-private-hide" onClick={hidePrivateFields}>{t("Verberg privéafspraken", "Hide private agreements")}</button>
+        </div>
+        <label htmlFor="ah-safeword">{t("Stopwoord", "Safeword")} <span>{t("Volledig stoppen", "Stop completely")}</span></label>
+        <div className="safety-signal-field">
+          <input id="ah-safeword" type={showSafeword ? "text" : "password"} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-describedby="safety-signals-help" maxLength={80} value={plan.safeword} onChange={(event) => update("safeword", event.target.value)} placeholder={t("Bijvoorbeeld: ROOD", "For example: RED")}/>
+          <button type="button" className="safety-signal-visibility" aria-label={showSafeword ? t("Verberg stopwoord", "Hide safeword") : t("Toon stopwoord", "Show safeword")} aria-pressed={showSafeword} onClick={() => setShowSafeword((visible) => !visible)}>
+            {showSafeword ? <EyeOff aria-hidden="true"/> : <Eye aria-hidden="true"/>}
+          </button>
+        </div>
+        <label htmlFor="ah-amber-signal">{t("Pauze- of bijstuurwoord", "Pause or slow-down signal")} <span>{t("Even vertragen en afstemmen", "Slow down and check in")}</span></label>
+        <div className="safety-signal-field">
+          <input id="ah-amber-signal" type={showAmberSignal ? "text" : "password"} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-describedby="safety-signals-help" maxLength={80} value={plan.amberSignal} onChange={(event) => update("amberSignal", event.target.value)} placeholder={t("Bijvoorbeeld: ORANJE", "For example: AMBER")}/>
+          <button type="button" className="safety-signal-visibility" aria-label={showAmberSignal ? t("Verberg pauzesignaal", "Hide pause signal") : t("Toon pauzesignaal", "Show pause signal")} aria-pressed={showAmberSignal} onClick={() => setShowAmberSignal((visible) => !visible)}>
+            {showAmberSignal ? <EyeOff aria-hidden="true"/> : <Eye aria-hidden="true"/>}
+          </button>
+        </div>
+        <p className="safety-plan-footnote" id="safety-signals-help">{t("De signalen zijn standaard verborgen op het scherm. Toon ze alleen wanneer je privacy hebt. Wanneer je vrijwillig spraakbediening start, worden deze lokale signalen gebruikt voor STOP en PAUZE. Ze worden niet naar de server gestuurd.", "Signals are hidden on screen by default. Reveal them only when you have privacy. When you voluntarily start voice control, these local signals are used for STOP and PAUSE. They are not sent to the server.")}</p>
+        <label htmlFor="ah-boundaries">{t("Grenzen en afspraken", "Boundaries and agreements")} <span>{t("Bewaar alleen wat veilig voelt op dit apparaat.", "Only save what feels safe to keep on this device.")}</span></label>
+        <textarea id="ah-boundaries" maxLength={1000} rows={3} value={plan.boundaries} onChange={(event) => update("boundaries", event.target.value)} placeholder={t("Wat is niet welkom? Wat vraagt eerst een check-in? Wat helpt bij aftercare?", "What is not welcome? What needs a check-in first? What helps with aftercare?")}/>
+        <div className="safety-plan-actions"><button className="gold" type="button" onClick={save}><Save/>{saved ? " " + t("Opgeslagen", "Saved") : " " + t("Afspraken opslaan", "Save agreements")}</button><button type="button" onClick={clear}><Trash2/> {t("Wissen", "Clear")}</button></div>
+      </div>
+    )}
     {message && <p className="safety-plan-message" role="status" aria-live="polite">{saved && <Check/>}{message}</p>}
     <p className="safety-plan-footnote">{t("Een stopwoord vervangt geen communicatie. Je mag altijd stoppen, ook zonder het afgesproken woord te gebruiken.", "A safeword does not replace communication. You can always stop, even without using the agreed word.")}</p>
   </section>;
