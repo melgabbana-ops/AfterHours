@@ -29,6 +29,7 @@ type JournalStorage = Pick<Storage, "getItem" | "setItem" | "removeItem"> & { lo
 const VERIFIER = "AFTER HOURS PRIVATE JOURNAL · VAULT CHECK · V1";
 
 const CONCURRENT_UPDATE_ERROR = "De journal is gewijzigd in een ander tabblad. Deze bewerking is niet opgeslagen; je invoer is behouden. Kopieer die voordat je de nieuwste versie opent.";
+export const PRIVATE_JOURNAL_BACKUP_CONFLICT = "PRIVATE_JOURNAL_BACKUP_CONFLICT";
 
 /** Isolate each person's encrypted journal in the same browser profile. */
 export function privateJournalStorageForOwner(ownerId: string, backingStorage?: JournalStorage): JournalStorage {
@@ -330,9 +331,17 @@ export async function importPrivateJournalBackup(
     if (!currentVault) throw new Error("De huidige journal-kluis ontbreekt of is beschadigd.");
     const currentEntries = await decryptVaultEntries(currentKey, currentVault);
     const merged = new Map<string, PrivateJournalEntry>();
-    for (const entry of [...currentEntries, ...backupEntries]) {
+    for (const entry of currentEntries) merged.set(entry.id, entry);
+    for (const entry of backupEntries) {
       const previous = merged.get(entry.id);
-      if (!previous || entry.updatedAt > previous.updatedAt) merged.set(entry.id, entry);
+      if (!previous || entry.updatedAt > previous.updatedAt) {
+        merged.set(entry.id, entry);
+        continue;
+      }
+      if (entry.updatedAt === previous.updatedAt
+        && (entry.createdAt !== previous.createdAt || entry.title !== previous.title || entry.body !== previous.body)) {
+        throw new Error(PRIVATE_JOURNAL_BACKUP_CONFLICT);
+      }
     }
     const encryptedRows = await Promise.all([...merged.values()].map(async (entry) => ({
       id: entry.id,
