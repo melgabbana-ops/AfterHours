@@ -274,7 +274,7 @@ export async function savePrivateJournalEntry(
     await assertVaultKey(key, vault);
     const existing = entryId ? vault.entries.find((row) => row.id === entryId) : undefined;
     if (entryId && !existing) throw new Error("Deze notitie bestaat niet meer.");
-    if (entryId && expectedRevision !== undefined && existing.iv !== expectedRevision) {
+    if (entryId && expectedRevision !== undefined && existing?.iv !== expectedRevision) {
       throw new Error(CONCURRENT_UPDATE_ERROR);
     }
     const entry: PrivateJournalEntry = {
