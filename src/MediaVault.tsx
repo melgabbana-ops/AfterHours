@@ -810,12 +810,13 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
     const generation = vaultVisibilityGenerationRef.current;
     setBusy(true);
     setMessage("");
+    // Hide any active signed link as soon as deletion is explicitly confirmed.
+    clearSignedUrl();
     try {
       await deletePrivateMedia(path);
       if(!mountedRef.current || !authValidRef.current || generation !== vaultVisibilityGenerationRef.current)return;
       setItems(current => current.filter(item => item.path !== path));
       setDeletingPath("");
-      clearSignedUrl();
       setMessage(t("Bestand verwijderd.", "File deleted."));
     } catch (error) {
       if(mountedRef.current && authValidRef.current && generation === vaultVisibilityGenerationRef.current)setMessage(error instanceof Error ? error.message : t("Verwijderen is mislukt.", "Could not delete the file."));
