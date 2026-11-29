@@ -70,7 +70,7 @@ const CouplesPlay = React.lazy(() => import("./CouplesPlay"));
 const SettingsScreen = React.lazy(() => import("./SettingsScreen"));
 
 class AppErrorBoundary extends React.Component<React.PropsWithChildren, {hasError:boolean;stopApplied:boolean;stopSaveFailed:boolean;remoteStopStatus:"idle"|"pending"|"confirmed"|"failed"|"local-only";remoteStopError:string}>{
- state={hasError:false,stopApplied:false,stopSaveFailed:false,remoteStopStatus:"idle" as const,remoteStopError:""};
+ state: {hasError:boolean;stopApplied:boolean;stopSaveFailed:boolean;remoteStopStatus:"idle"|"pending"|"confirmed"|"failed"|"local-only";remoteStopError:string} = {hasError:false,stopApplied:false,stopSaveFailed:false,remoteStopStatus:"idle",remoteStopError:""};
  static getDerivedStateFromError(){return {hasError:true};}
  componentDidCatch(){try{localStorage.setItem("afterhours.last-ui-error",new Date().toISOString())}catch{}}
  handleEmergencyStop=()=>{
