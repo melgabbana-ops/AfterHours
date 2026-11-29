@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createEmergencyStoppedState } from "./emergencyStop";
+import { createEmergencyStoppedState, getEmergencyStopStatusMessage } from "./emergencyStop";
 import { defaultState } from "./storage";
 
 function activeState() {
@@ -11,6 +11,25 @@ function activeState() {
     session: { ...state.session, status: "active" as const, startedAt, updatedAt: startedAt },
   };
 }
+
+describe("emergency STOP status messaging", () => {
+  it("does not claim local STOP succeeded when persistence failed but server revocation is confirmed", () => {
+    const message = getEmergencyStopStatusMessage("confirmed", true);
+    expect(message).toContain("Serverintrekking is bevestigd");
+    expect(message).toContain("lokale STOP-opslag is niet bevestigd");
+    expect(message).not.toContain("De sessie is lokaal gestopt");
+  });
+
+  it("reports both failures when neither local persistence nor server revocation is confirmed", () => {
+    const message = getEmergencyStopStatusMessage("failed", true, "Netwerkfout");
+    expect(message).toContain("Lokale STOP-opslag en serverintrekking zijn niet bevestigd");
+    expect(message).toContain("Netwerkfout");
+  });
+
+  it("retains the confirmed message when local STOP persistence succeeded", () => {
+    expect(getEmergencyStopStatusMessage("confirmed", false)).toBe("De sessie is lokaal gestopt en de serverintrekking is bevestigd.");
+  });
+});
 
 describe("emergency STOP state transition", () => {
   it("revokes consent and stops the session at the supplied timestamp", () => {

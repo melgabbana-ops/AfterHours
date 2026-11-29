@@ -21,3 +21,41 @@ export function createEmergencyStoppedState(
     },
   };
 }
+
+
+export type EmergencyStopRemoteStatus = "idle" | "pending" | "confirmed" | "failed" | "local-only";
+
+/** Describe server and local STOP outcomes without claiming a local save succeeded when it did not. */
+export function getEmergencyStopStatusMessage(
+  status: EmergencyStopRemoteStatus,
+  localSaveFailed: boolean,
+  remoteError = "",
+): string {
+  if (localSaveFailed) {
+    switch (status) {
+      case "pending":
+        return "Serverintrekking wordt gecontroleerd, maar lokale STOP-opslag is niet bevestigd. Probeer lokaal opnieuw.";
+      case "confirmed":
+        return "Serverintrekking is bevestigd, maar lokale STOP-opslag is niet bevestigd. Probeer lokaal opnieuw.";
+      case "failed":
+        return "Lokale STOP-opslag en serverintrekking zijn niet bevestigd. Houd de app open, controleer je verbinding en probeer opnieuw. " + remoteError;
+      case "local-only":
+        return "Serveropslag is niet geconfigureerd en lokale STOP-opslag is niet bevestigd. Controleer je opslaginstellingen.";
+      default:
+        return "Lokale STOP-opslag is niet bevestigd. Probeer opnieuw.";
+    }
+  }
+
+  switch (status) {
+    case "pending":
+      return "De sessie is lokaal gestopt. De serverintrekking wordt nu gecontroleerd.";
+    case "confirmed":
+      return "De sessie is lokaal gestopt en de serverintrekking is bevestigd.";
+    case "failed":
+      return "De sessie is lokaal gestopt, maar de serverintrekking is niet bevestigd. Houd de app open, controleer je verbinding en probeer opnieuw. " + remoteError;
+    case "local-only":
+      return "De sessie is lokaal gestopt. Serveropslag is niet geconfigureerd; STOP blijft op dit apparaat actief.";
+    default:
+      return "De sessie is lokaal gestopt en toestemming is ingetrokken. De serverintrekking wordt opnieuw gecontroleerd zodra de app herstelt.";
+  }
+}
