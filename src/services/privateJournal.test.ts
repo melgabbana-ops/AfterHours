@@ -248,4 +248,95 @@ describe("encrypted private journal vault", () => {
     expect((await loadPrivateJournalEntries(key, backingStorage)).map(entry => entry.title)).toEqual(["Bestaande notitie"]);
   });
 
+
+  it("does not replace a vault created in another tab while deriving a new key", async () => {
+    const targetStorage = memoryStorage();
+    const otherTabStorage = memoryStorage();
+    await createPrivateJournalVault("andere tab unieke wachtzin", otherTabStorage);
+    const otherTabVault = otherTabStorage.getItem(PRIVATE_JOURNAL_STORAGE_KEY) ?? "";
+
+    await expect(createPrivateJournalVault(
+      "nieuwe tab unieke wachtzin",
+      targetStorage,
+      () => {
+        targetStorage.setItem(PRIVATE_JOURNAL_STORAGE_KEY, otherTabVault);
+        return true;
+      },
+    )).rejects.toThrow("gewijzigd in een ander tabblad");
+
+    expect(targetStorage.getItem(PRIVATE_JOURNAL_STORAGE_KEY)).toBe(otherTabVault);
+    expect(hasPrivateJournalVault(targetStorage)).toBe(true);
+  });
+
+  it("preserves a concurrent tab update instead of overwriting it during save", async () => {
+    const storage = memoryStorage();
+    const key = await createPrivateJournalVault("een lange unieke wachtzin", storage);
+    await savePrivateJournalEntry(key, { title: "Bestaand", body: "Blijft behouden." }, undefined, storage);
+    const before = storage.getItem(PRIVATE_JOURNAL_STORAGE_KEY) ?? "";
+    const concurrentRaw = JSON.stringify({ ...JSON.parse(before), concurrentTabWrite: true });
+
+    await expect(savePrivateJournalEntry(
+      key,
+      { title: "Nieuw", body: "Mag de andere tab niet overschrijven." },
+      undefined,
+      storage,
+      "2026-11-29T15:00:00.000Z",
+      () => {
+        storage.setItem(PRIVATE_JOURNAL_STORAGE_KEY, concurrentRaw);
+        return true;
+      },
+    )).rejects.toThrow("gewijzigd in een ander tabblad");
+
+    expect(storage.getItem(PRIVATE_JOURNAL_STORAGE_KEY)).toBe(concurrentRaw);
+    expect((await loadPrivateJournalEntries(key, storage)).map(entry => entry.title)).toEqual(["Bestaand"]);
+  });
+
+  it("does not overwrite concurrent journal changes while merging a backup", async () => {
+    const currentStorage = memoryStorage();
+    const backupStorage = memoryStorage();
+    const currentKey = await createPrivateJournalVault("huidige unieke wachtzin", currentStorage);
+    const backupKey = await createPrivateJournalVault("backup unieke wachtzin", backupStorage);
+    await savePrivateJournalEntry(currentKey, { title: "Huidig", body: "Blijft behouden." }, undefined, currentStorage);
+    await savePrivateJournalEntry(backupKey, { title: "Back-up", body: "Nog niet samenvoegen." }, undefined, backupStorage);
+    const backup = await exportPrivateJournalBackup(backupKey, backupStorage);
+    const before = currentStorage.getItem(PRIVATE_JOURNAL_STORAGE_KEY) ?? "";
+    const concurrentRaw = JSON.stringify({ ...JSON.parse(before), concurrentTabWrite: true });
+
+    await expect(importPrivateJournalBackup(
+      currentKey,
+      backup,
+      "backup unieke wachtzin",
+      currentStorage,
+      () => {
+        currentStorage.setItem(PRIVATE_JOURNAL_STORAGE_KEY, concurrentRaw);
+        return true;
+      },
+    )).rejects.toThrow("gewijzigd in een ander tabblad");
+
+    expect(currentStorage.getItem(PRIVATE_JOURNAL_STORAGE_KEY)).toBe(concurrentRaw);
+    expect((await loadPrivateJournalEntries(currentKey, currentStorage)).map(entry => entry.title)).toEqual(["Huidig"]);
+  });
+
+  it("cancels a delete rather than removing entries after another tab changes the vault", async () => {
+    const storage = memoryStorage();
+    const key = await createPrivateJournalVault("een lange unieke wachtzin", storage);
+    const entry = await savePrivateJournalEntry(key, { title: "Bewaren", body: "Niet verwijderen bij een gelijktijdige wijziging." }, undefined, storage);
+    const before = storage.getItem(PRIVATE_JOURNAL_STORAGE_KEY) ?? "";
+    const concurrentRaw = JSON.stringify({ ...JSON.parse(before), concurrentTabWrite: true });
+
+    const deleted = await deletePrivateJournalEntry(
+      entry.id,
+      key,
+      storage,
+      () => {
+        storage.setItem(PRIVATE_JOURNAL_STORAGE_KEY, concurrentRaw);
+        return true;
+      },
+    );
+
+    expect(deleted).toBe(false);
+    expect(storage.getItem(PRIVATE_JOURNAL_STORAGE_KEY)).toBe(concurrentRaw);
+    expect((await loadPrivateJournalEntries(key, storage)).map(item => item.id)).toEqual([entry.id]);
+  });
+
 });

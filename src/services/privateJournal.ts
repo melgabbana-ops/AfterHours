@@ -26,6 +26,8 @@ interface StoredVault {
 type JournalStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 const VERIFIER = "AFTER HOURS PRIVATE JOURNAL · VAULT CHECK · V1";
 
+const CONCURRENT_UPDATE_ERROR = "De journal is gewijzigd in een ander tabblad. Vernieuw de pagina en probeer opnieuw.";
+
 /** Isolate each person's encrypted journal in the same browser profile. */
 export function privateJournalStorageForOwner(ownerId: string, backingStorage?: JournalStorage): JournalStorage {
   const owner = ownerId.trim();
@@ -169,6 +171,13 @@ function persistVault(target: JournalStorage, vault: StoredVault): void {
   if (target.getItem(PRIVATE_JOURNAL_STORAGE_KEY) !== serialized) throw new Error("De versleutelde journalgegevens konden niet worden gecontroleerd na opslaan.");
 }
 
+function persistVaultIfUnchanged(target: JournalStorage, expectedRaw: string | null, vault: StoredVault): void {
+  if (target.getItem(PRIVATE_JOURNAL_STORAGE_KEY) !== expectedRaw) {
+    throw new Error(CONCURRENT_UPDATE_ERROR);
+  }
+  persistVault(target, vault);
+}
+
 export function hasPrivateJournalVault(storage?: JournalStorage): boolean {
   const target = storageTarget(storage);
   if (!target) return false;
@@ -185,12 +194,13 @@ export async function createPrivateJournalVault(
   }
   const target = storageTarget(storage);
   if (!target) throw new Error("Lokale opslag is niet beschikbaar.");
-  if (target.getItem(PRIVATE_JOURNAL_STORAGE_KEY) !== null) throw new Error("Er bestaat al journal-opslag. Ontgrendel of herstel deze eerst; bestaande gegevens worden niet overschreven.");
+  const initialRaw = target.getItem(PRIVATE_JOURNAL_STORAGE_KEY);
+  if (initialRaw !== null) throw new Error("Er bestaat al journal-opslag. Ontgrendel of herstel deze eerst; bestaande gegevens worden niet overschreven.");
   const salt = webCrypto().getRandomValues(new Uint8Array(16));
   const key = await deriveKey(passphrase, salt);
   const verifier = await encryptText(key, VERIFIER);
   if (!canCommit()) throw new Error("Journal vergrendeld voordat de kluis kon worden aangemaakt.");
-  persistVault(target, { version: 1, salt: toBase64(salt), verifier, entries: [] });
+  persistVaultIfUnchanged(target, initialRaw, { version: 1, salt: toBase64(salt), verifier, entries: [] });
   return key;
 }
 
@@ -238,7 +248,8 @@ export async function savePrivateJournalEntry(
   if (!Number.isFinite(Date.parse(now))) throw new Error("Ongeldige datum.");
   const target = storageTarget(storage);
   if (!target) throw new Error("Lokale opslag is niet beschikbaar.");
-  const vault = parseVault(target.getItem(PRIVATE_JOURNAL_STORAGE_KEY));
+  const initialRaw = target.getItem(PRIVATE_JOURNAL_STORAGE_KEY);
+  const vault = parseVault(initialRaw);
   if (!vault) throw new Error("De journal-kluis ontbreekt of is beschadigd.");
   await assertVaultKey(key, vault);
   const existing = entryId ? vault.entries.find((row) => row.id === entryId) : undefined;
@@ -256,7 +267,7 @@ export async function savePrivateJournalEntry(
   const entries = existing
     ? vault.entries.map((item) => item.id === entry.id ? row : item)
     : [row, ...vault.entries];
-  persistVault(target, { ...vault, entries });
+  persistVaultIfUnchanged(target, initialRaw, { ...vault, entries });
   return entry;
 }
 
@@ -289,7 +300,8 @@ export async function importPrivateJournalBackup(
   const backupEntries = await decryptVaultEntries(backupKey, backupVault);
   const target = storageTarget(storage);
   if (!target) throw new Error("Lokale opslag is niet beschikbaar.");
-  const currentVault = parseVault(target.getItem(PRIVATE_JOURNAL_STORAGE_KEY));
+  const currentRaw = target.getItem(PRIVATE_JOURNAL_STORAGE_KEY);
+  const currentVault = parseVault(currentRaw);
   if (!currentVault) throw new Error("De huidige journal-kluis ontbreekt of is beschadigd.");
   const currentEntries = await decryptVaultEntries(currentKey, currentVault);
   const merged = new Map<string, PrivateJournalEntry>();
@@ -304,7 +316,7 @@ export async function importPrivateJournalBackup(
     ...(await encryptText(currentKey, JSON.stringify(entry))),
   })));
   if (!canCommit()) throw new Error("Journal vergrendeld voordat de back-up kon worden hersteld.");
-  persistVault(target, { ...currentVault, entries: encryptedRows });
+  persistVaultIfUnchanged(target, currentRaw, { ...currentVault, entries: encryptedRows });
   return backupEntries.length;
 }
 
@@ -317,11 +329,12 @@ export async function deletePrivateJournalEntry(
   const target = storageTarget(storage);
   if (!target || !entryId) return false;
   try {
-    const vault = parseVault(target.getItem(PRIVATE_JOURNAL_STORAGE_KEY));
+    const initialRaw = target.getItem(PRIVATE_JOURNAL_STORAGE_KEY);
+    const vault = parseVault(initialRaw);
     if (!vault || !vault.entries.some((row) => row.id === entryId)) return false;
     await assertVaultKey(key, vault);
     if (!canCommit()) return false;
-    persistVault(target, { ...vault, entries: vault.entries.filter((row) => row.id !== entryId) });
+    persistVaultIfUnchanged(target, initialRaw, { ...vault, entries: vault.entries.filter((row) => row.id !== entryId) });
     return true;
   } catch { return false; }
 }
