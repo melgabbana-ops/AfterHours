@@ -1688,6 +1688,9 @@ export default function CinematicWorld({
     setIncomingInviteToken(null);
     setInvitePreview(null);
     setInvitePreviewLoading(false);
+    // Remove the one-time bearer token from the active history entry as well.
+    const sanitizedUrl = consumeInvitationTokenFromUrl(window.location.href).sanitizedUrl;
+    window.history.replaceState(window.history.state, "", sanitizedUrl);
     setError("");
     setMessage(t("Uitnodiging gesloten. Er is geen toestemming gegeven en niets geaccepteerd.", "Invitation closed. No consent was given and nothing was accepted."));
   }

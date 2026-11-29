@@ -29,4 +29,16 @@ describe("invitation account isolation", () => {
     expect(draftInvitation).toContain("await navigator.share");
     expect(draftInvitation).toContain("await persist(\"invitation\", key");
   });
+
+  it("removes a dismissed one-time token from the active browser history entry", () => {
+    const dismissInvitation = world.slice(
+      world.indexOf("function dismissIncomingInvitation"),
+      world.indexOf("async function acceptIncomingInvitation"),
+    );
+    expect(dismissInvitation).toContain("incomingInviteTokenRef.current = null;");
+    expect(dismissInvitation).toContain("consumeInvitationTokenFromUrl(window.location.href).sanitizedUrl");
+    expect(dismissInvitation).toContain('window.history.replaceState(window.history.state, "", sanitizedUrl)');
+    expect(dismissInvitation.indexOf("incomingInviteTokenRef.current = null;"))
+      .toBeLessThan(dismissInvitation.indexOf("window.history.replaceState"));
+  });
 });
