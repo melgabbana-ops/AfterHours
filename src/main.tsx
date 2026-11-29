@@ -37,7 +37,7 @@ import type { SessionCompletionSummary } from "./sessionSummary";
 
 import { recordSessionMoodRemote, type MoodCode, type MoodPhase } from "./services/moods";
 import type{AfterHoursState,AvatarStyle,Screen,Safety,SessionHistoryEntry}from"./types";
-import {initialScreenFromSearch, shouldShowColdIntro, shouldShowTeaser} from "./navigation";
+import {initialScreenFromSearch, shouldShowColdIntro, shouldShowMaintenancePreview, shouldShowTeaser} from "./navigation";
 import { isNotificationBackdropClick } from "./notificationOverlay";
 import{loadState,saveState,loadTimer,saveTimer,clearTimer,defaultState}from"./storage";
 import{loadRemoteState,loadRemoteRounds,syncRemoteState,updateRemoteUsername,completeRemoteSession,revokeRemoteConsent}from"./services/backend";
@@ -702,7 +702,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
 }
 const root=createRoot(document.getElementById("root")!);
 const entryParams=new URLSearchParams(window.location.search);
-const maintenancePreview=entryParams.get("maintenance")==="1";
+const maintenancePreview=shouldShowMaintenancePreview(window.location.search);
 const teaserPreview=shouldShowTeaser(window.location.search);
 if(teaserPreview){
  root.render(<Teaser/>);
