@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import {
   createPrivateJournalVault,
   deletePrivateJournalEntry,
+  deletePrivateJournalVault,
   exportPrivateJournalBackup,
   hasPrivateJournalVault,
   importPrivateJournalBackup,
@@ -298,6 +299,43 @@ describe("encrypted private journal vault", () => {
       expect(requestedNames[0]).toBe(requestedNames[1]);
       expect(requestedNames[0]).toContain(encodeURIComponent("shared-owner"));
       expect(maxActive).toBe(1);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("requires the matching key and the owner's write lock before deleting a vault", async () => {
+    const backingStorage = memoryStorage();
+    const ownerStorage = privateJournalStorageForOwner("delete-owner", backingStorage);
+    const key = await createPrivateJournalVault("eigen unieke journal wachtzin", ownerStorage);
+    await savePrivateJournalEntry(key, { title: "Bewaren", body: "Alleen verwijderen na sleutelcontrole." }, undefined, ownerStorage);
+    const wrongStorage = memoryStorage();
+    const wrongKey = await createPrivateJournalVault("andere unieke wachtzin", wrongStorage);
+    const lockCalls: Array<{ name: string; mode: string }> = [];
+
+    vi.stubGlobal("navigator", {
+      locks: {
+        request: async (
+          name: string,
+          options: { mode: string },
+          callback: () => Promise<unknown>,
+        ) => {
+          lockCalls.push({ name, mode: options.mode });
+          return callback();
+        },
+      },
+    });
+
+    try {
+      expect(await deletePrivateJournalVault(wrongKey, ownerStorage)).toBe(false);
+      expect(hasPrivateJournalVault(ownerStorage)).toBe(true);
+      expect(await deletePrivateJournalVault(key, ownerStorage, () => false)).toBe(false);
+      expect(hasPrivateJournalVault(ownerStorage)).toBe(true);
+      expect(await deletePrivateJournalVault(key, ownerStorage)).toBe(true);
+      expect(hasPrivateJournalVault(ownerStorage)).toBe(false);
+      expect(lockCalls).toHaveLength(3);
+      expect(lockCalls.every((call) => call.name === `afterhours:private-journal-write:${PRIVATE_JOURNAL_STORAGE_KEY}:delete-owner`)).toBe(true);
+      expect(lockCalls.every((call) => call.mode === "exclusive")).toBe(true);
     } finally {
       vi.unstubAllGlobals();
     }

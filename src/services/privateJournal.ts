@@ -363,11 +363,27 @@ export async function deletePrivateJournalEntry(
   } catch { return false; }
 }
 
-export function deletePrivateJournalVault(storage?: JournalStorage): boolean {
+/** Delete a journal vault only after verifying its key and acquiring the owner's write lock. */
+export async function deletePrivateJournalVault(
+  key: CryptoKey,
+  storage?: JournalStorage,
+  canCommit: () => boolean = () => true,
+): Promise<boolean> {
   const target = storageTarget(storage);
   if (!target) return false;
   try {
-    target.removeItem(PRIVATE_JOURNAL_STORAGE_KEY);
-    return target.getItem(PRIVATE_JOURNAL_STORAGE_KEY) === null;
+    return await withJournalWriteLock(target, async () => {
+      try {
+        const initialRaw = target.getItem(PRIVATE_JOURNAL_STORAGE_KEY);
+        const vault = parseVault(initialRaw);
+        if (!vault) return false;
+        await assertVaultKey(key, vault);
+        if (!canCommit()) return false;
+        // Keep the last synchronous check adjacent to removal for browsers without Web Locks.
+        if (target.getItem(PRIVATE_JOURNAL_STORAGE_KEY) !== initialRaw) return false;
+        target.removeItem(PRIVATE_JOURNAL_STORAGE_KEY);
+        return target.getItem(PRIVATE_JOURNAL_STORAGE_KEY) === null;
+      } catch { return false; }
+    });
   } catch { return false; }
 }
