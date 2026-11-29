@@ -24,6 +24,13 @@ describe("crash-recovery emergency STOP", () => {
     expect(boundary).toContain("STOP NU");
   });
 
+  it("keeps local STOP retry available when server revocation succeeds but local persistence fails", () => {
+    expect(boundary).toContain('!alreadyStopped&&!this.state.stopApplied&&<button');
+    expect(boundary).not.toContain('&&!this.state.remoteStopStatus!=="confirmed"');
+    expect(boundary).toContain('this.state.remoteStopStatus==="confirmed"?"LOKAAL OPNIEUW PROBEREN":"STOP NU"');
+    expect(boundary).toContain('aria-label={this.state.remoteStopStatus==="confirmed"?"Lokale STOP-opslag opnieuw proberen":"STOP: sessie onmiddellijk stoppen"}');
+  });
+
   it("persists and verifies the local STOP before clearing the timer", () => {
     expect(handlerStart).toBeGreaterThanOrEqual(0);
     expect(handler.indexOf("saveState(stoppedState)")).toBeGreaterThanOrEqual(0);
