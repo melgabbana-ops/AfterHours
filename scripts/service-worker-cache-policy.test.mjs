@@ -78,6 +78,32 @@ function startWorker(response, requestOptions = {}, fetchFails = false) {
   };
 }
 
+
+function startInstallWorker() {
+  const handlers = new Map();
+  const cache = { add: vi.fn(async () => undefined) };
+  const self = {
+    location: {
+      href: "https://app.example/AfterHours/sw.js",
+      origin: "https://app.example",
+    },
+    addEventListener: (type, handler) => handlers.set(type, handler),
+    skipWaiting: vi.fn(),
+    clients: { claim: vi.fn() },
+  };
+  const caches = { open: vi.fn(async () => cache) };
+  class RequestMock {
+    constructor(url, options = {}) {
+      this.url = url;
+      this.cache = options.cache ?? "default";
+    }
+  }
+  runWorker({ self, caches, Request: RequestMock, URL });
+  let completion;
+  handlers.get("install")({ waitUntil: (promise) => { completion = promise; } });
+  return { cache, complete: () => completion };
+}
+
 function makeResponse(headers = {}, ok = true) {
   const normalized = new Map(
     Object.entries(headers).map(([key, value]) => [key.toLowerCase(), value]),
@@ -272,7 +298,7 @@ describe("AFTER HOURS push notification navigation safety", () => {
 
 describe("AFTER HOURS offline intro shell", () => {
   it("pre-caches the transparent teaser logo and local cinematic backgrounds", () => {
-    expect(workerSource).toContain('const CACHE_NAME = "after-hours-v23"');
+    expect(workerSource).toContain('const CACHE_NAME = "after-hours-v24"');
     expect(workerSource).toContain('asset("after-hours-brand-logo-transparent.svg")');
     expect(workerSource).toContain('asset("visuals/ah-cinematic-hero.svg")');
     expect(workerSource).toContain('asset("visuals/ah-cinematic-background.svg")');
@@ -290,6 +316,16 @@ describe("AFTER HOURS offline intro shell", () => {
     ]) {
       expect(workerSource).toContain(`asset("visuals/${visual}")`);
     }
+  });
+
+  it("refreshes every app-shell request outside the browser HTTP cache during installation", async () => {
+    const worker = startInstallWorker();
+
+    await worker.complete();
+
+    expect(worker.cache.add).toHaveBeenCalled();
+    expect(worker.cache.add.mock.calls.every(([request]) => request.cache === "reload")).toBe(true);
+    expect(worker.cache.add.mock.calls[0][0].url).toBe("/AfterHours/");
   });
 });
 

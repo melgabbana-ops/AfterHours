@@ -2,7 +2,7 @@ self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
-const CACHE_NAME = "after-hours-v23";
+const CACHE_NAME = "after-hours-v24";
 const BASE_PATH = new URL(".", self.location.href).pathname;
 const asset = (path) => `${BASE_PATH}${path}`;
 
@@ -49,7 +49,7 @@ self.addEventListener("install", (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
       .then((cache) => Promise.all(APP_SHELL.map(async (file) => {
-        try { await cache.add(file); } catch { /* Optional shell assets must not block installation. */ }
+        try { await cache.add(new Request(file, { cache: "reload" })); } catch { /* Optional shell assets must not block installation. */ }
       })))
   );
 });
