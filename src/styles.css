@@ -4602,6 +4602,9 @@ button,[role="button"],nav a{touch-action:manipulation}
 .aftercare-private-note-heading>svg{flex:0 0 auto;margin-top:3px}
 .aftercare-private-note-heading h3{margin:6px 0 0;color:#f0e4ca;font-size:clamp(1.05rem,4vw,1.35rem);line-height:1.35}
 .aftercare-private-note-privacy{margin:12px 0 18px;color:#b9ad98;font-size:.82rem;line-height:1.55}
+.aftercare-note-visibility{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0 0 12px;padding:10px 14px;border:1px solid rgba(203,169,103,.4);border-radius:12px;background:rgba(255,255,255,.025);color:#f0e4ca;font:inherit}
+.aftercare-note-visibility:focus-visible{outline:2px solid #e2c17e;outline-offset:3px}
+@media(max-width:560px){.aftercare-note-visibility{width:100%}}
 .aftercare-private-note-fields{display:grid;gap:8px}
 .aftercare-private-note-fields label{margin-top:8px;color:#e1d0ae;font-size:.9rem;font-weight:600}
 .aftercare-private-note-fields textarea{width:100%;min-height:88px;resize:vertical;padding:12px;border:1px solid rgba(203,169,103,.28);border-radius:12px;background:#090806;color:#f4ead8;font:inherit;line-height:1.5}

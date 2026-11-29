@@ -1,6 +1,8 @@
-import React, { useEffect, useState } from "react";
-import { LockKeyhole, Save, Trash2, SkipForward, BookOpen } from "lucide-react";
+import React, { useCallback, useEffect, useId, useLayoutEffect, useState } from "react";
+import { Eye, EyeOff, LockKeyhole, Save, Trash2, SkipForward, BookOpen } from "lucide-react";
+import { flushSync } from "react-dom";
 import AftercareJournal from "./AftercareJournal";
+import { bindAftercareNoteAutoCollapse } from "./aftercareNotePrivacy";
 import {
   deletePrivateSessionNote,
   loadPrivateSessionNote,
@@ -32,6 +34,18 @@ export default function AftercareNote({ ownerId, sessionId, language, onStatusCh
   const [message, setMessage] = useState("");
   const [journalOpen, setJournalOpen] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [editorVisible, setEditorVisible] = useState(true);
+  const noteFieldsId = useId();
+  const collapseEditor = useCallback(() => {
+    setEditorVisible(false);
+    setConfirmDelete(false);
+  }, []);
+  useLayoutEffect(() => bindAftercareNoteAutoCollapse(
+    window,
+    document,
+    collapseEditor,
+    () => flushSync(collapseEditor),
+  ), [collapseEditor]);
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
   const hasText = Object.values(draft).some((value) => value.trim().length > 0);
   const dirty = !sameDraft(draft, noteDraft(saved));
@@ -115,10 +129,21 @@ export default function AftercareNote({ ownerId, sessionId, language, onStatusCh
     <button type="button" className="ah-open-journal" aria-expanded={journalOpen} onClick={() => setJournalOpen(value => !value)}>
       <BookOpen size={16}/>{journalOpen ? t("Privéjournal sluiten", "Close private journal") : t("Open versleuteld privéjournal", "Open encrypted private journal")}
     </button>
+    <button
+      type="button"
+      className="aftercare-note-visibility"
+      aria-expanded={editorVisible}
+      aria-controls={noteFieldsId}
+      onClick={() => setEditorVisible(value => !value)}
+    >
+      {editorVisible ? <EyeOff size={16} aria-hidden="true"/> : <Eye size={16} aria-hidden="true"/>}
+      {editorVisible ? t("Verberg notitievelden", "Hide note fields") : t("Toon notitievelden", "Show note fields")}
+    </button>
     {journalOpen && <AftercareJournal key={ownerId} ownerId={ownerId} language={language} onClose={() => setJournalOpen(false)}/>}
     <p className="aftercare-private-note-privacy">
-      {t("Deze sessienotitie wordt alleen lokaal in deze browser opgeslagen en is niet versleuteld. Voor persoonlijke reflecties kun je het aparte versleutelde privéjournal openen.", "This session note is stored only in this browser and is not encrypted. For personal reflections, open the separate encrypted private journal.")}
+      {t("Deze sessienotitie wordt alleen lokaal in deze browser opgeslagen en is niet versleuteld. Voor persoonlijke reflecties kun je het aparte versleutelde privéjournal openen. Notitievelden worden automatisch verborgen wanneer de app naar de achtergrond gaat; een niet-opgeslagen concept blijft alleen in deze open pagina bewaard.", "This session note is stored only in this browser and is not encrypted. For personal reflections, open the separate encrypted private journal. Note fields are automatically hidden when the app moves into the background; an unsaved draft remains only in this open page.")}
     </p>
+    <div id={noteFieldsId} hidden={!editorVisible}>
     <div className="aftercare-private-note-fields">
       <label htmlFor="aftercare-note-how-felt">{t("Hoe voelde de sessie?", "How did the session feel?")}</label>
       <textarea id="aftercare-note-how-felt" value={draft.howFelt} maxLength={1200} rows={3} onChange={(event) => updateField("howFelt", event.target.value)} />
@@ -135,6 +160,8 @@ export default function AftercareNote({ ownerId, sessionId, language, onStatusCh
         <button type="button" onClick={() => { setConfirmDelete(false); setMessage(t("Verwijderen geannuleerd. Je notitie is behouden.", "Deletion cancelled. Your note was kept.")); }}>{t("Annuleren", "Cancel")}</button>
       </> : <button type="button" className="aftercare-private-note-delete" onClick={requestRemove}><Trash2 size={16} />{t("Verwijder notitie", "Delete note")}</button>)}
     </div>
+    </div>
+    {!editorVisible && <p className="aftercare-private-note-message" role="status">{t("Notitievelden verborgen. Je concept blijft bewaard zolang deze pagina open is.", "Note fields hidden. Your draft remains available while this page stays open.")}</p>}
     {message && <p className="aftercare-private-note-message" role="status" aria-live="polite" aria-atomic="true">{message}</p>}
     <span className="sr-only" aria-live="polite">{status === "pending" ? t("Niet-opgeslagen wijzigingen", "Unsaved changes") : status === "saved" ? t("Notitie opgeslagen", "Note saved") : t("Notitie overgeslagen", "Note skipped")}</span>
   </section>;
