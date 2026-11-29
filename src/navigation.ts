@@ -14,6 +14,11 @@ export function initialScreenFromSearch(search: string): Screen {
   return value && DEEP_LINK_SCREENS.includes(value as Screen) ? value as Screen : "home";
 }
 
+/** An explicit app route must never be replaced by a promotional or maintenance landing. */
+function hasExplicitAppRoute(params: URLSearchParams): boolean {
+  return params.has("stop") || params.has("couple") || params.has("screen");
+}
+
 export function shouldShowColdIntro(search: string): boolean {
   const params = new URLSearchParams(search);
   return !params.has("stop") && !params.has("couple") && params.get("screen") !== "safety" && params.get("screen") !== "legal";
@@ -21,20 +26,11 @@ export function shouldShowColdIntro(search: string): boolean {
 
 export function shouldShowTeaser(search: string): boolean {
   const params = new URLSearchParams(search);
-  const protectedRoute = params.has("stop")
-    || params.has("couple")
-    || params.get("screen") === "safety"
-    || params.get("screen") === "legal";
-  return params.get("teaser") === "1" && !protectedRoute;
+  return params.get("teaser") === "1" && !hasExplicitAppRoute(params);
 }
 
-
-/** Keep explicit safety, legal and private-invitation deep links ahead of the maintenance preview. */
+/** Keep explicit app, emergency, legal and private-invitation routes ahead of maintenance preview. */
 export function shouldShowMaintenancePreview(search: string): boolean {
   const params = new URLSearchParams(search);
-  const protectedRoute = params.has("stop")
-    || params.has("couple")
-    || params.get("screen") === "safety"
-    || params.get("screen") === "legal";
-  return params.get("maintenance") === "1" && !protectedRoute;
+  return params.get("maintenance") === "1" && !hasExplicitAppRoute(params);
 }
