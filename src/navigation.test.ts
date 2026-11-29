@@ -2,14 +2,17 @@ import { describe, expect, it } from "vitest";
 import { initialScreenFromSearch, shouldShowColdIntro, shouldShowMaintenancePreview, shouldShowTeaser } from "./navigation";
 import manifestText from "../public/manifest.webmanifest?raw";
 
+const explicitScreens = [
+  "game", "gameSelect", "complete", "profile", "admin", "insights", "radio",
+  "aftercare", "prompts", "safety", "store", "onboarding", "controlroom",
+  "missions", "legal", "social", "lovense", "daily", "capture", "cinematic", "couples", "settings",
+  "home", "unknown",
+];
+
 describe("initialScreenFromSearch", () => {
   it("opens every supported direct-link screen", () => {
-    const screens = [
-      "game", "gameSelect", "complete", "profile", "admin", "insights", "radio",
-      "aftercare", "prompts", "safety", "store", "onboarding", "controlroom",
-      "missions", "legal", "social", "lovense", "daily", "capture", "cinematic", "couples", "settings",
-    ];
-    for (const screen of screens) {
+    for (const screen of explicitScreens) {
+      if (screen === "home" || screen === "unknown") continue;
       expect(initialScreenFromSearch(`?screen=${screen}`)).toBe(screen);
     }
   });
@@ -68,14 +71,11 @@ describe("shouldShowTeaser", () => {
     expect(shouldShowTeaser("?maintenance=1")).toBe(false);
   });
 
-  it("never lets the promotional teaser override explicit app, safety or private invitation routes", () => {
+  it("never lets the promotional teaser override any explicit screen or private route", () => {
+    for (const screen of explicitScreens) {
+      expect(shouldShowTeaser(`?teaser=1&screen=${screen}`)).toBe(false);
+    }
     expect(shouldShowTeaser("?teaser=1&stop=1")).toBe(false);
-    expect(shouldShowTeaser("?teaser=1&screen=safety")).toBe(false);
-    expect(shouldShowTeaser("?teaser=1&screen=legal")).toBe(false);
-    expect(shouldShowTeaser("?teaser=1&screen=profile")).toBe(false);
-    expect(shouldShowTeaser("?teaser=1&screen=settings")).toBe(false);
-    expect(shouldShowTeaser("?teaser=1&screen=home")).toBe(false);
-    expect(shouldShowTeaser("?teaser=1&screen=unknown")).toBe(false);
     expect(shouldShowTeaser("?teaser=1&couple=ABCD2345XY")).toBe(false);
   });
 });
@@ -87,14 +87,11 @@ describe("shouldShowMaintenancePreview", () => {
     expect(shouldShowMaintenancePreview("?screen=profile")).toBe(false);
   });
 
-  it("never lets maintenance preview override explicit app, emergency or private invitation routes", () => {
+  it("never lets maintenance preview override any explicit screen or private route", () => {
+    for (const screen of explicitScreens) {
+      expect(shouldShowMaintenancePreview(`?maintenance=1&screen=${screen}`)).toBe(false);
+    }
     expect(shouldShowMaintenancePreview("?maintenance=1&stop=1")).toBe(false);
-    expect(shouldShowMaintenancePreview("?maintenance=1&screen=safety")).toBe(false);
-    expect(shouldShowMaintenancePreview("?maintenance=1&screen=legal")).toBe(false);
-    expect(shouldShowMaintenancePreview("?maintenance=1&screen=profile")).toBe(false);
-    expect(shouldShowMaintenancePreview("?maintenance=1&screen=settings")).toBe(false);
-    expect(shouldShowMaintenancePreview("?maintenance=1&screen=home")).toBe(false);
-    expect(shouldShowMaintenancePreview("?maintenance=1&screen=unknown")).toBe(false);
     expect(shouldShowMaintenancePreview("?maintenance=1&couple=ABCD2345XY")).toBe(false);
   });
 });
