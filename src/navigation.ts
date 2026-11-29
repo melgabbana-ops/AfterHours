@@ -27,3 +27,14 @@ export function shouldShowTeaser(search: string): boolean {
     || params.get("screen") === "legal";
   return params.get("teaser") === "1" && !protectedRoute;
 }
+
+
+/** Keep explicit safety, legal and private-invitation deep links ahead of the maintenance preview. */
+export function shouldShowMaintenancePreview(search: string): boolean {
+  const params = new URLSearchParams(search);
+  const protectedRoute = params.has("stop")
+    || params.has("couple")
+    || params.get("screen") === "safety"
+    || params.get("screen") === "legal";
+  return params.get("maintenance") === "1" && !protectedRoute;
+}
