@@ -81,7 +81,7 @@ describe("Black Vault owner and lock-session guards", () => {
     const effectStart = mediaVaultSource.indexOf("useEffect(() => bindVaultAutoLock");
     const effectEnd = mediaVaultSource.indexOf("\n  ]);", effectStart);
     const autoLockBinding = mediaVaultSource.slice(effectStart, effectEnd);
-    const dependencyList = autoLockBinding.slice(autoLockBinding.lastIndexOf("\n  ["));
+    const dependencyList = autoLockBinding.slice(autoLockBinding.lastIndexOf("), ["));
     expect(dependencyList).toContain("assignmentTitle");
     expect(dependencyList).toContain("assignmentTask");
   });
