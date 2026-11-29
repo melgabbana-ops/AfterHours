@@ -45,7 +45,7 @@ describe("crash-recovery emergency STOP", () => {
     expect(handler.indexOf("saveState(stoppedState)")).toBeLessThan(handler.indexOf("void revokeRemoteConsent(current.session.id,now)"));
     expect(handler).toContain(".then(error=>");
     expect(handler).toContain(".catch(error=>");
-    expect(boundary).toContain("serverintrekking wordt opnieuw gecontroleerd zodra de app herstelt");
+    expect(boundary).toContain("getEmergencyStopStatusMessage(this.state.remoteStopStatus,this.state.stopSaveFailed,this.state.remoteStopError)");
   });
 
   it("keeps the crash-screen STOP prominent and keyboard-visible", () => {
