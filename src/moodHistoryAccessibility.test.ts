@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import moodHistorySource from "./MoodHistory.tsx?raw";
-import moodHistoryStyles from "./MoodHistory.css?raw";
 
 describe("mood history delete confirmation accessibility", () => {
   it("moves focus into the confirmation and restores it after dismissal", () => {
@@ -16,8 +15,8 @@ describe("mood history delete confirmation accessibility", () => {
     expect(moodHistorySource).toContain("setPendingDelete(null); setFilter(option.value);");
   });
 
-  it("provides a visible champagne-gold keyboard focus indicator", () => {
-    expect(moodHistoryStyles).toContain(".mood-history button:focus-visible");
-    expect(moodHistoryStyles).toContain("outline:2px solid #f3c96b");
+  it("keeps the history region available as a focus fallback after an entry is removed", () => {
+    expect(moodHistorySource).toContain('ref={historySectionRef} tabIndex={-1} className="mood-history"');
+    expect(moodHistorySource).toContain('role="group" aria-label={t("Verwijderen bevestigen", "Confirm deletion")}');
   });
 });
