@@ -603,12 +603,17 @@ export default function CinematicWorld({
     return () => { active = false; };
   }, [remoteProfileId, language]);
 
-  useEffect(() => bindPrivatePreviewPrivacy(
-    window,
-    document,
-    () => flushSync(() => setIsInvitationPreviewBackgrounded(true)),
-    () => setIsInvitationPreviewBackgrounded(false),
-  ), []);
+  useLayoutEffect(() => {
+    // Close the render-to-effect race: hide before the browser can paint a
+    // private invitation preview if the page backgrounded during mounting.
+    if (document.visibilityState !== "visible") setIsInvitationPreviewBackgrounded(true);
+    return bindPrivatePreviewPrivacy(
+      window,
+      document,
+      () => flushSync(() => setIsInvitationPreviewBackgrounded(true)),
+      () => setIsInvitationPreviewBackgrounded(false),
+    );
+  }, []);
 
   useEffect(() => {
     let active = true;

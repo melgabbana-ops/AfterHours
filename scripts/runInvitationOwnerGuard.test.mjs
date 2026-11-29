@@ -57,6 +57,8 @@ describe("invitation account isolation", () => {
   it("hides invitation scene details while the app is backgrounded and restores them on return", () => {
     expect(world).toContain('import { flushSync } from "react-dom";');
     expect(world).toContain('import { bindPrivatePreviewPrivacy } from "./invitationPreviewPrivacy";');
+    expect(world).toContain('useLayoutEffect(() => {');
+    expect(world).toContain('if (document.visibilityState !== "visible") setIsInvitationPreviewBackgrounded(true);');
     expect(world).toContain('() => flushSync(() => setIsInvitationPreviewBackgrounded(true))');
     expect(world).toContain('() => setIsInvitationPreviewBackgrounded(false)');
     expect(world).toContain('useState(() => document.visibilityState !== "visible")');
