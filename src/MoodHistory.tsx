@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import { Download, History, RefreshCw, Trash2 } from "lucide-react";
 import { loadMoodHistoryRemote, type MoodCode, type MoodEvent, type MoodPhase } from "./services/moods";
 import { supabaseConfigured } from "./services/supabase";
@@ -23,6 +23,10 @@ export default function MoodHistory({ profileId, accountId, language }: { profil
   const [visibleCount, setVisibleCount] = useState(10);
   const [source, setSource] = useState<MoodHistorySource>("local");
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
+  const deleteConfirmId = useId();
+  const historySectionRef = useRef<HTMLElement | null>(null);
+  const deleteConfirmRef = useRef<HTMLButtonElement | null>(null);
+  const deleteTriggerRef = useRef<HTMLButtonElement | null>(null);
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
 
   const requestGuardRef = useRef<ReturnType<typeof createMoodHistoryRequestGuard> | null>(null);
@@ -62,6 +66,17 @@ export default function MoodHistory({ profileId, accountId, language }: { profil
     void refresh();
     return () => { requestGuardRef.current?.invalidate(); };
   }, [refresh]);
+
+  useEffect(() => {
+    if (pendingDelete) {
+      deleteConfirmRef.current?.focus();
+      return;
+    }
+    const trigger = deleteTriggerRef.current;
+    if (trigger?.isConnected) trigger.focus();
+    else if (trigger) historySectionRef.current?.focus();
+    deleteTriggerRef.current = null;
+  }, [pendingDelete]);
 
   const filteredEvents = filterMoodHistoryEvents(events, filter);
   const visibleEvents = filteredEvents.slice(0, visibleCount);
@@ -105,7 +120,7 @@ export default function MoodHistory({ profileId, accountId, language }: { profil
     { value: "after", label: t("Achteraf", "Aftercare") },
   ];
 
-  return <section className="mood-history">
+  return <section ref={historySectionRef} tabIndex={-1} className="mood-history">
     <div className="mood-history-head">
       <span className="eyebrow"><History size={13} /> AFTER HOURS · MOOD ARCHIVE</span>
       <div className="mood-history-actions">
@@ -127,7 +142,7 @@ export default function MoodHistory({ profileId, accountId, language }: { profil
     {source === "remote" && <p className="mood-history-remote-note">{t("Accountvermeldingen kunnen momenteel niet vanuit dit scherm worden verwijderd.", "Account entries cannot yet be deleted from this screen.")}</p>}
     {loading ? <p>{t("Stemmingen laden…", "Loading mood history…")}</p> : events.length === 0 ? <p>{t("Nog geen stemmingen opgeslagen.", "No moods saved yet.")}</p> : <>
       <div className="mood-history-filters" role="group" aria-label={t("Filter op fase", "Filter by phase")}>
-        {filterOptions.map((option) => <button key={option.value} type="button" aria-pressed={filter === option.value} onClick={() => { setFilter(option.value); setVisibleCount(10); }}>{option.label}</button>)}
+        {filterOptions.map((option) => <button key={option.value} type="button" aria-pressed={filter === option.value} onClick={() => { setPendingDelete(null); setFilter(option.value); setVisibleCount(10); }}>{option.label}</button>)}
       </div>
       {filteredEvents.length === 0 ? <p>{t("Geen stemmingen in deze fase.", "No moods in this phase.")}</p> : <>
         <p className="mood-history-count" role="status" aria-live="polite">{t(visibleEvents.length + " van " + filteredEvents.length + " vermeldingen getoond.", visibleEvents.length + " of " + filteredEvents.length + " entries shown.")}</p>
@@ -135,10 +150,10 @@ export default function MoodHistory({ profileId, accountId, language }: { profil
           <span className="mood-history-phase">{language === "nl" ? phaseLabel[event.phase][0] : phaseLabel[event.phase][1]}</span>
           <strong>{label[event.mood][language === "nl" ? 0 : 1]}</strong>
           <time dateTime={event.created_at}>{new Intl.DateTimeFormat(language === "nl" ? "nl-NL" : "en-GB", { dateStyle: "medium", timeStyle: "short" }).format(new Date(event.created_at))}</time>
-          {source === "local" && <button className="mood-history-delete" type="button" aria-label={t("Verwijder stemming " + label[event.mood][0], "Delete mood " + label[event.mood][1])} onClick={() => setPendingDelete(event.id)}><Trash2 size={13} /><span>{t("Verwijderen", "Delete")}</span></button>}
-          {pendingDelete === event.id && source === "local" && <div className="mood-history-delete-confirm" role="group" aria-label={t("Verwijderen bevestigen", "Confirm deletion")}>
-            <span>{t("Deze vermelding alleen van dit apparaat verwijderen?", "Delete this entry from this device only?")}</span>
-            <button type="button" onClick={() => removeLocalEvent(event.id)}>{t("Definitief verwijderen", "Delete entry")}</button>
+          {source === "local" && <button className="mood-history-delete" type="button" aria-label={t("Verwijder stemming " + label[event.mood][0], "Delete mood " + label[event.mood][1])} aria-expanded={pendingDelete === event.id} aria-controls={pendingDelete === event.id ? deleteConfirmId : undefined} onClick={(clickEvent) => { deleteTriggerRef.current = clickEvent.currentTarget; setPendingDelete(event.id); }}><Trash2 size={13} /><span>{t("Verwijderen", "Delete")}</span></button>}
+          {pendingDelete === event.id && source === "local" && <div id={deleteConfirmId} className="mood-history-delete-confirm" role="group" aria-label={t("Verwijderen bevestigen", "Confirm deletion")} aria-describedby={`${deleteConfirmId}-description`} onKeyDown={(keyEvent) => { if (keyEvent.key === "Escape") { keyEvent.preventDefault(); setPendingDelete(null); } }}>
+            <span id={`${deleteConfirmId}-description`}>{t("Deze vermelding alleen van dit apparaat verwijderen?", "Delete this entry from this device only?")}</span>
+            <button ref={deleteConfirmRef} type="button" onClick={() => removeLocalEvent(event.id)}>{t("Definitief verwijderen", "Delete entry")}</button>
             <button type="button" onClick={() => setPendingDelete(null)}>{t("Annuleren", "Cancel")}</button>
           </div>}
         </li>)}</ol>

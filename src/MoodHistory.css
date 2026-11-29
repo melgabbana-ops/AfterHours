@@ -6,3 +6,5 @@
 .mood-history-actions .mood-history-export{border-color:rgba(215,168,79,.58);background:linear-gradient(135deg,rgba(88,63,29,.42),rgba(16,14,11,.98));color:#f3d99e}
 .mood-history-export-note{margin:6px 0 10px;color:#a99e8b;font-size:9px;line-height:1.5}
 @media(max-width:420px){.mood-history-head{align-items:flex-start;gap:8px}.mood-history-actions{width:100%;justify-content:stretch}.mood-history-actions button{flex:1;min-width:0;padding-inline:8px}}
+
+.mood-history button:focus-visible{outline:2px solid #f3c96b;outline-offset:3px}
