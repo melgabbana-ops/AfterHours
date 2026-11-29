@@ -11,6 +11,7 @@ import {
   importPrivateJournalBackup,
   loadPrivateJournalEntries,
   PRIVATE_JOURNAL_STORAGE_KEY,
+  PRIVATE_JOURNAL_BACKUP_CONFLICT,
   privateJournalStorageForOwner,
   savePrivateJournalEntry,
   unlockPrivateJournalVault,
@@ -113,6 +114,74 @@ describe("encrypted private journal vault", () => {
     const stored = currentStorage.getItem(PRIVATE_JOURNAL_STORAGE_KEY) ?? "";
     expect(stored).not.toContain("Blijft behouden.");
     expect(stored).not.toContain("Wordt samengevoegd.");
+  });
+
+  it("rejects a backup entry with different content at the same revision timestamp without changing the current vault", async () => {
+    const currentStorage = memoryStorage();
+    const backupStorage = memoryStorage();
+    const passphrase = "gedeelde unieke journal wachtzin";
+    const currentKey = await createPrivateJournalVault(passphrase, currentStorage);
+    const original = await savePrivateJournalEntry(
+      currentKey,
+      { title: "Oorspronkelijk", body: "Startversie." },
+      undefined,
+      currentStorage,
+      "2026-11-29T10:00:00.000Z",
+    );
+    backupStorage.setItem(PRIVATE_JOURNAL_STORAGE_KEY, currentStorage.getItem(PRIVATE_JOURNAL_STORAGE_KEY) ?? "");
+    const backupKey = await unlockPrivateJournalVault(passphrase, backupStorage);
+    const conflictTime = "2026-11-29T11:00:00.000Z";
+    await savePrivateJournalEntry(
+      currentKey,
+      { title: "Huidige versie", body: "Deze tekst moet behouden blijven." },
+      original.id,
+      currentStorage,
+      conflictTime,
+      undefined,
+      original.revision,
+    );
+    await savePrivateJournalEntry(
+      backupKey,
+      { title: "Back-upversie", body: "Andere tekst met dezelfde datum." },
+      original.id,
+      backupStorage,
+      conflictTime,
+      undefined,
+      original.revision,
+    );
+    const backup = await exportPrivateJournalBackup(backupKey, backupStorage);
+    const beforeImport = currentStorage.getItem(PRIVATE_JOURNAL_STORAGE_KEY);
+
+    await expect(importPrivateJournalBackup(currentKey, backup, passphrase, currentStorage))
+      .rejects.toThrow(PRIVATE_JOURNAL_BACKUP_CONFLICT);
+
+    expect(currentStorage.getItem(PRIVATE_JOURNAL_STORAGE_KEY)).toBe(beforeImport);
+    const entries = await loadPrivateJournalEntries(currentKey, currentStorage);
+    expect(entries).toHaveLength(1);
+    expect(entries[0].title).toBe("Huidige versie");
+    expect(entries[0].body).toBe("Deze tekst moet behouden blijven.");
+  });
+
+  it("deduplicates identical backup entries with the same revision timestamp", async () => {
+    const currentStorage = memoryStorage();
+    const backupStorage = memoryStorage();
+    const passphrase = "identieke journal backup wachtzin";
+    const currentKey = await createPrivateJournalVault(passphrase, currentStorage);
+    await savePrivateJournalEntry(
+      currentKey,
+      { title: "Gedeelde notitie", body: "Dezelfde inhoud in beide kopieën." },
+      undefined,
+      currentStorage,
+      "2026-11-29T12:00:00.000Z",
+    );
+    backupStorage.setItem(PRIVATE_JOURNAL_STORAGE_KEY, currentStorage.getItem(PRIVATE_JOURNAL_STORAGE_KEY) ?? "");
+    const backupKey = await unlockPrivateJournalVault(passphrase, backupStorage);
+    const backup = await exportPrivateJournalBackup(backupKey, backupStorage);
+
+    await expect(importPrivateJournalBackup(currentKey, backup, passphrase, currentStorage)).resolves.toBe(1);
+    const entries = await loadPrivateJournalEntries(currentKey, currentStorage);
+    expect(entries).toHaveLength(1);
+    expect(entries[0].body).toBe("Dezelfde inhoud in beide kopieën.");
   });
 
   it("rejects a stale key even when the replacement vault has no entries", async () => {
