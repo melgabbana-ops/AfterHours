@@ -169,7 +169,7 @@ export async function uploadPrivateMedia(file: File, sessionId: string, assignme
   const safeAssignment = safeAssignmentPrefix(assignmentTitle);
   const path = `${userId}/${safeSessionId}/${safeAssignment}${crypto.randomUUID()}-${safePrivateMediaFileName(file.name)}`;
   const { error } = await supabase!.storage.from(BUCKET).upload(path, file, {
-    cacheControl: "3600",
+    cacheControl: "0",
     contentType: normalizePrivateMediaMimeType(file.type),
     upsert: false,
   });
