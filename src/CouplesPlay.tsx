@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Copy, Link2, MonitorSmartphone, Pause, Play, ShieldCheck, Users, Wifi, WifiOff } from "lucide-react";
 import { supabase, supabaseConfigured } from "./services/supabase";
-import { buildCouplesPlayPresence, canResumeRemotePlay, canStartRemotePlay, shouldPauseRemotePlay, normalizeRoomCode, ROOM_CODE_LENGTH, stopCouplesPlayImmediately, type CouplesPlayPresence } from "./couplesPlayState";
+import { buildCouplesPlayPresence, canResumeRemotePlay, canStartRemotePlay, shouldPauseRemotePlay, normalizeRoomCode, ROOM_CODE_LENGTH, REMOTE_DUO_SERVER_AUTHORIZATION_READY, canConnectRemoteRoom, stopCouplesPlayImmediately, type CouplesPlayPresence } from "./couplesPlayState";
 
 type Language = "nl" | "en";
 type Mode = "local" | "remote";
@@ -59,6 +59,11 @@ export default function CouplesPlay({ language, onBack }: { language: Language; 
   }, [roomCode]);
 
   useEffect(() => {
+    if (!REMOTE_DUO_SERVER_AUTHORIZATION_READY) {
+      setAuthChecked(true);
+      setAuthenticatedUserId(null);
+      return;
+    }
     if (!supabaseConfigured || !supabase) {
       setAuthChecked(true);
       setAuthenticatedUserId(null);
@@ -80,6 +85,13 @@ export default function CouplesPlay({ language, onBack }: { language: Language; 
   }, []);
 
   useEffect(() => {
+    if (mode === "remote" && !canConnectRemoteRoom(REMOTE_DUO_SERVER_AUTHORIZATION_READY)) {
+      // Fail closed: do not subscribe to public presence or expose room activity before server authorization exists.
+      channelRef.current = null;
+      setConnected(false);
+      setParticipants([]);
+      return;
+    }
     if (mode !== "remote" || !roomCode || !supabaseConfigured || !supabase) {
       setConnected(false);
       setParticipants([]);
@@ -284,6 +296,11 @@ export default function CouplesPlay({ language, onBack }: { language: Language; 
       <label className="couples-consent"><input type="checkbox" checked={myConsent} onChange={e=>setMyConsent(e.target.checked)}/><span>{t("Speler 1 stemt vrijwillig in.", "Player 1 freely consents.")}</span></label>
       <label className="couples-consent"><input type="checkbox" checked={localPartnerConsent} onChange={e=>setLocalPartnerConsent(e.target.checked)}/><span>{t("Speler 2 stemt vrijwillig in.", "Player 2 freely consents.")}</span></label>
       <button type="button" className="couples-primary" disabled={!ready} onClick={()=>void publish(0, "active")}><Play size={16}/>{t("Start samen", "Start together")}</button>
+    </section> : !canConnectRemoteRoom(REMOTE_DUO_SERVER_AUTHORIZATION_READY) ? <section className="couples-lobby couples-remote-locked" aria-labelledby="couples-remote-locked-title">
+      <span className="eyebrow">REMOTE · ACCESS LOCKED</span>
+      <h3 id="couples-remote-locked-title">{t("Online Duo is nog niet beschikbaar", "Online Duo is not available yet")}</h3>
+      <p role="status">{t("Er wordt geen realtime-kamer geopend en er wordt geen aanwezigheid gedeeld zolang accountgebonden uitnodigingen en serverzijdige toegangscontrole ontbreken. Je kunt wel lokaal samen spelen.", "No realtime room is opened and no presence is shared until account-bound invitations and server-enforced room access are implemented. You can still play together locally.")}</p>
+      <button type="button" className="couples-primary" onClick={() => setMode("local")}><MonitorSmartphone size={16}/>{t("Lokaal samen gebruiken", "Use together locally")}</button>
     </section> : <section className="couples-lobby">
       <span className="eyebrow">REMOTE · ROOM CODE</span><h3>{t("Verbind jullie apparaten", "Connect your devices")}</h3>
       {!supabaseConfigured ? <p role="alert">{t("Online koppelspel vereist een geconfigureerde realtime-verbinding. Lokaal spelen blijft beschikbaar.", "Online couple play requires a configured realtime connection. Local play remains available.")}</p> : <>

@@ -1,5 +1,12 @@
 export const ROOM_CODE_LENGTH = 16;
 
+// Public realtime rooms stay closed until account-bound server authorization is implemented and verified.
+export const REMOTE_DUO_SERVER_AUTHORIZATION_READY = false;
+
+export function canConnectRemoteRoom(serverAuthorized: boolean): boolean {
+  return serverAuthorized;
+}
+
 export interface CouplesPlayPresence {
   participantId: string;
 }

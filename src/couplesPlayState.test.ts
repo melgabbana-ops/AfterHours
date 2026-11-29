@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildCouplesPlayPresence, canStartRemotePlay, canResumeRemotePlay, shouldPauseRemotePlay, normalizeRoomCode, ROOM_CODE_LENGTH, stopCouplesPlayImmediately, type CouplesPlayStopChannel } from "./couplesPlayState";
+import couplesPlaySource from "./CouplesPlay.tsx?raw";
+import { buildCouplesPlayPresence, canStartRemotePlay, canResumeRemotePlay, shouldPauseRemotePlay, normalizeRoomCode, ROOM_CODE_LENGTH, REMOTE_DUO_SERVER_AUTHORIZATION_READY, canConnectRemoteRoom, stopCouplesPlayImmediately, type CouplesPlayStopChannel } from "./couplesPlayState";
 
 describe("remote couple play safety", () => {
   const ready = { connected: true, serverAuthorized: true, participantCount: 2, partnerPresent: true, ownConsent: true, partnerConsent: true };
@@ -29,6 +30,24 @@ describe("remote couple play safety", () => {
   });
 });
 
+
+describe("remote room authorization gate", () => {
+  it("keeps public realtime rooms disabled until server-side authorization is implemented and verified", () => {
+    expect(REMOTE_DUO_SERVER_AUTHORIZATION_READY).toBe(false);
+    expect(canConnectRemoteRoom(REMOTE_DUO_SERVER_AUTHORIZATION_READY)).toBe(false);
+    expect(canConnectRemoteRoom(true)).toBe(true);
+  });
+
+  it("blocks auth lookup and public presence before creating a remote channel", () => {
+    expect(couplesPlaySource).toContain("if (!REMOTE_DUO_SERVER_AUTHORIZATION_READY) {");
+    const remoteGate = couplesPlaySource.indexOf("if (mode === \"remote\" && !canConnectRemoteRoom(REMOTE_DUO_SERVER_AUTHORIZATION_READY))");
+    const channelCreation = couplesPlaySource.indexOf('client.channel("couples-" + roomCode');
+    expect(remoteGate).toBeGreaterThan(-1);
+    expect(channelCreation).toBeGreaterThan(remoteGate);
+    expect(couplesPlaySource).toContain("REMOTE · ACCESS LOCKED");
+    expect(couplesPlaySource).toContain("No realtime room is opened and no presence is shared");
+  });
+});
 
 describe("remote room code validation", () => {
   it("accepts only complete 16-character codes and normalizes case and separators", () => {
