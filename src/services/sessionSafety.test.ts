@@ -159,3 +159,24 @@ describe("offline STOP recovery", () => {
     expect(signedOut).toContain("setState(localState)");
   });
 });
+
+describe("error-boundary emergency STOP", () => {
+  const start = mainSource.indexOf("handleEmergencyStop=");
+  const end = mainSource.indexOf("\n render(){", start);
+  const handler = mainSource.slice(start, end);
+
+  it("attempts server revocation after the local STOP even when local storage fails", () => {
+    expect(handler).toContain("saveState(stoppedState)");
+    expect(handler).toContain("revokeRemoteConsent(current.session.id,now)");
+    expect(handler.indexOf("saveState(stoppedState)")).toBeLessThan(handler.indexOf("revokeRemoteConsent(current.session.id,now)"));
+    expect(handler).toContain("if(!remoteAvailable)return;");
+    expect(handler).toContain(".catch(error=>");
+  });
+
+  it("reports remote failure and offers a retry without replacing the local STOP", () => {
+    expect(mainSource).toContain('this.state.remoteStopStatus==="failed"');
+    expect(mainSource).toContain("Serverintrekking opnieuw proberen");
+    expect(handler).toContain("stopApplied:saved");
+    expect(handler).toContain("stopSaveFailed:!saved");
+  });
+});

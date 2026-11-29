@@ -69,8 +69,8 @@ const CinematicWorld = React.lazy(() => import("./CinematicWorld"));
 const CouplesPlay = React.lazy(() => import("./CouplesPlay"));
 const SettingsScreen = React.lazy(() => import("./SettingsScreen"));
 
-class AppErrorBoundary extends React.Component<React.PropsWithChildren, {hasError:boolean;stopApplied:boolean;stopSaveFailed:boolean}>{
- state={hasError:false,stopApplied:false,stopSaveFailed:false};
+class AppErrorBoundary extends React.Component<React.PropsWithChildren, {hasError:boolean;stopApplied:boolean;stopSaveFailed:boolean;remoteStopStatus:"idle"|"pending"|"confirmed"|"failed"|"local-only";remoteStopError:string}>{
+ state={hasError:false,stopApplied:false,stopSaveFailed:false,remoteStopStatus:"idle" as const,remoteStopError:""};
  static getDerivedStateFromError(){return {hasError:true};}
  componentDidCatch(){try{localStorage.setItem("afterhours.last-ui-error",new Date().toISOString())}catch{}}
  handleEmergencyStop=()=>{
@@ -83,14 +83,31 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, {hasErro
    const persisted=loadState();
    saved=persisted.session.status==="stopped"&&persisted.consent.status==="revoked"&&persisted.consent.revokedAt===now;
   }catch{}
-  clearTimer(current.profile.id);
-  this.setState({stopApplied:saved,stopSaveFailed:!saved});
+  try{clearTimer(current.profile.id)}catch{}
+  const remoteAvailable=supabaseConfigured&&Boolean(supabase);
+  this.setState({
+   stopApplied:saved,
+   stopSaveFailed:!saved,
+   remoteStopStatus:remoteAvailable?"pending":"local-only",
+   remoteStopError:"",
+  });
+  // The local STOP is committed first. Try server revocation even if browser
+  // storage failed, so an error-boundary STOP still reaches the account server.
+  if(!remoteAvailable)return;
+  void revokeRemoteConsent(current.session.id,now).then(error=>{
+   this.setState({remoteStopStatus:error?"failed":"confirmed",remoteStopError:error??""});
+  }).catch(error=>{
+   this.setState({
+    remoteStopStatus:"failed",
+    remoteStopError:error instanceof Error?error.message:"Serverintrekking kon niet worden bevestigd.",
+   });
+  });
  };
  render(){
   if(this.state.hasError){
    const localState=loadState();
    const alreadyStopped=localState.session.status==="stopped"&&localState.consent.status==="revoked";
-   return <div className="gate"><div className="gate-card" role="alert"><img className="gate-logo" src={`${import.meta.env.BASE_URL}after-hours-brand-logo-transparent.svg`} alt="AFTER HOURS" /><h1>Veilige herstelmodus</h1><p>Er ging iets mis in de interface. Je lokale sessiestatus blijft behouden.</p>{!alreadyStopped&&!this.state.stopApplied&&<button type="button" className="safety-stop-action" aria-label="STOP: sessie onmiddellijk stoppen" onClick={this.handleEmergencyStop}>STOP NU</button>}{(alreadyStopped||this.state.stopApplied)&&<p role="status">De sessie is lokaal gestopt en toestemming is ingetrokken. De serverintrekking wordt opnieuw gecontroleerd zodra de app herstelt.</p>}{this.state.stopSaveFailed&&<p role="alert">De lokale opslag kon STOP niet bevestigen. Houd de app open en controleer de opslaginstellingen.</p>}<button onClick={()=>window.location.reload()}>Opnieuw laden</button></div></div>;
+   return <div className="gate"><div className="gate-card" role="alert"><img className="gate-logo" src={`${import.meta.env.BASE_URL}after-hours-brand-logo-transparent.svg`} alt="AFTER HOURS" /><h1>Veilige herstelmodus</h1><p>Er ging iets mis in de interface. Je lokale sessiestatus blijft behouden.</p>{!alreadyStopped&&!this.state.stopApplied&&this.state.remoteStopStatus!=="confirmed"&&<button type="button" className="safety-stop-action" aria-label="STOP: sessie onmiddellijk stoppen" onClick={this.handleEmergencyStop}>STOP NU</button>}{(alreadyStopped||this.state.stopApplied||this.state.remoteStopStatus!=="idle")&&<p role={this.state.remoteStopStatus==="failed"?"alert":"status"}>{this.state.remoteStopStatus==="pending"?"De sessie is lokaal gestopt. De serverintrekking wordt nu gecontroleerd.":this.state.remoteStopStatus==="confirmed"?"De sessie is lokaal gestopt en de serverintrekking is bevestigd.":this.state.remoteStopStatus==="failed"?"De sessie is lokaal gestopt, maar de serverintrekking is niet bevestigd. Houd de app open, controleer je verbinding en probeer opnieuw. "+this.state.remoteStopError:this.state.remoteStopStatus==="local-only"?"De sessie is lokaal gestopt. Serveropslag is niet geconfigureerd; STOP blijft op dit apparaat actief.":"De sessie is lokaal gestopt en toestemming is ingetrokken. De serverintrekking wordt opnieuw gecontroleerd zodra de app herstelt."}</p>}{this.state.stopSaveFailed&&<p role="alert">De lokale opslag kon STOP niet bevestigen. Houd de app open en controleer de opslaginstellingen.</p>}{this.state.remoteStopStatus==="failed"&&(alreadyStopped||this.state.stopApplied)&&<button type="button" className="gate-safety-link" onClick={this.handleEmergencyStop}>Serverintrekking opnieuw proberen</button>}<button onClick={()=>window.location.reload()}>Opnieuw laden</button></div></div>;
   }
   return this.props.children;
  }
