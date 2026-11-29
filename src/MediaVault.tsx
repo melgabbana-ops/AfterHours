@@ -355,6 +355,7 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
       hasSignedUrl: Boolean(signedUrl),
       hasPendingPreview: Boolean(pendingCapture || pendingUrl || originalPreviewUrl),
       hasActiveCapture: Boolean(liveStream || isRecording || isPhotoCameraOpen),
+      hasPrivateMetadata: Boolean(assignmentTitle || assignmentTask),
     }),
     (reason) => {
       if (reason === "idle") handleCaptureBackground("idle");

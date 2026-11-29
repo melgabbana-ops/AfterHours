@@ -7,6 +7,7 @@ export interface VaultSensitiveContentState {
   hasSignedUrl: boolean;
   hasPendingPreview: boolean;
   hasActiveCapture: boolean;
+  hasPrivateMetadata: boolean;
 }
 
 /** Only arm the inactivity lock while authenticated private content is visible. */
@@ -18,6 +19,7 @@ export function hasSensitiveVaultContent(state: VaultSensitiveContentState): boo
       || state.hasSignedUrl
       || state.hasPendingPreview
       || state.hasActiveCapture
+      || state.hasPrivateMetadata
     );
 }
 

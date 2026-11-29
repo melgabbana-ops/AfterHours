@@ -68,6 +68,15 @@ describe("Black Vault owner and lock-session guards", () => {
     expect(saveVault).toContain("if (isOwnerCurrent()) {");
   });
 
+  it("arms inactivity locking while private assignment metadata is visible", () => {
+    const autoLockBinding = mediaVaultSource.slice(
+      mediaVaultSource.indexOf("useEffect(() => bindVaultAutoLock"),
+      mediaVaultSource.indexOf("\n  ]);", mediaVaultSource.indexOf("useEffect(() => bindVaultAutoLock")),
+    );
+    expect(autoLockBinding).toContain("hasPrivateMetadata: Boolean(assignmentTitle || assignmentTask)");
+    expect(autoLockBinding).toContain("hasSensitiveVaultContent({");
+  });
+
   it("hides assignment details while the private vault is in the background", () => {
     const backgroundHandler = mediaVaultSource.slice(
       mediaVaultSource.indexOf("const handleCaptureBackground = useCallback"),

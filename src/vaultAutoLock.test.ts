@@ -14,6 +14,7 @@ describe("Black Vault automatic locking", () => {
       hasSignedUrl: false,
       hasPendingPreview: false,
       hasActiveCapture: false,
+      hasPrivateMetadata: false,
     };
 
     expect(hasSensitiveVaultContent(empty)).toBe(false);
@@ -21,6 +22,7 @@ describe("Black Vault automatic locking", () => {
     expect(hasSensitiveVaultContent({ ...empty, hasSignedUrl: true })).toBe(true);
     expect(hasSensitiveVaultContent({ ...empty, hasPendingPreview: true })).toBe(true);
     expect(hasSensitiveVaultContent({ ...empty, hasActiveCapture: true })).toBe(true);
+    expect(hasSensitiveVaultContent({ ...empty, hasPrivateMetadata: true })).toBe(true);
     expect(hasSensitiveVaultContent({ ...empty, authenticated: false, itemCount: 1 })).toBe(false);
     expect(hasSensitiveVaultContent({ ...empty, locked: true, itemCount: 1 })).toBe(false);
   });
