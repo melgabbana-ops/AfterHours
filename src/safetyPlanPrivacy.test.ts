@@ -37,6 +37,45 @@ describe("safety signal privacy controls", () => {
     expect(safetyPlanSource).toContain("They are not sent to the server.");
   });
 });
+
+function createEventHarness() {
+  const listeners = new Map<string, Set<EventListener>>();
+  return {
+    addEventListener(type: string, listener: EventListener) {
+      const current = listeners.get(type) ?? new Set<EventListener>();
+      current.add(listener);
+      listeners.set(type, current);
+    },
+    removeEventListener(type: string, listener: EventListener) {
+      listeners.get(type)?.delete(listener);
+    },
+    dispatch(type: string) {
+      for (const listener of listeners.get(type) ?? []) listener({ type } as Event);
+    },
+    listenerCount(type: string) {
+      return listeners.get(type)?.size ?? 0;
+    },
+  };
+}
+
+function createLifecycleTargets(initialVisibility: DocumentVisibilityState = "visible") {
+  const windowEvents = createEventHarness();
+  const documentEvents = createEventHarness();
+  let visibilityState = initialVisibility;
+  return {
+    windowTarget: windowEvents as unknown as Pick<Window, "addEventListener" | "removeEventListener">,
+    documentTarget: {
+      ...documentEvents,
+      get visibilityState() { return visibilityState; },
+    } as unknown as Pick<Document, "visibilityState" | "addEventListener" | "removeEventListener">,
+    setVisibility(value: DocumentVisibilityState) { visibilityState = value; },
+    dispatchWindow: windowEvents.dispatch,
+    dispatchDocument: documentEvents.dispatch,
+    windowListenerCount: windowEvents.listenerCount,
+    documentListenerCount: documentEvents.listenerCount,
+  };
+}
+
 describe("safety plan page lifecycle privacy", () => {
   it("hides private fields synchronously when the document becomes hidden", () => {
     const targets = createLifecycleTargets();

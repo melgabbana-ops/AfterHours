@@ -4705,6 +4705,7 @@ button,[role="button"],nav a{touch-action:manipulation}
 .safety-signal-visibility:hover{border-color:#c89445;color:#f3c96b}
 .safety-signal-visibility:focus-visible{outline:2px solid #f3c96b;outline-offset:2px}
 .safety-signal-visibility svg{width:18px;height:18px}
+.safety-plan-private-fields{display:block}
 .safety-plan-private-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:22px 0 8px}
 .safety-plan-private-toolbar .eyebrow{margin:0;color:#c9a96a;font-size:10px;letter-spacing:.16em}
 .safety-private-hide,.safety-private-reveal{min-height:42px;padding:9px 13px;border:1px solid #6b512c;border-radius:8px;background:#100e0b;color:#e4c77f;font-size:10px;font-weight:700;letter-spacing:.06em}
