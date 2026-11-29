@@ -373,6 +373,8 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
     isPhotoCameraOpen,
     handleCaptureBackground,
     isVaultLocked,
+    assignmentTitle,
+    assignmentTask,
   ]);
 
   useEffect(() => {
