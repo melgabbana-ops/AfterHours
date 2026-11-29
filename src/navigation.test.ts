@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { initialScreenFromSearch, shouldShowColdIntro, shouldShowTeaser } from "./navigation";
+import { initialScreenFromSearch, shouldShowColdIntro, shouldShowMaintenancePreview, shouldShowTeaser } from "./navigation";
 import manifestText from "../public/manifest.webmanifest?raw";
 
 describe("initialScreenFromSearch", () => {
@@ -74,5 +74,21 @@ describe("shouldShowTeaser", () => {
     expect(shouldShowTeaser("?teaser=1&screen=safety")).toBe(false);
     expect(shouldShowTeaser("?teaser=1&screen=legal")).toBe(false);
     expect(shouldShowTeaser("?teaser=1&couple=ABCD2345XY")).toBe(false);
+  });
+});
+
+
+describe("shouldShowMaintenancePreview", () => {
+  it("shows the preview only when explicitly requested", () => {
+    expect(shouldShowMaintenancePreview("?maintenance=1")).toBe(true);
+    expect(shouldShowMaintenancePreview("")).toBe(false);
+    expect(shouldShowMaintenancePreview("?screen=profile")).toBe(false);
+  });
+
+  it("never lets maintenance preview override emergency, legal or private invitation routes", () => {
+    expect(shouldShowMaintenancePreview("?maintenance=1&stop=1")).toBe(false);
+    expect(shouldShowMaintenancePreview("?maintenance=1&screen=safety")).toBe(false);
+    expect(shouldShowMaintenancePreview("?maintenance=1&screen=legal")).toBe(false);
+    expect(shouldShowMaintenancePreview("?maintenance=1&couple=ABCD2345XY")).toBe(false);
   });
 });
