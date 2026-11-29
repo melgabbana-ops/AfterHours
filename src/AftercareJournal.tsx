@@ -11,6 +11,7 @@ import {
   importPrivateJournalBackup,
   loadPrivateJournalEntries,
   PRIVATE_JOURNAL_ENTRY_LIMIT,
+  PRIVATE_JOURNAL_BACKUP_CONFLICT,
   PRIVATE_JOURNAL_MIN_PASSPHRASE,
   privateJournalStorageForOwner,
   savePrivateJournalEntry,
@@ -266,7 +267,14 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
       setBackupPassphrase("");
       setMessage(t(`${imported} back-upnotities gecontroleerd en samengevoegd.`, `${imported} backup entries verified and merged.`));
     } catch (reason) {
-      if (generation === lockGeneration.current) setError(reason instanceof Error ? reason.message : t("Back-up herstellen is niet gelukt.", "Could not restore the backup."));
+      if (generation === lockGeneration.current) {
+        setError(reason instanceof Error && reason.message === PRIVATE_JOURNAL_BACKUP_CONFLICT
+          ? t(
+            "De back-up bevat een andere versie van een notitie met dezelfde revisiedatum. Er is niets gewijzigd. Bewaar het back-upbestand en los het conflict eerst op.",
+            "The backup contains a different version of an entry with the same revision timestamp. Nothing was changed. Keep the backup file and resolve the conflict first.",
+          )
+          : reason instanceof Error ? reason.message : t("Back-up herstellen is niet gelukt.", "Could not restore the backup."));
+      }
     } finally {
       input.value = "";
       if (generation === lockGeneration.current) setBusy(false);
