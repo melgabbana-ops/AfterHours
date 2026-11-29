@@ -19,7 +19,7 @@ describe("crash-recovery emergency STOP", () => {
     expect(boundaryStart).toBeGreaterThanOrEqual(0);
     expect(boundaryEnd).toBeGreaterThan(boundaryStart);
     expect(boundary).toContain('className="safety-stop-action"');
-    expect(boundary).toContain('aria-label="STOP: sessie onmiddellijk stoppen"');
+    expect(boundary).toContain('aria-label={this.state.remoteStopStatus==="confirmed"?"Lokale STOP-opslag opnieuw proberen":"STOP: sessie onmiddellijk stoppen"}');
     expect(boundary).toContain("onClick={this.handleEmergencyStop}");
     expect(boundary).toContain("STOP NU");
   });
