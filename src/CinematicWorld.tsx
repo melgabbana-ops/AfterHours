@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from "react";
+import { flushSync } from "react-dom";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { bindVaultAutoLock } from "./vaultAutoLock";
 import { createSensoryAudioAttemptGuard, shouldStopSensoryAudio } from "./sensoryAudioAttempt";
@@ -15,6 +16,7 @@ import { getRitualDrawHistory } from "./ritualDeckHistory";
 import { isInvitationOwnerAttemptCurrent } from "./invitationOwnerAttempt";
 import { isInvitationAcceptanceAttemptCurrent } from "./invitationAcceptanceAttempt";
 import { buildInvitationDraftUrl, consumeInvitationTokenFromUrl } from "./invitationUrl";
+import { bindPrivatePreviewPrivacy } from "./invitationPreviewPrivacy";
 import {
   enqueuePendingExperienceStop,
   getPendingExperienceStops,
@@ -217,6 +219,7 @@ export default function CinematicWorld({
   incomingInviteTokenRef.current = incomingInviteToken;
   const [invitePreview, setInvitePreview] = useState<ExperienceInvitationPreview | null>(null);
   const [invitePreviewLoading, setInvitePreviewLoading] = useState(false);
+  const [isInvitationPreviewBackgrounded, setIsInvitationPreviewBackgrounded] = useState(() => document.visibilityState !== "visible");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [stopPending, setStopPending] = useState(false);
@@ -599,6 +602,13 @@ export default function CinematicWorld({
     void load();
     return () => { active = false; };
   }, [remoteProfileId, language]);
+
+  useEffect(() => bindPrivatePreviewPrivacy(
+    window,
+    document,
+    () => flushSync(() => setIsInvitationPreviewBackgrounded(true)),
+    () => setIsInvitationPreviewBackgrounded(false),
+  ), []);
 
   useEffect(() => {
     let active = true;
@@ -2255,9 +2265,12 @@ export default function CinematicWorld({
               <p>{t("Bekijk eerst de exacte inhoud. Door te accepteren leg je alleen jouw eigen toestemming vast. Je kunt later altijd stoppen of je toestemming intrekken.", "Review the exact contents first. Accepting records only your own consent. You can always stop later or withdraw consent.")}</p>
               {!remoteProfileId ? <p>{t("Log in op je eigen AFTER HOURS-account om de scène te bekijken en eventueel te accepteren.", "Sign in to your own AFTER HOURS account to preview and optionally accept the scene.")}</p> : null}
               {invitePreviewLoading && <p role="status" aria-live="polite">{t("Scène veilig ophalen…", "Loading scene securely…")}</p>}
-              {invitePreview && <div className="cw-invite-preview"><strong>{invitePreview.title}</strong>{invitePreview.description && <p>{invitePreview.description}</p>}<ol>{invitePreview.steps.slice(0, 12).map((step, index) => <li key={index}>{step}</li>)}</ol><small>{t("Uitnodiging verloopt", "Invitation expires")} {new Date(invitePreview.expires_at).toLocaleString(language === "nl" ? "nl-NL" : "en-GB")}</small></div>}
+              {invitePreview && (isInvitationPreviewBackgrounded
+                ? <p className="cw-privacy-note" role="status" aria-live="polite">{t("Uitnodigingsinhoud verborgen zolang de app niet actief is.", "Invitation contents hidden while the app is inactive.")}</p>
+                : <div className="cw-invite-preview"><strong>{invitePreview.title}</strong>{invitePreview.description && <p>{invitePreview.description}</p>}<ol>{invitePreview.steps.slice(0, 12).map((step, index) => <li key={index}>{step}</li>)}</ol><small>{t("Uitnodiging verloopt", "Invitation expires")} {new Date(invitePreview.expires_at).toLocaleString(language === "nl" ? "nl-NL" : "en-GB")}</small></div>
+              )}
               <div className="cw-controls">
-                <button type="button" className="cw-primary" disabled={busy || !remoteProfileId || !invitePreview || invitePreviewLoading} onClick={() => void acceptIncomingInvitation()}><CheckCircle2 size={15} />{t("Ik accepteer en geef mijn eigen toestemming", "Accept and give my own consent")}</button>
+                <button type="button" className="cw-primary" disabled={busy || !remoteProfileId || !invitePreview || invitePreviewLoading || isInvitationPreviewBackgrounded} onClick={() => void acceptIncomingInvitation()}><CheckCircle2 size={15} />{t("Ik accepteer en geef mijn eigen toestemming", "Accept and give my own consent")}</button>
                 <button type="button" disabled={busy} onClick={dismissIncomingInvitation}>{t("Niet nu, uitnodiging sluiten", "Not now, close invitation")}</button>
               </div>
             </div>

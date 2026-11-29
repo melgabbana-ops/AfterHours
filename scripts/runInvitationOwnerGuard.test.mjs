@@ -53,4 +53,14 @@ describe("invitation account isolation", () => {
     expect(dismissInvitation.indexOf("incomingInviteTokenRef.current = null;"))
       .toBeLessThan(dismissInvitation.indexOf("window.history.replaceState"));
   });
+
+  it("hides invitation scene details while the app is backgrounded and restores them on return", () => {
+    expect(world).toContain('import { flushSync } from "react-dom";');
+    expect(world).toContain('import { bindPrivatePreviewPrivacy } from "./invitationPreviewPrivacy";');
+    expect(world).toContain('() => flushSync(() => setIsInvitationPreviewBackgrounded(true))');
+    expect(world).toContain('() => setIsInvitationPreviewBackgrounded(false)');
+    expect(world).toContain('useState(() => document.visibilityState !== "visible")');
+    expect(world).toContain('className="cw-privacy-note" role="status" aria-live="polite"');
+    expect(world).toContain('disabled={busy || !remoteProfileId || !invitePreview || invitePreviewLoading || isInvitationPreviewBackgrounded}');
+  });
 });
