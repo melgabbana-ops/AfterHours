@@ -219,6 +219,8 @@ export default function CinematicWorld({
   incomingInviteTokenRef.current = incomingInviteToken;
   const [invitePreview, setInvitePreview] = useState<ExperienceInvitationPreview | null>(null);
   const [invitePreviewLoading, setInvitePreviewLoading] = useState(false);
+  const invitationPreviewBackgroundedRef = useRef(document.visibilityState !== "visible");
+  const [invitePreviewRefreshGeneration, setInvitePreviewRefreshGeneration] = useState(0);
   const [isInvitationPreviewBackgrounded, setIsInvitationPreviewBackgrounded] = useState(() => document.visibilityState !== "visible");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -610,14 +612,28 @@ export default function CinematicWorld({
     return bindPrivatePreviewPrivacy(
       window,
       document,
-      () => flushSync(() => setIsInvitationPreviewBackgrounded(true)),
-      () => setIsInvitationPreviewBackgrounded(false),
+      () => flushSync(() => {
+        invitationPreviewBackgroundedRef.current = true;
+        setIsInvitationPreviewBackgrounded(true);
+        // Remove private preview content from React state as soon as the page
+        // leaves the foreground, not merely from the rendered DOM.
+        setInvitePreview(null);
+        setInvitePreviewLoading(false);
+      }),
+      () => {
+        invitationPreviewBackgroundedRef.current = false;
+        setIsInvitationPreviewBackgrounded(false);
+        // A preview cleared while hidden must be fetched again after return.
+        if (incomingInviteTokenRef.current) {
+          setInvitePreviewRefreshGeneration((generation) => generation + 1);
+        }
+      },
     );
   }, []);
 
   useEffect(() => {
     let active = true;
-    if (!incomingInviteToken || !remoteProfileId) {
+    if (!incomingInviteToken || !remoteProfileId || invitationPreviewBackgroundedRef.current) {
       setInvitePreview(null);
       setInvitePreviewLoading(false);
       return () => { active = false; };
@@ -627,12 +643,14 @@ export default function CinematicWorld({
       generation: worldOwnerGenerationRef.current,
       token: incomingInviteToken,
     };
-    const isPreviewCurrent = () => active && isInvitationAcceptanceAttemptCurrent(
-      previewAttempt,
-      startContextRef.current.remoteProfileId,
-      worldOwnerGenerationRef.current,
-      incomingInviteTokenRef.current,
-    );
+    const isPreviewCurrent = () => active
+      && !invitationPreviewBackgroundedRef.current
+      && isInvitationAcceptanceAttemptCurrent(
+        previewAttempt,
+        startContextRef.current.remoteProfileId,
+        worldOwnerGenerationRef.current,
+        incomingInviteTokenRef.current,
+      );
     const loadPreview = async () => {
       setInvitePreviewLoading(true);
       setInvitePreview(null);
@@ -654,7 +672,7 @@ export default function CinematicWorld({
     };
     void loadPreview();
     return () => { active = false; };
-  }, [incomingInviteToken, remoteProfileId]);
+  }, [incomingInviteToken, remoteProfileId, invitePreviewRefreshGeneration]);
 
   useEffect(() => {
     const profile = records.dominion.find((record) => record.record_key === "profile");

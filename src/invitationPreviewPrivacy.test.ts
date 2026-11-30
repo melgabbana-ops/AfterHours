@@ -73,6 +73,28 @@ describe("private invitation preview visibility", () => {
     cleanup();
   });
 
+
+  it("clears a private preview on pagehide and requests a fresh preview on return", () => {
+    const windowTarget = new EventTarget();
+    const documentTarget = new FakeDocument();
+    let preview: string | null = "private scene contents";
+    let refreshCount = 0;
+    const cleanup = bindPrivatePreviewPrivacy(
+      windowTarget,
+      documentTarget,
+      () => { preview = null; },
+      () => { refreshCount += 1; },
+    );
+
+    windowTarget.dispatchEvent(new Event("pagehide"));
+    expect(preview).toBeNull();
+    expect(refreshCount).toBe(0);
+
+    windowTarget.dispatchEvent(new Event("pageshow"));
+    expect(refreshCount).toBe(1);
+    cleanup();
+  });
+
   it("removes lifecycle listeners on cleanup", () => {
     const windowTarget = new EventTarget();
     const documentTarget = new FakeDocument();
