@@ -1867,18 +1867,28 @@ export default function CinematicWorld({
   }
 
   async function withdrawSharedConsent(runId: string) {
-    if (!remoteProfileId) return;
+    const ownerId = remoteProfileId;
+    if (!ownerId) return;
     if (!window.confirm(t("Je toestemming intrekken? De gedeelde ervaring wordt direct voor iedereen gestopt.", "Withdraw your consent? The shared experience will immediately stop for everyone."))) return;
+    const attempt: WorldOwnerAttempt = { ownerId, generation: worldOwnerGenerationRef.current };
+    const isOwnerCurrent = () => isWorldOwnerAttemptCurrent(
+      attempt,
+      startContextRef.current.remoteProfileId,
+      worldOwnerGenerationRef.current
+    );
+    if (!isOwnerCurrent()) return;
     setBusy(true);
     try {
-      await withdrawExperienceConsent(runId, remoteProfileId);
-      await refreshData();
+      await withdrawExperienceConsent(runId, ownerId);
+      if (!isOwnerCurrent()) return;
+      await refreshData(ownerId, isOwnerCurrent);
+      if (!isOwnerCurrent()) return;
       setMessage(t("Je toestemming is ingetrokken. De gedeelde ervaring is gestopt.", "Your consent has been withdrawn. The shared experience has stopped."));
       onSafetyStop();
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("Toestemming intrekken is niet gelukt.", "Could not withdraw consent."));
+      if (isOwnerCurrent()) setError(cause instanceof Error ? cause.message : t("Toestemming intrekken is niet gelukt.", "Could not withdraw consent."));
     } finally {
-      setBusy(false);
+      if (isOwnerCurrent()) setBusy(false);
     }
   }
 
