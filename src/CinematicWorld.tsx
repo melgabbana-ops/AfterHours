@@ -220,6 +220,7 @@ export default function CinematicWorld({
   const [invitePreview, setInvitePreview] = useState<ExperienceInvitationPreview | null>(null);
   const [invitePreviewLoading, setInvitePreviewLoading] = useState(false);
   const invitationPreviewBackgroundedRef = useRef(document.visibilityState !== "visible");
+  const invitationPreviewGenerationRef = useRef(0);
   const [invitePreviewRefreshGeneration, setInvitePreviewRefreshGeneration] = useState(0);
   const [isInvitationPreviewBackgrounded, setIsInvitationPreviewBackgrounded] = useState(() => document.visibilityState !== "visible");
   const [loading, setLoading] = useState(true);
@@ -612,14 +613,18 @@ export default function CinematicWorld({
     return bindPrivatePreviewPrivacy(
       window,
       document,
-      () => flushSync(() => {
+      () => {
+        // Invalidate every preview request before clearing sensitive state.
+        invitationPreviewGenerationRef.current += 1;
+        flushSync(() => {
         invitationPreviewBackgroundedRef.current = true;
         setIsInvitationPreviewBackgrounded(true);
         // Remove private preview content from React state as soon as the page
         // leaves the foreground, not merely from the rendered DOM.
         setInvitePreview(null);
         setInvitePreviewLoading(false);
-      }),
+        });
+      },
       () => {
         invitationPreviewBackgroundedRef.current = false;
         setIsInvitationPreviewBackgrounded(false);
@@ -642,6 +647,7 @@ export default function CinematicWorld({
       ownerId: remoteProfileId,
       generation: worldOwnerGenerationRef.current,
       token: incomingInviteToken,
+      previewGeneration: invitationPreviewGenerationRef.current,
     };
     const isPreviewCurrent = () => active
       && !invitationPreviewBackgroundedRef.current
@@ -650,6 +656,7 @@ export default function CinematicWorld({
         startContextRef.current.remoteProfileId,
         worldOwnerGenerationRef.current,
         incomingInviteTokenRef.current,
+        invitationPreviewGenerationRef.current,
       );
     const loadPreview = async () => {
       setInvitePreviewLoading(true);

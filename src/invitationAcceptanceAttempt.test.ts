@@ -25,4 +25,14 @@ describe("invitation acceptance attempt guard", () => {
   it("rejects an empty token", () => {
     expect(isInvitationAcceptanceAttemptCurrent({ ...attempt, token: "" }, "user-a", 7, "")).toBe(false);
   });
+
+  it("rejects a preview request invalidated by a background transition", () => {
+    const previewAttempt = { ...attempt, previewGeneration: 3 };
+    expect(isInvitationAcceptanceAttemptCurrent(previewAttempt, "user-a", 7, attempt.token, 4)).toBe(false);
+  });
+
+  it("allows a preview request only while its visibility generation is current", () => {
+    const previewAttempt = { ...attempt, previewGeneration: 4 };
+    expect(isInvitationAcceptanceAttemptCurrent(previewAttempt, "user-a", 7, attempt.token, 4)).toBe(true);
+  });
 });
