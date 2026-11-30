@@ -45,7 +45,7 @@ export default function ColdOpenIntro({ language, ageConfirmed, sessionStatus, c
           </p>
         </div>
 
-        <div className="cold-open-actions" aria-label={t("Start en veiligheid", "Entry and safety")}>
+        <div className="cold-open-actions" role="group" aria-label={t("Start en veiligheid", "Entry and safety")}>
           <button type="button" className="cold-open-enter" onClick={onEnter}>
             <ArrowRight aria-hidden="true" />{ageConfirmed ? t("Naar het dashboard", "Enter the dashboard") : t("Ik ben 18+ en ga verder", "I am 18+ and continue")}
           </button>
