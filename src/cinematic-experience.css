@@ -339,3 +339,18 @@
 .cw-shared-progress{height:5px;overflow:hidden;border-radius:8px;background:rgba(207,174,121,.14)}
 .cw-shared-progress>span{display:block;height:100%;background:linear-gradient(90deg,#a77b43,#e4c58f);transition:width .25s ease}
 @media(prefers-reduced-motion:reduce){.cw-shared-progress>span{transition:none}}
+
+/* Reduced-motion contract: cover every nested control, decorative layer and
+   progress indicator added by the integrated World modules. */
+@media(prefers-reduced-motion:reduce){
+ .cw-world[data-tab] *,
+ .cw-world[data-tab] *::before,
+ .cw-world[data-tab] *::after{
+  animation:none!important;
+  transition:none!important;
+  scroll-behavior:auto!important;
+ }
+ .cw-world[data-tab] .cw-scene-card:hover{transform:none!important}
+ .cw-world[data-tab] .cw-ritual-card:before,
+ .cw-world[data-tab] .cw-ritual-card:after{transform:none!important}
+}
