@@ -19,4 +19,4 @@
 @keyframes cold-open-arrive{from{opacity:0;transform:translateY(14px);filter:blur(2px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
 @media(max-width:760px){.cold-open-content{grid-template-columns:1fr;gap:28px;padding:clamp(42px,9vh,72px) 0}.cold-open-title{font-size:clamp(54px,15vw,88px)}.cold-open-actions{max-width:none}.cold-open-footer{flex-direction:column;align-items:flex-start}}
 @media(min-width:761px) and (max-height:700px){.cold-open-content{padding:32px 0}.cold-open-title{font-size:clamp(54px,8vw,90px)}}
-@media(prefers-reduced-motion:reduce){.cold-open-copy{animation:none!important;filter:none!important;transform:none!important}.cold-open-screen *{scroll-behavior:auto!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){.cold-open-screen *, .cold-open-screen *::before, .cold-open-screen *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important;transform:none!important;filter:none!important}}
