@@ -77,7 +77,7 @@ export default function Teaser() {
     </section>
     <section className="teaser-content teaser-construction-copy">
       <span className="eyebrow"><Sparkles size={13}/> {t("UNDER CONSTRUCTION · AFTER HOURS","UNDER CONSTRUCTION · AFTER HOURS")}</span>
-      <h1>BUILDING<br/><em>KINKY STUFF</em></h1>
+      <h1>BUILDING<br/><em>SOMETHING KINKY</em></h1>
       <div className="teaser-divider"><span/></div>
       <p className="teaser-kicker">{t("Een privéwereld vol verlangen, ontdekking en bewuste keuzes is in de maak.","A private world of desire, discovery and deliberate choices is in the making.")}</p>
       <p className="teaser-copy">{t("We bouwen achter de schermen aan de ervaring. De deuren blijven nog even gesloten terwijl we de laatste details zorgvuldig afwerken.","We're building the experience behind the scenes. The doors will remain closed a little longer while we carefully finish the details.")}</p>
