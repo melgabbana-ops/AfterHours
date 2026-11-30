@@ -126,7 +126,16 @@ describe("Experience Engine immediate STOP", () => {
     expect(stopHandler).toContain("setStopPending(!serverConfirmed)");
     expect(stopHandler).toContain("await withdrawExperienceConsent(runId, userId)");
     expect(stopHandler).toContain("server could not confirm");
-    expect(source).toContain("if (stopPendingRef.current || stopPending) return;");
+    const accessStart = source.indexOf("function requestStartAccess()");
+    const accessEnd = source.indexOf("\\n  async function startScene(", accessStart);
+    const accessGuard = source.slice(accessStart, accessEnd);
+
+    expect(accessStart).toBeGreaterThanOrEqual(0);
+    expect(accessEnd).toBeGreaterThan(accessStart);
+    expect(accessGuard).toContain("const pendingServerStop = stopPending || stopPendingRef.current");
+    expect(accessGuard).toContain("getPendingExperienceStopsForOwner(remoteProfileId)");
+    expect(accessGuard).toContain("getExperienceStartBlockReason({");
+    expect(accessGuard).toContain("stopPending: pendingServerStop");
   });
 
   it("blocks invitation creation while STOP is awaiting server confirmation", () => {
