@@ -13,3 +13,33 @@ export function isWorldOwnerAttemptCurrent(
     && attempt.ownerId === currentOwnerId
     && attempt.generation === currentGeneration;
 }
+
+export type WorldOwnerAttemptContext = {
+  ownerId: string | null;
+  generation: number;
+};
+
+/**
+ * Run owner-scoped destructive operations in order and stop after an account
+ * or view-generation change. An operation already in flight cannot be cancelled;
+ * server-side authorization remains the final boundary.
+ */
+export async function runWorldOwnerDeletionSequence(
+  attempt: WorldOwnerAttempt,
+  getCurrentContext: () => WorldOwnerAttemptContext,
+  operations: ReadonlyArray<() => Promise<unknown>>,
+): Promise<boolean> {
+  const isCurrent = () => {
+    const context = getCurrentContext();
+    return isWorldOwnerAttemptCurrent(attempt, context.ownerId, context.generation);
+  };
+
+  if (!isCurrent()) return false;
+  for (const operation of operations) {
+    if (!isCurrent()) return false;
+    await operation();
+    if (!isCurrent()) return false;
+  }
+  return true;
+}
+

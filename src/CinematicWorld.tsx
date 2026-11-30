@@ -9,7 +9,7 @@ import { isExperienceResumeAttemptCurrent } from "./experienceResumeAttempt";
 import { shouldShowExperienceEmergencyDock } from "./experienceAccess";
 import { validateDirectorSceneDraft } from "./directorSceneDraft";
 import { DIRECTOR_SCENE_STARTER_STEPS, hasUnsavedDirectorSceneChanges } from "./directorSceneDraftState";
-import { isWorldOwnerAttemptCurrent, type WorldOwnerAttempt } from "./worldOwnerAttempt";
+import { isWorldOwnerAttemptCurrent, runWorldOwnerDeletionSequence, type WorldOwnerAttempt } from "./worldOwnerAttempt";
 import { isDominionProfileVisible } from "./dominionProfileAccess";
 import { isRitualDeckVisible, shouldRevealRitualDraw } from "./ritualDeckAccess";
 import { getRitualDrawHistory } from "./ritualDeckHistory";
@@ -2044,28 +2044,53 @@ export default function CinematicWorld({
   }
 
   async function deleteAllWorldData() {
-    if (!remoteProfileId || !window.confirm(t("Alle scènes, kluisnotities, profielen, uitnodigingen, rituelen en ervaringsgeschiedenis definitief verwijderen?", "Permanently delete all scenes, vault notes, profiles, invitations, rituals and experience history?"))) return;
+    const ownerId = remoteProfileId;
+    if (!ownerId || !window.confirm(t("Alle scènes, kluisnotities, profielen, uitnodigingen, rituelen en ervaringsgeschiedenis definitief verwijderen?", "Permanently delete all scenes, vault notes, profiles, invitations, rituals and experience history?"))) return;
+    const attempt: WorldOwnerAttempt = { ownerId, generation: worldOwnerGenerationRef.current };
+    const getCurrentContext = () => ({
+      ownerId: startContextRef.current.remoteProfileId,
+      generation: worldOwnerGenerationRef.current
+    });
+    const isOwnerCurrent = () => {
+      const current = getCurrentContext();
+      return isWorldOwnerAttemptCurrent(attempt, current.ownerId, current.generation);
+    };
     const wasRunning = runStatus === "active" || runStatus === "paused";
     setBusy(true);
     try {
-      // Check persisted owner-owned runs before deleting any private records.
-      // This prevents a known live run from causing a partial bulk deletion.
-      if (await hasActiveExperienceRuns(remoteProfileId)) {
-        setError(t(
-          "Stop eerst alle actieve of gepauzeerde ervaringen. Er is niets verwijderd.",
-          "Stop all active or paused experiences first. Nothing has been deleted."
-        ));
+      // Do not continue a destructive account operation after sign-out or account switching.
+      if (!isOwnerCurrent()) return;
+      if (await hasActiveExperienceRuns(ownerId)) {
+        if (isOwnerCurrent()) {
+          setError(t(
+            "Stop eerst alle actieve of gepauzeerde ervaringen. Er is niets verwijderd.",
+            "Stop all active or paused experiences first. Nothing has been deleted."
+          ));
+        }
         return;
       }
-      // Delete runs first. If a run became active or paused after the preflight,
-      // its status guard stops the operation before private world records are removed.
+      if (!isOwnerCurrent()) return;
+
+      // Delete owned runs first. Shared participant runs are visible through consent-based RLS
+      // but are not owned by this account and must never be included in this deletion.
+      const deletionOperations: Array<() => Promise<unknown>> = [];
       for (const run of runs) {
-        // Shared participant runs are visible through consent-based RLS but are not owned by this account.
-        if (run.user_id === remoteProfileId) await deleteExperienceRun(run.id, remoteProfileId);
+        if (run.user_id === ownerId) {
+          deletionOperations.push(() => deleteExperienceRun(run.id, ownerId));
+        }
       }
       for (const module of MODULES) {
-        for (const record of records[module]) await deleteWorldRecord(module, record.record_key, remoteProfileId);
+        for (const record of records[module]) {
+          deletionOperations.push(() => deleteWorldRecord(module, record.record_key, ownerId));
+        }
       }
+
+      // Re-check the owner and generation before and after every destructive request.
+      // An in-flight request cannot be cancelled, but no subsequent deletion is started
+      // after the private-world view changes account or generation.
+      const completed = await runWorldOwnerDeletionSequence(attempt, getCurrentContext, deletionOperations);
+      if (!completed || !isOwnerCurrent()) return;
+
       setRecords(EMPTY_RECORDS);
       setRuns([]);
       setVaultPlain(null);
@@ -2075,6 +2100,7 @@ export default function CinematicWorld({
       setMessage(t("Alle AFTER HOURS World-gegevens zijn verwijderd.", "All AFTER HOURS World data has been deleted."));
       if (wasRunning) onSafetyStop();
     } catch (cause) {
+      if (!isOwnerCurrent()) return;
       if (cause instanceof ExperienceRunDeletionBlockedError) {
         setError(t(
           "Een ervaring is inmiddels actief of gepauzeerd. Stop deze eerst en controleer je resterende gegevens voordat je opnieuw verwijdert.",
@@ -2083,9 +2109,13 @@ export default function CinematicWorld({
       } else {
         setError(cause instanceof Error ? cause.message : t("Niet alle gegevens konden worden verwijderd. Probeer opnieuw.", "Not all data could be deleted. Try again."));
       }
-      await refreshData();
+      try {
+        await refreshData(ownerId, isOwnerCurrent);
+      } catch {
+        // Keep the current account's error visible if refreshing the partial result also fails.
+      }
     } finally {
-      setBusy(false);
+      if (isOwnerCurrent()) setBusy(false);
     }
   }
 

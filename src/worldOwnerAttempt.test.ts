@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isWorldOwnerAttemptCurrent } from "./worldOwnerAttempt";
+import { isWorldOwnerAttemptCurrent, runWorldOwnerDeletionSequence } from "./worldOwnerAttempt";
 
 const attempt = { ownerId: "user-a", generation: 4 };
 
@@ -21,3 +21,71 @@ describe("private world owner attempt guard", () => {
     expect(isWorldOwnerAttemptCurrent({ ownerId: "", generation: 4 }, "", 4)).toBe(false);
   });
 });
+
+describe("private world owner deletion sequence", () => {
+  it("runs every operation while the original owner and generation remain current", async () => {
+    const calls: string[] = [];
+    const completed = await runWorldOwnerDeletionSequence(
+      attempt,
+      () => ({ ownerId: "user-a", generation: 4 }),
+      [
+        async () => { calls.push("run"); },
+        async () => { calls.push("record"); },
+      ],
+    );
+
+    expect(completed).toBe(true);
+    expect(calls).toEqual(["run", "record"]);
+  });
+
+  it("stops before the next deletion when the account changes during an operation", async () => {
+    let context = { ownerId: "user-a", generation: 4 };
+    const calls: string[] = [];
+    const completed = await runWorldOwnerDeletionSequence(
+      attempt,
+      () => context,
+      [
+        async () => {
+          calls.push("first");
+          context = { ownerId: "user-b", generation: 5 };
+        },
+        async () => { calls.push("second"); },
+      ],
+    );
+
+    expect(completed).toBe(false);
+    expect(calls).toEqual(["first"]);
+  });
+
+  it("stops when the same account enters a newer private-world generation", async () => {
+    let context = { ownerId: "user-a", generation: 4 };
+    const calls: string[] = [];
+    const completed = await runWorldOwnerDeletionSequence(
+      attempt,
+      () => context,
+      [
+        async () => {
+          calls.push("first");
+          context = { ownerId: "user-a", generation: 5 };
+        },
+        async () => { calls.push("second"); },
+      ],
+    );
+
+    expect(completed).toBe(false);
+    expect(calls).toEqual(["first"]);
+  });
+
+  it("does not begin deletion when the attempt is already stale", async () => {
+    const calls: string[] = [];
+    const completed = await runWorldOwnerDeletionSequence(
+      attempt,
+      () => ({ ownerId: "user-b", generation: 5 }),
+      [async () => { calls.push("delete"); }],
+    );
+
+    expect(completed).toBe(false);
+    expect(calls).toEqual([]);
+  });
+});
+
