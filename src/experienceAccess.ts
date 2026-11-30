@@ -25,6 +25,8 @@ export function getGuidedExperienceBlockReason(access: GuidedExperienceAccess): 
 export type ExperienceEmergencyRunStatus = "active" | "paused" | "completed" | "stopped" | null;
 
 export interface ExperienceEmergencyDockState {
+  /** Keep STOP available while the server is still creating a run. */
+  startPending?: boolean;
   activeRunId: string | null;
   activeScenePresent: boolean;
   runStatus: ExperienceEmergencyRunStatus;
@@ -43,5 +45,5 @@ export function shouldShowExperienceEmergencyDock(state: ExperienceEmergencyDock
     state.recoverableRunId
       && (state.recoverableRunStatus === "active" || state.recoverableRunStatus === "paused"),
   );
-  return activeSceneNeedsStop || recoverableRunNeedsStop;
+  return Boolean(state.startPending) || activeSceneNeedsStop || recoverableRunNeedsStop;
 }
