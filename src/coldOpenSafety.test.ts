@@ -1,9 +1,10 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { shouldShowColdOpenEmergencyStop } from "./coldOpenSafety";
 import coldOpenSource from "./ColdOpenIntro.tsx?raw";
 import mainSource from "./main.tsx?raw";
 import cinematicWorldSource from "./CinematicWorld.tsx?raw";
-import coldOpenStyles from "./cold-open-intro.css?raw";
+const coldOpenStyles = readFileSync(new URL("./cold-open-intro.css", import.meta.url), "utf8");
 
 describe("cold-open emergency STOP visibility", () => {
   it.each(["active", "paused"] as const)("shows STOP for an %s guided session", (status) => {
