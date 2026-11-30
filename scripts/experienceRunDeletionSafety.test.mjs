@@ -22,7 +22,7 @@ describe("experience-run deletion safety proposal", () => {
 
   it("does not attempt to delete consent-visible runs owned by another account", () => {
     const deletionStart = cinematicWorld.indexOf("async function deleteAllWorldData");
-    const deletionEnd = cinematicWorld.indexOf("\\n\\n  const tabItems", deletionStart);
+    const deletionEnd = cinematicWorld.indexOf("\n\n  const tabItems", deletionStart);
     const deletionFlow = cinematicWorld.slice(deletionStart, deletionEnd);
     expect(deletionFlow).toContain("run.user_id === ownerId");
     expect(deletionFlow).toContain("runWorldOwnerDeletionSequence");
