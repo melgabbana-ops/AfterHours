@@ -441,3 +441,158 @@
     backdrop-filter: none;
   }
 }
+
+/* Visual refinement: a consistent editorial frame across every AFTER HOURS room. */
+.cw-world {
+  --cw-gold-bright: #e6c995;
+  --cw-gold-line: rgba(214, 180, 120, .34);
+  --cw-ink-panel: rgba(12, 10, 8, .92);
+}
+.cw-header {
+  position: relative;
+  border-bottom-color: var(--cw-gold-line);
+  background: linear-gradient(90deg, transparent, rgba(201,161,106,.035), transparent);
+}
+.cw-live i { animation: cw-live-pulse 2.8s ease-in-out infinite; }
+.cw-section-heading {
+  position: relative;
+  padding-bottom: 17px;
+}
+.cw-section-heading:after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: min(190px, 48%);
+  height: 1px;
+  background: linear-gradient(90deg, var(--cw-gold-bright), rgba(214,180,120,0));
+}
+.cw-section-heading .cw-kicker {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.cw-section-heading .cw-kicker:after {
+  content: "";
+  display: block;
+  width: 28px;
+  height: 1px;
+  background: rgba(214,180,120,.62);
+}
+.cw-scene-card,
+.cw-saved-row,
+.cw-stats-grid>div,
+.cw-resume-card,
+.cw-selected-scene-gate,
+.cw-form-panel,
+.cw-invite-preview,
+.cw-ritual-card,
+.cw-member-card {
+  transition: border-color .22s ease, background-color .22s ease, box-shadow .22s ease, transform .22s ease;
+}
+.cw-scene-card {
+  position: relative;
+  overflow: hidden;
+}
+.cw-scene-card:before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 2px;
+  background: linear-gradient(180deg, transparent, rgba(230,201,149,.8), transparent);
+  opacity: .42;
+  transition: opacity .22s ease;
+  pointer-events: none;
+}
+.cw-scene-card:hover,
+.cw-saved-row:hover,
+.cw-stats-grid>div:hover {
+  border-color: rgba(230,201,149,.48);
+  box-shadow: 0 14px 32px rgba(0,0,0,.28), inset 0 1px rgba(255,255,255,.025);
+}
+.cw-scene-card:hover:before { opacity: 1; }
+.cw-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: color .2s ease, border-color .2s ease, background .2s ease, transform .2s ease;
+}
+.cw-tabs button:active { transform: scale(.98); }
+.cw-tabs button.active {
+  box-shadow: inset 0 1px rgba(255,255,255,.08), 0 8px 24px rgba(190,138,67,.1);
+}
+.cw-progress,
+.cw-step-progress {
+  overflow: hidden;
+  border-radius: 99px;
+}
+.cw-progress span,
+.cw-step-progress span {
+  border-radius: inherit;
+  box-shadow: 0 0 12px rgba(230,201,149,.3);
+}
+.cw-step-card {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(115deg, rgba(201,161,106,.07), transparent 42%),
+    rgba(4,4,3,.78);
+}
+.cw-step-card:after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 58px;
+  height: 58px;
+  border-top: 1px solid rgba(214,180,120,.24);
+  border-right: 1px solid rgba(214,180,120,.24);
+  pointer-events: none;
+}
+.cw-saved-row {
+  background: linear-gradient(100deg, rgba(201,161,106,.045), transparent 55%), rgba(14,11,8,.9);
+}
+.cw-stats-grid>div {
+  position: relative;
+  overflow: hidden;
+}
+.cw-stats-grid>div:after {
+  content: "";
+  position: absolute;
+  right: -22px;
+  bottom: -32px;
+  width: 76px;
+  height: 76px;
+  border: 1px solid rgba(214,180,120,.11);
+  border-radius: 50%;
+  box-shadow: 0 0 0 9px rgba(214,180,120,.025), 0 0 0 19px rgba(214,180,120,.018);
+  pointer-events: none;
+}
+.cw-world button:not(:disabled):focus-visible,
+.cw-world a:focus-visible,
+.cw-world input:focus-visible,
+.cw-world textarea:focus-visible,
+.cw-world select:focus-visible {
+  outline: 2px solid var(--cw-gold-bright);
+  outline-offset: 3px;
+}
+@keyframes cw-live-pulse {
+  0%, 100% { opacity: .62; box-shadow: 0 0 4px rgba(200,165,107,.45); }
+  50% { opacity: 1; box-shadow: 0 0 12px rgba(230,201,149,.9); }
+}
+@media (max-width: 520px) {
+  .cw-section-heading { padding-bottom: 14px; }
+  .cw-section-heading h2 { letter-spacing: -.015em; }
+  .cw-scene-card:hover,
+  .cw-saved-row:hover,
+  .cw-stats-grid>div:hover { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cw-live i { animation: none !important; }
+  .cw-scene-card,
+  .cw-saved-row,
+  .cw-stats-grid>div,
+  .cw-tabs button { transition: none !important; }
+}
+
