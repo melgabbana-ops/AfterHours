@@ -31,31 +31,36 @@ export function getEmergencyStopStatusMessage(
   localSaveFailed: boolean,
   remoteError = "",
 ): string {
+  const withRemoteDetail = (message: string) => {
+    const detail = remoteError.trim();
+    return detail && !message.includes(detail) ? message + " " + detail : message;
+  };
+
   if (localSaveFailed) {
     switch (status) {
       case "pending":
-        return "Serverintrekking wordt gecontroleerd, maar lokale STOP-opslag is niet bevestigd. Probeer lokaal opnieuw.";
+        return withRemoteDetail("Serverintrekking wordt gecontroleerd, maar lokale STOP-opslag is niet bevestigd. Probeer lokaal opnieuw.");
       case "confirmed":
-        return "Serverintrekking is bevestigd, maar lokale STOP-opslag is niet bevestigd. Probeer lokaal opnieuw.";
+        return withRemoteDetail("Serverintrekking is bevestigd, maar lokale STOP-opslag is niet bevestigd. Probeer lokaal opnieuw.");
       case "failed":
-        return "Lokale STOP-opslag en serverintrekking zijn niet bevestigd. Houd de app open, controleer je verbinding en probeer opnieuw. " + remoteError;
+        return withRemoteDetail("Lokale STOP-opslag en serverintrekking zijn niet bevestigd. Houd de app open, controleer je verbinding en probeer opnieuw.");
       case "local-only":
-        return "Serveropslag is niet geconfigureerd en lokale STOP-opslag is niet bevestigd. Controleer je opslaginstellingen.";
+        return withRemoteDetail("Serveropslag is niet geconfigureerd en lokale STOP-opslag is niet bevestigd. Controleer je opslaginstellingen.");
       default:
-        return "Lokale STOP-opslag is niet bevestigd. Probeer opnieuw.";
+        return withRemoteDetail("Lokale STOP-opslag is niet bevestigd. Probeer opnieuw.");
     }
   }
 
   switch (status) {
     case "pending":
-      return "De sessie is lokaal gestopt. De serverintrekking wordt nu gecontroleerd.";
+      return withRemoteDetail("De sessie is lokaal gestopt. De serverintrekking wordt nu gecontroleerd.");
     case "confirmed":
-      return "De sessie is lokaal gestopt en de serverintrekking is bevestigd.";
+      return withRemoteDetail("De sessie is lokaal gestopt en de serverintrekking is bevestigd.");
     case "failed":
-      return "De sessie is lokaal gestopt, maar de serverintrekking is niet bevestigd. Houd de app open, controleer je verbinding en probeer opnieuw. " + remoteError;
+      return withRemoteDetail("De sessie is lokaal gestopt, maar de serverintrekking is niet bevestigd. Houd de app open, controleer je verbinding en probeer opnieuw.");
     case "local-only":
-      return "De sessie is lokaal gestopt. Serveropslag is niet geconfigureerd; STOP blijft op dit apparaat actief.";
+      return withRemoteDetail("De sessie is lokaal gestopt. Serveropslag is niet geconfigureerd; STOP blijft op dit apparaat actief.");
     default:
-      return "De sessie is lokaal gestopt en toestemming is ingetrokken. De serverintrekking wordt opnieuw gecontroleerd zodra de app herstelt.";
+      return withRemoteDetail("De sessie is lokaal gestopt en toestemming is ingetrokken. De serverintrekking wordt opnieuw gecontroleerd zodra de app herstelt.");
   }
 }
