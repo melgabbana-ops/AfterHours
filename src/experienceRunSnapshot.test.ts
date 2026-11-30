@@ -64,17 +64,21 @@ describe("experience run snapshot validation", () => {
     expect(result).toEqual({ ok: false, reason: "invalid-step-count" });
   });
 
-  it.each([
-    ["an empty step", ["One", "   "]],
-    ["a non-string step", ["One", 2]],
-    ["an empty title", "   "],
-    ["a title over 80 characters", "x".repeat(81)],
-    ["a description over 500 characters", null]
-  ] as const)("rejects %s", (_reason, invalidValue) => {
-    const sceneSnapshot = { ...validInput.sceneSnapshot };
-    if (Array.isArray(invalidValue)) sceneSnapshot.steps = invalidValue as unknown as string[];
-    else if (invalidValue === null) sceneSnapshot.description = "x".repeat(501);
-    else sceneSnapshot.title = invalidValue;
+  type InvalidSnapshotPatch = Partial<{
+    title: string;
+    description: string;
+    steps: unknown[];
+  }>;
+  const invalidSnapshotPatches: Array<[string, InvalidSnapshotPatch]> = [
+    ["an empty step", { steps: ["One", "   "] }],
+    ["a non-string step", { steps: ["One", 2] }],
+    ["an empty title", { title: "   " }],
+    ["a title over 80 characters", { title: "x".repeat(81) }],
+    ["a description over 500 characters", { description: "x".repeat(501) }]
+  ];
+
+  it.each(invalidSnapshotPatches)("rejects %s", (_reason, patch) => {
+    const sceneSnapshot = { ...validInput.sceneSnapshot, ...patch };
     expect(validateExperienceRunSnapshot({ ...validInput, sceneSnapshot }))
       .toEqual({ ok: false, reason: "invalid-snapshot" });
   });
