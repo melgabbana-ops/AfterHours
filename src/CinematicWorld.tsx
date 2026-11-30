@@ -17,7 +17,7 @@ import { isInvitationOwnerAttemptCurrent } from "./invitationOwnerAttempt";
 import { isInvitationAcceptanceAttemptCurrent } from "./invitationAcceptanceAttempt";
 import { buildInvitationDraftUrl, consumeInvitationTokenFromUrl } from "./invitationUrl";
 import { bindPrivatePreviewPrivacy } from "./invitationPreviewPrivacy";
-import { getInvitationDisplayStatus } from "./invitationDisplayStatus";
+import { formatInvitationDate, formatInvitationDateTime, getInvitationDisplayStatus } from "./invitationDisplayStatus";
 import {
   enqueuePendingExperienceStop,
   getPendingExperienceStops,
@@ -2397,7 +2397,7 @@ export default function CinematicWorld({
               {invitePreviewLoading && <p role="status" aria-live="polite">{t("Scène veilig ophalen…", "Loading scene securely…")}</p>}
               {invitePreview && (isInvitationPreviewBackgrounded
                 ? <p className="cw-privacy-note" role="status" aria-live="polite">{t("Uitnodigingsinhoud verborgen zolang de app niet actief is.", "Invitation contents hidden while the app is inactive.")}</p>
-                : <div className="cw-invite-preview"><strong>{invitePreview.title}</strong>{invitePreview.description && <p>{invitePreview.description}</p>}<ol>{invitePreview.steps.slice(0, 12).map((step, index) => <li key={index}>{step}</li>)}</ol><small>{t("Uitnodiging verloopt", "Invitation expires")} {new Date(invitePreview.expires_at).toLocaleString(language === "nl" ? "nl-NL" : "en-GB")}</small></div>
+                : <div className="cw-invite-preview"><strong>{invitePreview.title}</strong>{invitePreview.description && <p>{invitePreview.description}</p>}<ol>{invitePreview.steps.slice(0, 12).map((step, index) => <li key={index}>{step}</li>)}</ol><small>{t("Uitnodiging verloopt", "Invitation expires")} {formatInvitationDateTime(invitePreview.expires_at, language === "nl" ? "nl-NL" : "en-GB", t("onbekend", "unknown"))}</small></div>
               )}
               <div className="cw-controls">
                 <button type="button" className="cw-primary" disabled={busy || !remoteProfileId || !invitePreview || invitePreviewLoading || isInvitationPreviewBackgrounded} onClick={() => void acceptIncomingInvitation()}><CheckCircle2 size={15} />{t("Ik accepteer en geef mijn eigen toestemming", "Accept and give my own consent")}</button>
@@ -2417,21 +2417,64 @@ export default function CinematicWorld({
             const completedSteps = Math.min(totalSteps, Math.max(0, run.current_step + 1));
             const progress = Math.round((completedSteps / totalSteps) * 100);
             return (
-              <div className="cw-saved-row cw-participant-row" key={run.id}>
+              <div className="cw-saved-row cw-participant-row" key={run.id} role="group" aria-label={t("Gedeelde ervaring: " + String(run.scene_snapshot.title ?? run.scene_key), "Shared experience: " + String(run.scene_snapshot.title ?? run.scene_key))}>
                 <div>
                   <strong>{String(run.scene_snapshot.title ?? run.scene_key)}</strong>
                   <small>{t("Je neemt deel als gast ·", "You are a participant ·")} {run.status === "active" ? t("Actief", "Active") : t("Gepauzeerd", "Paused")}</small>
-                  <div className="cw-participant-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={t("Voortgang gedeelde ervaring", "Shared experience progress")}>
+                  <div className="cw-participant-progress" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-label={t("Voortgang van " + String(run.scene_snapshot.title ?? run.scene_key), "Progress for " + String(run.scene_snapshot.title ?? run.scene_key))}>
                     <span style={{ width: progress + "%" }} />
                   </div>
                   <small>{t("Fase", "Step")} {completedSteps} / {totalSteps} · {progress}%</small>
                 </div>
-                <button type="button" className="cw-danger" disabled={busy} onClick={() => void withdrawSharedConsent(run.id)}>{t("Toestemming intrekken en stoppen", "Withdraw consent and stop")}</button>
+                <button type="button" className="cw-danger" disabled={busy} aria-label={t("Toestemming intrekken voor " + String(run.scene_snapshot.title ?? run.scene_key), "Withdraw consent for " + String(run.scene_snapshot.title ?? run.scene_key))} onClick={() => void withdrawSharedConsent(run.id)}>{t("Toestemming intrekken en stoppen", "Withdraw consent and stop")}</button>
               </div>
             );
           })}</div>}
-          <div className="cw-saved-list"><h3>{t("Uitnodigingen en toestemmingen", "Invitations and consent")} <span>{experienceInvites.length}</span></h3>{experienceInvites.length ? experienceInvites.map((invite) => <div className="cw-saved-row" key={invite.id}><div><strong>{getInvitationDisplayStatus(invite) === "accepted" ? t("Toestemming ontvangen", "Consent received") : getInvitationDisplayStatus(invite) === "revoked" ? t("Ingetrokken", "Revoked") : getInvitationDisplayStatus(invite) === "expired" ? t("Verlopen", "Expired") : t("Wacht op acceptatie", "Awaiting acceptance")}</strong><small>{t("Geldig tot", "Expires")} {new Date(invite.expires_at).toLocaleString(language === "nl" ? "nl-NL" : "en-GB")}{invite.accepted_at ? " · " + t("Geaccepteerd", "Accepted") + " " + new Date(invite.accepted_at).toLocaleString(language === "nl" ? "nl-NL" : "en-GB") : ""}</small></div>{getInvitationDisplayStatus(invite) === "pending" ? <button type="button" disabled={busy} onClick={() => void revokeInvite(invite)}>{t("Intrekken", "Revoke")}</button> : null}</div>) : <p className="cw-empty-state">{t("Er zijn nog geen uitnodigingen. Een nieuwe uitnodiging blijft altijd vrijwillig en tijdelijk.", "There are no invitations yet. Every invitation remains voluntary and time-limited.")}</p>}</div>
-          <div className="cw-saved-list"><h3>{t("Eerdere uitnodigingsconcepten", "Previous invitation drafts")} <span>{records.invitation.length}</span></h3>{records.invitation.length ? records.invitation.map((record) => <div className="cw-saved-row" key={record.record_key}><div><strong>{String(record.payload.title ?? t("Uitnodiging", "Invitation"))}</strong><small>{record.payload.shareStatus === "shared" ? t("Gedeeld", "Shared") : t("Concept", "Draft")} · {new Date(record.updated_at).toLocaleDateString(language === "nl" ? "nl-NL" : "en-GB")}</small></div><button type="button" onClick={() => { setInviteTitle(String(record.payload.title ?? "")); setInviteMessage(String(record.payload.message ?? "")); }}>{t("Open", "Open")}</button></div>) : <p className="cw-empty-state">{t("Nog geen uitnodigingsconcepten bewaard.", "No invitation drafts have been saved yet.")}</p>}</div>
+          <div className="cw-saved-list"><h3>{t("Uitnodigingen en toestemmingen", "Invitations and consent")} <span>{experienceInvites.length}</span></h3>{experienceInvites.length ? experienceInvites.map((invite) => {
+            const status = getInvitationDisplayStatus(invite);
+            const statusLabel = status === "accepted" ? t("Toestemming ontvangen", "Consent received")
+              : status === "revoked" ? t("Ingetrokken", "Revoked")
+                : status === "expired" ? t("Verlopen", "Expired")
+                  : t("Wacht op acceptatie", "Awaiting acceptance");
+            const locale = language === "nl" ? "nl-NL" : "en-GB";
+            const expiresLabel = formatInvitationDateTime(invite.expires_at, locale, t("onbekend", "unknown"));
+            const acceptedLabel = invite.accepted_at
+              ? " · " + t("Geaccepteerd", "Accepted") + " " + formatInvitationDateTime(invite.accepted_at, locale, t("onbekend", "unknown"))
+              : "";
+            return (
+              <div className="cw-saved-row" key={invite.id} role="group" aria-label={t("Uitnodiging: " + statusLabel, "Invitation: " + statusLabel)}>
+                <div>
+                  <strong>{statusLabel}</strong>
+                  <small>{t("Geldig tot", "Expires")} {expiresLabel}{acceptedLabel}</small>
+                </div>
+                {status === "pending" ? (
+                  <button
+                    type="button"
+                    disabled={busy}
+                    aria-label={t("Uitnodiging intrekken die verloopt op " + expiresLabel, "Revoke invitation expiring " + expiresLabel)}
+                    onClick={() => void revokeInvite(invite)}
+                  >{t("Intrekken", "Revoke")}</button>
+                ) : null}
+              </div>
+            );
+          }) : <p className="cw-empty-state">{t("Er zijn nog geen uitnodigingen. Een nieuwe uitnodiging blijft altijd vrijwillig en tijdelijk.", "There are no invitations yet. Every invitation remains voluntary and time-limited.")}</p>}</div>
+          <div className="cw-saved-list"><h3>{t("Eerdere uitnodigingsconcepten", "Previous invitation drafts")} <span>{records.invitation.length}</span></h3>{records.invitation.length ? records.invitation.map((record) => {
+            const draftTitle = String(record.payload.title ?? t("Uitnodiging", "Invitation"));
+            const draftDate = formatInvitationDate(record.updated_at, language === "nl" ? "nl-NL" : "en-GB", t("onbekend", "unknown"));
+            return (
+              <div className="cw-saved-row" key={record.record_key} role="group" aria-label={t("Uitnodigingsconcept: " + draftTitle, "Invitation draft: " + draftTitle)}>
+                <div>
+                  <strong>{draftTitle}</strong>
+                  <small>{record.payload.shareStatus === "shared" ? t("Gedeeld", "Shared") : t("Concept", "Draft")} · {draftDate}</small>
+                </div>
+                <button
+                  type="button"
+                  aria-label={t("Uitnodigingsconcept openen: " + draftTitle, "Open invitation draft: " + draftTitle)}
+                  onClick={() => { setInviteTitle(String(record.payload.title ?? "")); setInviteMessage(String(record.payload.message ?? "")); }}
+                >{t("Open", "Open")}</button>
+              </div>
+            );
+          }) : <p className="cw-empty-state">{t("Nog geen uitnodigingsconcepten bewaard.", "No invitation drafts have been saved yet.")}</p>}</div>
         </section>
       )}
 
