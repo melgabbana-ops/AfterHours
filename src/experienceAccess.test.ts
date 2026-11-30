@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getGuidedExperienceBlockReason, shouldAutoStopRecoverableExperienceRun, shouldShowExperienceEmergencyDock } from "./experienceAccess";
+import { getExperienceStartBlockReason, getGuidedExperienceBlockReason, shouldAutoStopRecoverableExperienceRun, shouldShowExperienceEmergencyDock } from "./experienceAccess";
 
 describe("guided experience access", () => {
   const verifiedAccess = {
@@ -41,6 +41,27 @@ describe("guided experience access", () => {
 
   it("allows guided games only after consent and account state are verified", () => {
     expect(getGuidedExperienceBlockReason(verifiedAccess)).toBeNull();
+  });
+});
+
+
+describe("pending server STOP start protection", () => {
+  const readyState = { stopPending: false, consentActive: true, canStartExperience: true };
+
+  it("blocks a new scene while a queued server STOP is awaiting confirmation", () => {
+    expect(getExperienceStartBlockReason({ ...readyState, stopPending: true })).toBe("stop-pending");
+  });
+
+  it("prioritizes the pending STOP over consent and account prompts", () => {
+    expect(getExperienceStartBlockReason({ stopPending: true, consentActive: false, canStartExperience: false })).toBe("stop-pending");
+  });
+
+  it("allows a new scene only after the pending STOP is cleared and access is valid", () => {
+    expect(getExperienceStartBlockReason(readyState)).toBeNull();
+  });
+
+  it("still requires fresh consent after the pending STOP is cleared", () => {
+    expect(getExperienceStartBlockReason({ ...readyState, consentActive: false })).toBe("consent");
   });
 });
 
