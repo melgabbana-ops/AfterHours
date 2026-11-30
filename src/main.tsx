@@ -7,7 +7,7 @@ import ColdOpenIntro from "./ColdOpenIntro";
 import BadgeShowcase from "./BadgeShowcase";
 import { recordAchievement } from "./achievements";
 import{createRoot}from"react-dom/client";
-import{Shield,Lock,Play,Pause,RotateCcw,ChevronRight,User,Settings,Home,Timer,CheckCircle2,Square,Activity,LogOut,Sparkles,Radio,Bell,BookOpen,EyeOff,ShoppingBag,MessageCircle,CalendarDays,Droplet,Flower2,Leaf,Headphones,NotebookPen,Clapperboard}from"lucide-react";
+import{Shield,Lock,Play,Pause,RotateCcw,ChevronRight,User,Settings,Home,Timer,CheckCircle2,Square,Activity,LogOut,Sparkles,Radio,Bell,BookOpen,EyeOff,ShoppingBag,MessageCircle,CalendarDays,Droplet,Flower2,Leaf,Headphones,NotebookPen,Clapperboard,Gamepad2}from"lucide-react";
 import"./styles.css";
 import"./approved-cinematic.css";
 import"./reference-home.css";
@@ -705,10 +705,9 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
    <button className="home-start gold" onClick={()=>setScreen(consent?"gameSelect":"consent")}><Play size={15}/>{t("START EXPERIENCE","START EXPERIENCE")} <ChevronRight size={16}/></button>
   </section>
   <section className="grid home-shortcuts" aria-label={t("Snel naar","Quick access")}>
-   <button className="tile" onClick={()=>setScreen("gameSelect")}><Play/><span>{t("Games","Games")}</span></button>
-   <button className="tile" onClick={()=>{setInsightsInitialTab("tarot");setScreen("insights")}}><Sparkles/><span>Tarot</span></button>
-   <button className="tile" onClick={()=>setScreen("radio")}><Headphones/><span>Radio</span></button>
-   <button className="tile" onClick={()=>setScreen("profile")}><User/><span>{t("Profiel","Profile")}</span></button>
+   <button className="tile" onClick={()=>setScreen("gameSelect")}><Gamepad2/><span>{t("Games","Games")}</span><ChevronRight className="shortcut-arrow"/></button>
+   <button className="tile" onClick={()=>{setInsightsInitialTab("tarot");setScreen("insights")}}><Sparkles/><span>Tarot</span><ChevronRight className="shortcut-arrow"/></button>
+   <button className="tile" onClick={()=>setScreen("radio")}><Headphones/><span>Radio</span><ChevronRight className="shortcut-arrow"/></button>
   </section>
   <details className="home-more">
    <summary>{t("Meer ontdekken","Explore more")}</summary>
@@ -786,7 +785,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
 
  {(state.session.status==="active"||state.session.status==="paused")&&screen!=="game"&&<aside className="stop-controller" aria-label={t("Snelle sessiebediening","Quick session controls")}><div><span>SESSION CONTROL</span><strong>{state.session.status==="active"?t("Sessie loopt","Session active"):t("Sessie gepauzeerd","Session paused")}</strong></div><button className="stop-controller-pause" onClick={()=>state.session.status==="active"?pauseRound():startRound()} aria-label={state.session.status==="active"?t("Sessie pauzeren","Pause session"):t("Sessie hervatten","Resume session")}>{state.session.status==="active"?<Pause/>:<Play/>}{state.session.status==="active"?t("Pauze","Pause"):t("Hervat","Resume")}</button><button className="stop-controller-stop" onClick={()=>handleCheckIn("stop")} aria-label={t("Stop de sessie onmiddellijk","Stop the session now")}><Square/> STOP NU</button></aside>}
 
- <nav aria-label="Hoofdnavigatie"><button className={screen==="home"?"active":""} onClick={()=>setScreen("home")} aria-current={screen==="home"?"page":undefined}><Home/><span>{t("Home","Home")}</span></button><button className={screen==="game"||screen==="gameSelect"||screen==="complete"?"active":""} onClick={()=>setScreen(consent?"gameSelect":"consent")} aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"?"page":undefined} aria-disabled={!consent}><Timer/><span>{t("Spellen","Games")}</span></button><button className={screen==="gameSelect"||screen==="game"||screen==="complete"?"active":""} onClick={()=>setScreen(consent?"gameSelect":"consent")} aria-current={screen==="gameSelect"||screen==="game"||screen==="complete"||screen==="consent"?"page":undefined}><Sparkles/><span>{t("Experience","Experience")}</span></button><button className={screen==="cinematic"?"active":""} onClick={()=>setScreen("cinematic")} aria-current={screen==="cinematic"?"page":undefined}><Clapperboard/><span>Midnight</span></button><button className={screen==="radio"?"active":""} onClick={()=>setScreen("radio")} aria-current={screen==="radio"?"page":undefined}><Radio/><span>Radio</span></button><button className={screen==="profile"?"active":""} onClick={()=>setScreen("profile")} aria-current={screen==="profile"?"page":undefined}><User/><span>{t("Profiel","Profile")}</span></button></nav>
+ <nav aria-label="Hoofdnavigatie"><button className={screen==="home"?"active":""} onClick={()=>setScreen("home")} aria-current={screen==="home"?"page":undefined}><Home/><span>{t("Home","Home")}</span></button><button className={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"||screen==="insights"?"active":""} onClick={()=>setScreen(consent?"gameSelect":"consent")} aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"?"page":undefined}><Gamepad2/><span>{t("Games","Games")}</span></button><button className={screen==="radio"?"active":""} onClick={()=>setScreen("radio")} aria-current={screen==="radio"?"page":undefined}><Radio/><span>Radio</span></button><button className={screen==="profile"||screen==="settings"||screen==="admin"?"active":""} onClick={()=>setScreen("profile")} aria-current={screen==="profile"?"page":undefined}><User/><span>{t("Profiel","Profile")}</span></button></nav>
  </div>
 }
 const root=createRoot(document.getElementById("root")!);
