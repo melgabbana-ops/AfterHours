@@ -225,6 +225,8 @@ export default function CinematicWorld({
   const [isInvitationPreviewBackgrounded, setIsInvitationPreviewBackgrounded] = useState(() => document.visibilityState !== "visible");
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
+  const [startPending, setStartPending] = useState(false);
+  const startPendingRef = useRef(false);
   const [stopPending, setStopPending] = useState(false);
   const stopPendingRef = useRef(false);
   const startAttemptRef = useRef(0);
@@ -764,12 +766,14 @@ export default function CinematicWorld({
   }
 
   async function startScene(scene: Scene) {
-    if (stopPendingRef.current || stopPending) return;
+    if (stopPendingRef.current || stopPending || startPendingRef.current) return;
     setError("");
     setMessage("");
     if (!requestStartAccess()) return;
     if (!remoteProfileId) { onRequestConsent(); return; }
     const attempt = { id: ++startAttemptRef.current, ownerId: remoteProfileId };
+    startPendingRef.current = true;
+    setStartPending(true);
     setBusy(true);
     try {
       const snapshot = { sceneKey: scene.key, title: scene.title, description: scene.description, steps: scene.steps };
@@ -839,6 +843,8 @@ export default function CinematicWorld({
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : t("De scène kon niet veilig worden gestart.", "The scene could not be started safely."));
     } finally {
+      startPendingRef.current = false;
+      setStartPending(false);
       setBusy(false);
     }
   }
@@ -2103,6 +2109,7 @@ export default function CinematicWorld({
     activeRunId && activeScene && (runStatus === "active" || runStatus === "paused"),
   );
   const showEmergencyDock = shouldShowExperienceEmergencyDock({
+    startPending,
     activeRunId,
     activeScenePresent: Boolean(activeScene),
     runStatus,
@@ -2419,7 +2426,11 @@ export default function CinematicWorld({
       <aside className="cw-emergency-dock" role="group" aria-label={t("Directe veiligheidsbediening", "Immediate safety controls")}>
         <div className="cw-emergency-dock-copy">
           <span>{t("VEILIGHEID · DIRECT", "SAFETY · IMMEDIATE")}</span>
-          <strong>{emergencyRunStatus === "paused" ? t("Ervaring gepauzeerd", "Experience paused") : t("Ervaring actief", "Experience active")}</strong>
+          <strong>{startPending && !activeEmergencyRun && !recoverableRun
+            ? t("Start wordt bevestigd", "Start is being confirmed")
+            : emergencyRunStatus === "paused"
+              ? t("Ervaring gepauzeerd", "Experience paused")
+              : t("Ervaring actief", "Experience active")}</strong>
         </div>
         {activeEmergencyRun && emergencyRunStatus === "active" && (
           <button
@@ -2438,9 +2449,12 @@ export default function CinematicWorld({
           onClick={() => {
             if (activeEmergencyRun) void stopScene();
             else if (recoverableRun) void stopRecoverableRun(recoverableRun);
+            else if (startPending) void stopScene();
           }}
           disabled={stopPending}
-          aria-label={t("Ervaring onmiddellijk stoppen", "Stop experience immediately")}
+          aria-label={startPending && !activeEmergencyRun && !recoverableRun
+            ? t("Start onmiddellijk annuleren", "Cancel pending start immediately")
+            : t("Ervaring onmiddellijk stoppen", "Stop experience immediately")}
         >
           <Square size={15} /> {t("STOP NU", "STOP NOW")}
         </button>
