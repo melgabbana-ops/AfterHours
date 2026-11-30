@@ -176,9 +176,20 @@ const MILESTONES = [
 function sceneFromRecord(record: WorldRecord): Scene | null {
   const payload = record.payload as Partial<ScenePayload>;
   if (typeof payload.title !== "string" || !Array.isArray(payload.steps)) return null;
-  const steps = payload.steps.filter((step): step is string => typeof step === "string" && step.trim().length > 0).slice(0, 40);
+  const title = payload.title.trim();
+  if (!title) return null;
+  const steps = payload.steps
+    .filter((step): step is string => typeof step === "string" && step.trim().length > 0)
+    .map((step) => step.trim())
+    .slice(0, 40);
   if (!steps.length) return null;
-  return { key: record.record_key, title: payload.title, description: typeof payload.description === "string" ? payload.description : "", steps, custom: true };
+  return {
+    key: record.record_key,
+    title,
+    description: typeof payload.description === "string" ? payload.description.trim() : "",
+    steps,
+    custom: true
+  };
 }
 function bytesToBase64(bytes: Uint8Array): string {
   let binary = "";
