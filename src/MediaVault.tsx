@@ -179,7 +179,7 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
       return false;
     } finally {
       const isLatestRequest = mediaListRequestRef.current?.finish(request) ?? false;
-      if (isLatestRequest && canUpdate()) setLoading(false);
+      if (isLatestRequest && mountedRef.current) setLoading(false);
     }
   }, [language]);
 

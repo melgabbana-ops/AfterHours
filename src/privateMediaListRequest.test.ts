@@ -48,5 +48,6 @@ describe("private media list request guard", () => {
     expect(mediaVaultSource).toContain("mediaListRequestRef.current?.isCurrent(request)");
     expect(mediaVaultSource).toContain("mediaListRequestRef.current?.finish(request)");
     expect(mediaVaultSource).toContain("mediaListRequestRef.current?.invalidate()");
+    expect(mediaVaultSource).toContain("if (isLatestRequest && mountedRef.current) setLoading(false);");
   });
 });
