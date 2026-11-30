@@ -1,12 +1,14 @@
 import React, { useCallback, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { bindSafetyPlanAutoHide } from "./safetyPlanPrivacy";
+import { shouldShowSafetyPlanEmergencyStop } from "./safetyPlanEmergency";
 import { getSafetyPlanClearConfirmation } from "./safetyPlanActions";
 import { Check, Eye, EyeOff, LockKeyhole, Pause, Play, Save, Square, Trash2 } from "lucide-react";
 interface SafetyPlanProps {
   profileId: string;
   language?: "nl" | "en";
   sessionStatus?: "ready" | "active" | "paused" | "completed" | "stopped";
+  consentActive?: boolean;
   onPause?: () => void;
   onResume?: () => void;
   onStopNow?: () => void;
@@ -27,6 +29,7 @@ export default function SafetyPlan({
   profileId,
   language = "nl",
   sessionStatus = "ready",
+  consentActive = false,
   onPause,
   onResume,
   onStopNow,
@@ -55,6 +58,7 @@ export default function SafetyPlan({
   ), [hidePrivateFields]);
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
   const isSessionActive = sessionStatus === "active" || sessionStatus === "paused";
+  const showEmergencyStop = shouldShowSafetyPlanEmergencyStop(sessionStatus, consentActive);
   const readinessCount = Object.values(plan.readiness).filter(Boolean).length;
   const statusLabel = ({
     ready: t("Gereed", "Ready"),
@@ -155,12 +159,12 @@ export default function SafetyPlan({
           <i aria-hidden="true">{plan.readiness.aftercareDiscussed ? <Check/> : null}</i>
         </label>
       </div>
-      {isSessionActive ? <div className="safety-emergency-controls" aria-label={t("Directe sessiebediening", "Immediate session controls")}>
-        {sessionStatus === "active"
+      {showEmergencyStop ? <div className="safety-emergency-controls" aria-label={t("Directe sessiebediening", "Immediate session controls")}>
+        {isSessionActive && (sessionStatus === "active"
           ? <button type="button" className="safety-pause-action" onClick={onPause} disabled={!onPause}><Pause size={16}/>{t("PAUZEER SESSIE", "PAUSE SESSION")}</button>
-          : <button type="button" className="safety-pause-action" onClick={onResume} disabled={!onResume}><Play size={16}/>{t("HERVAT SESSIE", "RESUME SESSION")}</button>}
+          : <button type="button" className="safety-pause-action" onClick={onResume} disabled={!onResume}><Play size={16}/>{t("HERVAT SESSIE", "RESUME SESSION")}</button>)}
         <button type="button" className="safety-stop-action" onClick={onStopNow} disabled={!onStopNow}><Square size={16}/>{t("STOP NU", "STOP NOW")}</button>
-      </div> : <p className="safety-room-footnote">{t("De directe pauze- en stopknoppen verschijnen hier zolang een sessie actief of gepauzeerd is.", "Immediate pause and stop controls appear here while a session is active or paused.")}</p>}
+      </div> : <p className="safety-room-footnote">{t("De directe STOP-knop verschijnt zodra toestemming actief is of een sessie loopt of gepauzeerd is.", "The immediate STOP button appears whenever consent is active or a session is running or paused.")}</p>}
 
     </section>
 
