@@ -596,3 +596,34 @@
   .cw-tabs button { transition: none !important; }
 }
 
+/* Shared participant progress: compact, readable and consistent with the Engine timeline. */
+.cw-participant-row {
+  align-items: center;
+}
+.cw-participant-row>div {
+  gap: 6px;
+}
+.cw-participant-progress {
+  width: 100%;
+  height: 3px;
+  margin: 4px 0 1px;
+  overflow: hidden;
+  border-radius: 99px;
+  background: rgba(214,180,120,.14);
+}
+.cw-participant-progress span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #987044, #e6c995);
+  box-shadow: 0 0 10px rgba(230,201,149,.25);
+  transition: width .35s ease;
+}
+@media (max-width: 520px) {
+  .cw-participant-row>div { flex-basis: 100%; }
+  .cw-participant-row>.cw-danger { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cw-participant-progress span { transition: none !important; }
+}
+
