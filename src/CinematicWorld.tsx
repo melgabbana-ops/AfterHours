@@ -627,19 +627,20 @@ export default function CinematicWorld({
       try { await refreshData(); } catch { setMessage(t("De scène is lokaal afgesloten en blijft gepauzeerd. Controleer je verbinding voordat je hervat.", "The scene is closed locally and remains paused. Check your connection before resuming.")); }
     } catch {
       if (stopPendingRef.current) return;
-      setRunStatus("paused");
-      setCheckIn("unset");
-      onSafetyPause();
-      onSafetyStop();
-      setError(t("De server kon de pauze niet bevestigen. De app is daarom uit voorzorg gestopt. Controleer je verbinding voordat je opnieuw begint.", "The server could not confirm the pause. The app has therefore stopped as a precaution. Check your connection before starting again."));
+      // A failed PAUSE write is not proof that the remote run is paused.
+      // Escalate through the dedicated atomic STOP/consent-withdrawal path.
+      const stopped = await stopScene();
+      setError(stopped
+        ? t("De pauze kon niet door de server worden bevestigd. Daarom is de ervaring uit voorzorg volledig gestopt en is de toestemming ingetrokken.", "The server could not confirm the pause. The experience was therefore fully stopped as a precaution and consent was withdrawn.")
+        : t("De pauze kon niet worden bevestigd en ook de serverstatus van STOP is onzeker. Blijf gestopt, controleer je verbinding en begin niet opnieuw totdat de status is gecontroleerd.", "The pause could not be confirmed and the server status of STOP is also uncertain. Stay stopped, check your connection and do not restart until the status has been verified."));
     } finally {
       if (runMutationRef.current === mutation) runMutationRef.current = null;
       setBusy(false);
     }
   }
 
-  async function stopScene(fromConsentChange = false) {
-    if (stopPendingRef.current) return;
+  async function stopScene(fromConsentChange = false): Promise<boolean> {
+    if (stopPendingRef.current) return false;
     startAttemptRef.current += 1;
     stopPendingRef.current = true;
     setStopPending(true);
@@ -713,6 +714,7 @@ export default function CinematicWorld({
       // user reloads and rechecks the authoritative server state.
       setStopPending(!serverConfirmed);
     }
+    return serverConfirmed;
   }
 
   async function completeScene(finalInteractionLog = interactionLog) {
