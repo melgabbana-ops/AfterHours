@@ -32,7 +32,7 @@ describe("invitation account isolation", () => {
 
   it("does not request or publish an invitation preview after dismissal or account change", () => {
     const previewStart = world.indexOf("const previewAttempt = {");
-    const previewEnd = world.indexOf("  }, [incomingInviteToken, remoteProfileId]);", previewStart);
+    const previewEnd = world.indexOf("  }, [incomingInviteToken, remoteProfileId, invitePreviewRefreshGeneration]);", previewStart);
     const previewEffect = world.slice(previewStart, previewEnd);
     expect(previewEffect).toContain("isInvitationAcceptanceAttemptCurrent");
     expect(previewEffect).toContain("incomingInviteTokenRef.current");
@@ -59,8 +59,14 @@ describe("invitation account isolation", () => {
     expect(world).toContain('import { bindPrivatePreviewPrivacy } from "./invitationPreviewPrivacy";');
     expect(world).toContain('useLayoutEffect(() => {');
     expect(world).toContain('if (document.visibilityState !== "visible") setIsInvitationPreviewBackgrounded(true);');
-    expect(world).toContain('() => flushSync(() => setIsInvitationPreviewBackgrounded(true))');
-    expect(world).toContain('() => setIsInvitationPreviewBackgrounded(false)');
+    expect(world).toContain('() => flushSync(() => {');
+    expect(world).toContain('invitationPreviewBackgroundedRef.current = true;');
+    expect(world).toContain('setInvitePreview(null);');
+    expect(world).toContain('setInvitePreviewLoading(false);');
+    expect(world).toContain('invitationPreviewBackgroundedRef.current = false;');
+    expect(world).toContain('setIsInvitationPreviewBackgrounded(false);');
+    expect(world).toContain('setInvitePreviewRefreshGeneration((generation) => generation + 1);');
+    expect(world).toContain('!invitationPreviewBackgroundedRef.current');
     expect(world).toContain('useState(() => document.visibilityState !== "visible")');
     expect(world).toContain('className="cw-privacy-note" role="status" aria-live="polite"');
     expect(world).toContain('disabled={busy || !remoteProfileId || !invitePreview || invitePreviewLoading || isInvitationPreviewBackgrounded}');
