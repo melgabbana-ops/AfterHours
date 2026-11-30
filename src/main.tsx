@@ -131,15 +131,15 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, {hasErro
     remoteStopError:error instanceof Error?error.message:"Serverintrekking kon niet worden bevestigd.",
    });
   });
-  void supabase!.auth.getUser().then(async ({data,error})=>{
-   if(error||!data.user)return;
-   const result=await stopRemoteWorldRunsForAccount(data.user.id);
-   if(result.unpersisted>0||result.queued>0){
-    const detail=result.unpersisted>0
-     ?"Experience Engine STOP kon niet volledig worden bevestigd of lokaal worden vastgelegd."
-     :"Experience Engine STOP is lokaal bewaard en wacht op serverbevestiging.";
-    this.setState(previous=>({remoteStopError:previous.remoteStopError?previous.remoteStopError+" "+detail:detail}));
-   }
+  void supabase!.auth.getUser().then(({data,error})=>{
+   if(error||!data.user)return undefined;
+   return stopRemoteWorldRunsForAccount(data.user.id);
+  }).then(result=>{
+   if(!result||result.unpersisted===0&&result.queued===0)return;
+   const detail=result.unpersisted>0
+    ?"Experience Engine STOP kon niet volledig worden bevestigd of lokaal worden vastgelegd."
+    :"Experience Engine STOP is lokaal bewaard en wacht op serverbevestiging.";
+   this.setState(previous=>({remoteStopError:previous.remoteStopError?previous.remoteStopError+" "+detail:detail}));
   }).catch(()=>{
    const detail="Experience Engine STOP kon niet op de server worden gecontroleerd.";
    this.setState(previous=>({remoteStopError:previous.remoteStopError?previous.remoteStopError+" "+detail:detail}));
