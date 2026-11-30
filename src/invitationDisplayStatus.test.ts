@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getInvitationDisplayStatus } from "./invitationDisplayStatus";
+import { formatInvitationDate, formatInvitationDateTime, getInvitationDisplayStatus } from "./invitationDisplayStatus";
 
 describe("invitation display status", () => {
   const now = Date.parse("2026-11-30T10:00:00.000Z");
@@ -20,5 +20,25 @@ describe("invitation display status", () => {
     expect(getInvitationDisplayStatus({ status: "accepted", expires_at: "not-a-date" }, now)).toBe("accepted");
     expect(getInvitationDisplayStatus({ status: "revoked", expires_at: "not-a-date" }, now)).toBe("revoked");
     expect(getInvitationDisplayStatus({ status: "expired", expires_at: "not-a-date" }, now)).toBe("expired");
+  });
+});
+
+
+describe("invitation date formatting", () => {
+  const value = "2026-11-30T10:00:00.000Z";
+
+  it("formats expiry timestamps using the selected locale", () => {
+    expect(formatInvitationDateTime(value, "nl-NL", "onbekend")).toBe(new Date(value).toLocaleString("nl-NL"));
+    expect(formatInvitationDateTime(value, "en-GB", "unknown")).toBe(new Date(value).toLocaleString("en-GB"));
+  });
+
+  it("formats saved draft dates without adding a time", () => {
+    expect(formatInvitationDate(value, "nl-NL", "onbekend")).toBe(new Date(value).toLocaleDateString("nl-NL"));
+  });
+
+  it("uses the localized fallback for invalid or empty timestamps", () => {
+    expect(formatInvitationDateTime("not-a-date", "nl-NL", "onbekend")).toBe("onbekend");
+    expect(formatInvitationDate("not-a-date", "en-GB", "unknown")).toBe("unknown");
+    expect(formatInvitationDateTime("", "en-GB", "unknown")).toBe("unknown");
   });
 });
