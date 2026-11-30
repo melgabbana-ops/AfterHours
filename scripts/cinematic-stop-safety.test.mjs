@@ -127,7 +127,7 @@ describe("Experience Engine immediate STOP", () => {
     expect(stopHandler).toContain("await withdrawExperienceConsent(runId, userId)");
     expect(stopHandler).toContain("server could not confirm");
     const accessStart = source.indexOf("function requestStartAccess()");
-    const accessEnd = source.indexOf("\\n  async function startScene(", accessStart);
+    const accessEnd = source.indexOf("async function startScene(", accessStart);
     const accessGuard = source.slice(accessStart, accessEnd);
 
     expect(accessStart).toBeGreaterThanOrEqual(0);
