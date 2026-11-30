@@ -48,6 +48,7 @@ import{levelFromXp,rankFromXp,rankIndexFromXp,rankNames,rankThresholds}from"./pr
 import{notificationEvents}from"./services/notifications";
 import { createEmergencyStoppedState, getEmergencyStopStatusMessage } from "./emergencyStop";
 import{canStartSessionWithVerifiedState,getPendingStopTimestamp,getSessionSafetyAnnouncement,getTaskChoiceFeedback,isTaskPassed,PASS_TASK_SELECTION,shouldResumeSession,shouldResumeSessionBeforeHydration}from"./services/sessionSafety";
+import { shouldShowSafetyPlanEmergencyStop } from "./safetyPlanEmergency";
 import {getMaintenanceStatus,formatMaintenanceDate,type MaintenanceConfig} from "./maintenance";
 import { getGuidedExperienceBlockReason } from "./experienceAccess";
 import { stopActiveExperienceRunsForAccount } from "./experienceEmergencyStop";
@@ -651,7 +652,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
 
  // Emergency safety access must render before maintenance, auth hydration and the cold-open.
  // STOP is handled locally first; any remote synchronization remains asynchronous.
- if(screen==="safety")return <React.Suspense fallback={<main className="safety-screen ah-editorial-screen"><p role="status">{t("Veiligheidsplan laden…","Loading safety plan…")}</p>{(state.session.status==="active"||state.session.status==="paused")&&<div className="safety-emergency-controls"><button type="button" className="safety-stop-action" onClick={()=>handleCheckIn("stop")}>{t("STOP NU","STOP NOW")}</button></div>}</main>}><main className="safety-screen ah-editorial-screen"><SafetyPlan key={state.profile.id} profileId={state.profile.id} language={language} sessionStatus={state.session.status} onPause={()=>handleCheckIn("pause")} onResume={startRound} onStopNow={()=>handleCheckIn("stop")}/><button className="back" onClick={()=>setScreen("home")}>← {t("Terug","Back")}</button></main></React.Suspense>;
+ if(screen==="safety")return <React.Suspense fallback={<main className="safety-screen ah-editorial-screen"><p role="status">{t("Veiligheidsplan laden…","Loading safety plan…")}</p>{shouldShowSafetyPlanEmergencyStop(state.session.status,state.consent.status==="active")&&<div className="safety-emergency-controls" aria-label={t("Directe sessiebediening","Immediate session controls")}><button type="button" className="safety-stop-action" onClick={()=>handleCheckIn("stop")}>{t("STOP NU","STOP NOW")}</button></div>}</main>}><main className="safety-screen ah-editorial-screen"><SafetyPlan key={state.profile.id} profileId={state.profile.id} language={language} sessionStatus={state.session.status} consentActive={state.consent.status==="active"} onPause={()=>handleCheckIn("pause")} onResume={startRound} onStopNow={()=>handleCheckIn("stop")}/><button className="back" onClick={()=>setScreen("home")}>← {t("Terug","Back")}</button></main></React.Suspense>;
  if(maintenanceStatus.active)return <UnderConstruction
   config={maintenanceConfig}
   language={language}
