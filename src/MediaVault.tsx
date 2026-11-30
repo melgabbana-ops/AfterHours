@@ -3,6 +3,7 @@ import { flushSync } from "react-dom";
 import { createMediaPreviewUrlRegistry } from "./mediaPreviewUrls";
 import { createPrivateMediaUrlExpiryTimer } from "./privateMediaUrlExpiry";
 import { createPrivateMediaUrlRequestGuard } from "./privateMediaUrlRequest";
+import { createPrivateMediaListRequestGuard } from "./privateMediaListRequest";
 import { bindVaultAuthSession, hasVaultAuthIdentityChanged } from "./vaultAuthSession";
 import { bindMediaCaptureBackgroundGuard, isMediaCaptureAttemptCurrent } from "./mediaCaptureLifecycle";
 import { bindVaultAutoLock, hasSensitiveVaultContent } from "./vaultAutoLock";
@@ -94,6 +95,8 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
   if (!signedUrlExpiryRef.current) signedUrlExpiryRef.current = createPrivateMediaUrlExpiryTimer();
   const signedUrlRequestRef = useRef<ReturnType<typeof createPrivateMediaUrlRequestGuard> | null>(null);
   if (!signedUrlRequestRef.current) signedUrlRequestRef.current = createPrivateMediaUrlRequestGuard();
+  const mediaListRequestRef = useRef<ReturnType<typeof createPrivateMediaListRequestGuard> | null>(null);
+  if (!mediaListRequestRef.current) mediaListRequestRef.current = createPrivateMediaListRequestGuard();
   const clearSignedUrl = useCallback(() => {
     const hadPendingRequest = signedUrlRequestRef.current?.invalidate() ?? false;
     signedUrlExpiryRef.current?.clear();
@@ -119,6 +122,7 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
     mountedRef.current=true;
     return ()=>{
       mountedRef.current=false;
+      mediaListRequestRef.current?.invalidate();
       previewUrlRegistryRef.current?.revokeAll();
       signedUrlExpiryRef.current?.clear();
       if(captureTimeoutRef.current!==undefined) window.clearTimeout(captureTimeoutRef.current);
@@ -150,13 +154,15 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
 
 
   const refresh = useCallback(async (isActive: () => boolean = () => mountedRef.current, allowLocked = false): Promise<boolean> => {
+    if (!authValidRef.current || document.visibilityState !== "visible" || (vaultLockedRef.current && !allowLocked)) return false;
     const generation = vaultVisibilityGenerationRef.current;
+    const request = mediaListRequestRef.current!.begin();
     const canUpdate = () => authValidRef.current
+      && mediaListRequestRef.current?.isCurrent(request)
       && isActive()
       && generation === vaultVisibilityGenerationRef.current
       && document.visibilityState === "visible"
       && (!vaultLockedRef.current || allowLocked);
-    if (!authValidRef.current || document.visibilityState !== "visible" || (vaultLockedRef.current && !allowLocked)) return false;
     if (canUpdate()) {
       setLoading(true);
       setMessage("");
@@ -172,7 +178,8 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
       }
       return false;
     } finally {
-      if (canUpdate()) setLoading(false);
+      const isLatestRequest = mediaListRequestRef.current?.finish(request) ?? false;
+      if (isLatestRequest && canUpdate()) setLoading(false);
     }
   }, [language]);
 
@@ -255,6 +262,7 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
 
 
   const handleCaptureBackground = useCallback((reason: "background" | "auth" | "idle" = "background") => {
+    mediaListRequestRef.current?.invalidate();
     const captureWasStarting = captureStartInFlightRef.current;
     captureGenerationRef.current += 1;
     vaultVisibilityGenerationRef.current += 1;
