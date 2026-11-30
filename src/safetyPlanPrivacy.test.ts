@@ -149,3 +149,17 @@ describe("safety plan private field presentation", () => {
   });
 });
 
+
+describe("safety plan deletion confirmation", () => {
+  it("requires confirmation before clearing profile-local safety signals", () => {
+    const clearStart = safetyPlanSource.indexOf("const clear = () => {");
+    const clearEnd = safetyPlanSource.indexOf("\n  return <section", clearStart);
+    const clearHandler = safetyPlanSource.slice(clearStart, clearEnd);
+    const confirmationIndex = clearHandler.indexOf("window.confirm(");
+    const deletionIndex = clearHandler.indexOf("clearSafetyPlan(profileId)");
+
+    expect(confirmationIndex).toBeGreaterThanOrEqual(0);
+    expect(deletionIndex).toBeGreaterThan(confirmationIndex);
+    expect(clearHandler).toContain("getSafetyPlanClearConfirmation(language)");
+  });
+});

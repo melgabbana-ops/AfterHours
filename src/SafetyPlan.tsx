@@ -1,6 +1,7 @@
 import React, { useCallback, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
 import { bindSafetyPlanAutoHide } from "./safetyPlanPrivacy";
+import { getSafetyPlanClearConfirmation } from "./safetyPlanActions";
 import { Check, Eye, EyeOff, LockKeyhole, Pause, Play, Save, Square, Trash2 } from "lucide-react";
 interface SafetyPlanProps {
   profileId: string;
@@ -107,6 +108,7 @@ export default function SafetyPlan({
   };
 
   const clear = () => {
+    if (!window.confirm(getSafetyPlanClearConfirmation(language))) return;
     if (clearSafetyPlan(profileId)) {
       setPlan(createEmptySafetyPlan());
       setSaved(false);
