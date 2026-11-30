@@ -1883,17 +1883,28 @@ export default function CinematicWorld({
   }
 
   async function revokeInvite(invite: ExperienceInvitation) {
-    if (!remoteProfileId || invite.status !== "pending") return;
+    const ownerId = remoteProfileId;
+    if (!ownerId || getInvitationDisplayStatus(invite) !== "pending") return;
     if (!window.confirm(t("Deze uitnodigingslink direct ongeldig maken?", "Revoke this invitation link immediately?"))) return;
+    const attempt: WorldOwnerAttempt = { ownerId, generation: worldOwnerGenerationRef.current };
+    const isOwnerCurrent = () => isWorldOwnerAttemptCurrent(
+      attempt,
+      startContextRef.current.remoteProfileId,
+      worldOwnerGenerationRef.current
+    );
     setBusy(true);
     try {
-      await revokeExperienceInvitation(invite.id, remoteProfileId);
-      await refreshData();
+      await revokeExperienceInvitation(invite.id, ownerId);
+      if (!isOwnerCurrent()) return;
+      await refreshData(ownerId, isOwnerCurrent);
+      if (!isOwnerCurrent()) return;
       setMessage(t("Uitnodigingslink ingetrokken.", "Invitation link revoked."));
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : t("Uitnodiging intrekken is niet gelukt.", "Could not revoke invitation."));
+      if (isOwnerCurrent()) {
+        setError(cause instanceof Error ? cause.message : t("Uitnodiging intrekken is niet gelukt.", "Could not revoke invitation."));
+      }
     } finally {
-      setBusy(false);
+      if (isOwnerCurrent()) setBusy(false);
     }
   }
 
@@ -2383,7 +2394,7 @@ export default function CinematicWorld({
             {inviteLink && <div className="cw-invite-link"><label>{t("Jouw eenmalige uitnodigingslink", "Your one-time invitation link")}<input readOnly value={inviteLink} /></label><button type="button" onClick={() => { void navigator.clipboard?.writeText(inviteLink); setMessage(t("Uitnodigingslink gekopieerd.", "Invitation link copied.")); }}><Copy size={15} />{t("Kopieer link", "Copy link")}</button></div>}
           </div>
           {joinedRuns.length > 0 && <div className="cw-saved-list"><h3>{t("Ervaringen waarvoor jij toestemming gaf", "Experiences you consented to")} <span>{joinedRuns.length}</span></h3>{joinedRuns.map((run) => <div className="cw-saved-row" key={run.id}><div><strong>{String(run.scene_snapshot.title ?? run.scene_key)}</strong><small>{t("Je neemt deel als gast ·", "You are a participant ·")} {run.status === "active" ? t("Actief", "Active") : t("Gepauzeerd", "Paused")}</small></div><button type="button" className="cw-danger" disabled={busy} onClick={() => void withdrawSharedConsent(run.id)}>{t("Toestemming intrekken en stoppen", "Withdraw consent and stop")}</button></div>)}</div>}
-          <div className="cw-saved-list"><h3>{t("Uitnodigingen en toestemmingen", "Invitations and consent")} <span>{experienceInvites.length}</span></h3>{experienceInvites.length ? experienceInvites.map((invite) => <div className="cw-saved-row" key={invite.id}><div><strong>{getInvitationDisplayStatus(invite) === "accepted" ? t("Toestemming ontvangen", "Consent received") : getInvitationDisplayStatus(invite) === "revoked" ? t("Ingetrokken", "Revoked") : getInvitationDisplayStatus(invite) === "expired" ? t("Verlopen", "Expired") : t("Wacht op acceptatie", "Awaiting acceptance")}</strong><small>{t("Geldig tot", "Expires")} {new Date(invite.expires_at).toLocaleString(language === "nl" ? "nl-NL" : "en-GB")}{invite.accepted_at ? " · " + t("Geaccepteerd", "Accepted") + " " + new Date(invite.accepted_at).toLocaleString(language === "nl" ? "nl-NL" : "en-GB") : ""}</small></div>{invite.status === "pending" && new Date(invite.expires_at).getTime() > Date.now() ? <button type="button" disabled={busy} onClick={() => void revokeInvite(invite)}>{t("Intrekken", "Revoke")}</button> : null}</div>) : <p className="cw-empty-state">{t("Er zijn nog geen uitnodigingen. Een nieuwe uitnodiging blijft altijd vrijwillig en tijdelijk.", "There are no invitations yet. Every invitation remains voluntary and time-limited.")}</p>}</div>
+          <div className="cw-saved-list"><h3>{t("Uitnodigingen en toestemmingen", "Invitations and consent")} <span>{experienceInvites.length}</span></h3>{experienceInvites.length ? experienceInvites.map((invite) => <div className="cw-saved-row" key={invite.id}><div><strong>{getInvitationDisplayStatus(invite) === "accepted" ? t("Toestemming ontvangen", "Consent received") : getInvitationDisplayStatus(invite) === "revoked" ? t("Ingetrokken", "Revoked") : getInvitationDisplayStatus(invite) === "expired" ? t("Verlopen", "Expired") : t("Wacht op acceptatie", "Awaiting acceptance")}</strong><small>{t("Geldig tot", "Expires")} {new Date(invite.expires_at).toLocaleString(language === "nl" ? "nl-NL" : "en-GB")}{invite.accepted_at ? " · " + t("Geaccepteerd", "Accepted") + " " + new Date(invite.accepted_at).toLocaleString(language === "nl" ? "nl-NL" : "en-GB") : ""}</small></div>{getInvitationDisplayStatus(invite) === "pending" ? <button type="button" disabled={busy} onClick={() => void revokeInvite(invite)}>{t("Intrekken", "Revoke")}</button> : null}</div>) : <p className="cw-empty-state">{t("Er zijn nog geen uitnodigingen. Een nieuwe uitnodiging blijft altijd vrijwillig en tijdelijk.", "There are no invitations yet. Every invitation remains voluntary and time-limited.")}</p>}</div>
           <div className="cw-saved-list"><h3>{t("Eerdere uitnodigingsconcepten", "Previous invitation drafts")} <span>{records.invitation.length}</span></h3>{records.invitation.length ? records.invitation.map((record) => <div className="cw-saved-row" key={record.record_key}><div><strong>{String(record.payload.title ?? t("Uitnodiging", "Invitation"))}</strong><small>{record.payload.shareStatus === "shared" ? t("Gedeeld", "Shared") : t("Concept", "Draft")} · {new Date(record.updated_at).toLocaleDateString(language === "nl" ? "nl-NL" : "en-GB")}</small></div><button type="button" onClick={() => { setInviteTitle(String(record.payload.title ?? "")); setInviteMessage(String(record.payload.message ?? "")); }}>{t("Open", "Open")}</button></div>) : <p className="cw-empty-state">{t("Nog geen uitnodigingsconcepten bewaard.", "No invitation drafts have been saved yet.")}</p>}</div>
         </section>
       )}
