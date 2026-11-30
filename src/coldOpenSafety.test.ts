@@ -3,6 +3,7 @@ import { shouldShowColdOpenEmergencyStop } from "./coldOpenSafety";
 import coldOpenSource from "./ColdOpenIntro.tsx?raw";
 import mainSource from "./main.tsx?raw";
 import cinematicWorldSource from "./CinematicWorld.tsx?raw";
+import coldOpenStyles from "./cold-open-intro.css?raw";
 
 describe("cold-open emergency STOP visibility", () => {
   it.each(["active", "paused"] as const)("shows STOP for an %s guided session", (status) => {
@@ -33,5 +34,18 @@ describe("cold-open emergency STOP visibility", () => {
   it("auto-stops a recoverable run when its consent is no longer active", () => {
     expect(cinematicWorldSource).toContain("shouldAutoStopRecoverableExperienceRun");
     expect(cinematicWorldSource).toContain("void stopRecoverableRun(recoverableRun)");
+  });
+});
+
+
+describe("cold-open keyboard accessibility", () => {
+  it("groups entry and safety actions under an accessible name", () => {
+    expect(coldOpenSource).toContain('role="group" aria-label={t("Start en veiligheid", "Entry and safety")}');
+  });
+
+  it("provides a visible high-contrast focus ring for keyboard users", () => {
+    expect(coldOpenStyles).toContain(".cold-open-actions button:focus-visible");
+    expect(coldOpenStyles).toContain("outline:2px solid #f3e9d8");
+    expect(coldOpenStyles).toContain("outline-offset:4px");
   });
 });
