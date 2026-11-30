@@ -54,6 +54,13 @@ describe("Experience Engine emergency controls", () => {
     recoverableRunStatus: null,
   } as const;
 
+  it("keeps direct STOP visible while a new scene start is awaiting server confirmation", () => {
+    expect(shouldShowExperienceEmergencyDock({
+      ...emptyState,
+      startPending: true,
+    })).toBe(true);
+  });
+
   it.each(["active", "paused"] as const)("keeps the dock visible for an %s active scene", (runStatus) => {
     expect(shouldShowExperienceEmergencyDock({
       ...emptyState,
