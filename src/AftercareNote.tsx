@@ -36,6 +36,7 @@ export default function AftercareNote({ ownerId, sessionId, language, onStatusCh
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editorVisible, setEditorVisible] = useState(true);
   const noteFieldsId = useId();
+  const journalPanelId = useId();
   const collapseEditor = useCallback(() => {
     setEditorVisible(false);
     setConfirmDelete(false);
@@ -126,7 +127,7 @@ export default function AftercareNote({ ownerId, sessionId, language, onStatusCh
         <h3 id="aftercare-private-note-title">{t("Wil je iets onthouden van deze ervaring?", "Would you like to remember something from this experience?")}</h3>
       </div>
     </div>
-    <button type="button" className="ah-open-journal" aria-expanded={journalOpen} onClick={() => setJournalOpen(value => !value)}>
+    <button type="button" className="ah-open-journal" aria-expanded={journalOpen} aria-controls={journalPanelId} onClick={() => setJournalOpen(value => !value)}>
       <BookOpen size={16}/>{journalOpen ? t("Privéjournal sluiten", "Close private journal") : t("Open versleuteld privéjournal", "Open encrypted private journal")}
     </button>
     <button
@@ -139,7 +140,9 @@ export default function AftercareNote({ ownerId, sessionId, language, onStatusCh
       {editorVisible ? <EyeOff size={16} aria-hidden="true"/> : <Eye size={16} aria-hidden="true"/>}
       {editorVisible ? t("Verberg notitievelden", "Hide note fields") : t("Toon notitievelden", "Show note fields")}
     </button>
-    {journalOpen && <AftercareJournal key={ownerId} ownerId={ownerId} language={language} onClose={() => setJournalOpen(false)}/>}
+    <div id={journalPanelId} hidden={!journalOpen}>
+      {journalOpen && <AftercareJournal key={ownerId} ownerId={ownerId} language={language} onClose={() => setJournalOpen(false)}/>}
+    </div>
     <p className="aftercare-private-note-privacy">
       {t("Deze sessienotitie wordt alleen lokaal in deze browser opgeslagen en is niet versleuteld. Voor persoonlijke reflecties kun je het aparte versleutelde privéjournal openen. Notitievelden worden automatisch verborgen wanneer de app naar de achtergrond gaat; een niet-opgeslagen concept blijft alleen in deze open pagina bewaard.", "This session note is stored only in this browser and is not encrypted. For personal reflections, open the separate encrypted private journal. Note fields are automatically hidden when the app moves into the background; an unsaved draft remains only in this open page.")}
     </p>
