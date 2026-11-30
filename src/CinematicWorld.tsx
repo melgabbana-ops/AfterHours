@@ -6,7 +6,7 @@ import { createSensoryAudioAttemptGuard, shouldStopSensoryAudio } from "./sensor
 import { isExperienceStartAttemptCurrent } from "./experienceStartAttempt";
 import { isExperiencePauseAttemptCurrent } from "./experiencePauseAttempt";
 import { isExperienceResumeAttemptCurrent } from "./experienceResumeAttempt";
-import { shouldAutoStopRecoverableExperienceRun, shouldShowExperienceEmergencyDock } from "./experienceAccess";
+import { getExperienceStartBlockReason, shouldAutoStopRecoverableExperienceRun, shouldShowExperienceEmergencyDock } from "./experienceAccess";
 import { validateDirectorSceneDraft } from "./directorSceneDraft";
 import { DIRECTOR_SCENE_STARTER_STEPS, hasUnsavedDirectorSceneChanges } from "./directorSceneDraftState";
 import { isWorldOwnerAttemptCurrent, runWorldOwnerDeletionSequence, type WorldOwnerAttempt } from "./worldOwnerAttempt";
@@ -227,8 +227,8 @@ export default function CinematicWorld({
   const [busy, setBusy] = useState(false);
   const [startPending, setStartPending] = useState(false);
   const startPendingRef = useRef(false);
-  const [stopPending, setStopPending] = useState(false);
-  const stopPendingRef = useRef(false);
+  const [stopPending, setStopPending] = useState(() => Boolean(remoteProfileId && getPendingExperienceStopsForOwner(remoteProfileId).length));
+  const stopPendingRef = useRef(stopPending);
   const startAttemptRef = useRef(0);
   const worldOwnerGenerationRef = useRef(0);
   const [ritualDeckLoadedFor, setRitualDeckLoadedFor] = useState<string | null>(null);
@@ -240,8 +240,9 @@ export default function CinematicWorld({
     vaultSessionGenerationRef.current += 1;
     setRitualDeckLoadedFor(null);
     setBusy(false);
-    stopPendingRef.current = false;
-    setStopPending(false);
+    const ownerHasPendingStop = Boolean(remoteProfileId && getPendingExperienceStopsForOwner(remoteProfileId).length);
+    stopPendingRef.current = ownerHasPendingStop;
+    setStopPending(ownerHasPendingStop);
     deletingSceneRef.current = false;
     setDeletingSceneKey(null);
   }, [remoteProfileId]);
@@ -428,6 +429,7 @@ export default function CinematicWorld({
     .filter((card) => card.title && card.text);
   const ritualDrawHistory = getRitualDrawHistory(ritualRecords);
   const recoverableRun = runs.find((run) => run.user_id === remoteProfileId && (run.status === "active" || run.status === "paused")) ?? null;
+  const hasPendingServerStop = stopPending || Boolean(remoteProfileId && getPendingExperienceStopsForOwner(remoteProfileId).length);
   const invitableRuns = runs.filter((run) => run.user_id === remoteProfileId && run.status === "paused");
   const joinedRuns = runs.filter((run) => run.user_id !== remoteProfileId && (run.status === "active" || run.status === "paused"));
   const selectedScene = scenes.find((scene) => scene.key === selectedSceneKey) ?? null;
@@ -540,6 +542,10 @@ export default function CinematicWorld({
         if (pendingStops.length) {
           stopPendingRef.current = true;
           setStopPending(true);
+          setMessage(t(
+            "Een eerdere STOP wacht op serverbevestiging. Nieuwe scènes blijven geblokkeerd terwijl de serverstatus wordt gecontroleerd.",
+            "A previous STOP is awaiting server confirmation. New scenes remain blocked while the server state is checked."
+          ));
           for (const pending of pendingStops) {
             if (!active) return;
             const knownRun = history.find((run) => run.id === pending.runId);
@@ -581,6 +587,7 @@ export default function CinematicWorld({
           stopPendingRef.current = pendingStopFailed;
           setStopPending(pendingStopFailed);
           if (pendingStopFailed) {
+            setMessage("");
             setError(t("Een eerdere STOP is lokaal bewaard, maar de server heeft de stop nog niet bevestigd. Start geen nieuwe scène; controleer je verbinding en probeer opnieuw.", "A previous STOP is saved locally, but the server has not confirmed it. Do not start a new scene; check your connection and try again."));
           } else {
             setMessage(t("De eerdere STOP is op de server bevestigd. Er wordt niets automatisch hervat.", "The earlier STOP is confirmed by the server. Nothing will resume automatically."));
@@ -763,7 +770,21 @@ export default function CinematicWorld({
   }
 
   function requestStartAccess() {
-    if (!canStartExperience || !consentActive) {
+    const pendingServerStop = stopPending || stopPendingRef.current
+      || Boolean(remoteProfileId && getPendingExperienceStopsForOwner(remoteProfileId).length);
+    const blockReason = getExperienceStartBlockReason({
+      stopPending: pendingServerStop,
+      consentActive,
+      canStartExperience,
+    });
+    if (blockReason === "stop-pending") {
+      setMessage(t(
+        "Een eerdere STOP wacht op serverbevestiging. Start geen nieuwe scène voordat deze is bevestigd.",
+        "A previous STOP is awaiting server confirmation. Do not start another scene until it is confirmed."
+      ));
+      return false;
+    }
+    if (blockReason) {
       onRequestConsent();
       setMessage(t("Controleer eerst je account en de algemene consentstatus.", "Review your account and app consent status first."));
       return false;
@@ -776,7 +797,7 @@ export default function CinematicWorld({
   }
 
   async function startScene(scene: Scene) {
-    if (stopPendingRef.current || stopPending || startPendingRef.current) return;
+    if (startPendingRef.current) return;
     setError("");
     setMessage("");
     if (!requestStartAccess()) return;
@@ -860,7 +881,7 @@ export default function CinematicWorld({
   }
 
   async function resumeScene(run: ExperienceRun) {
-    if (stopPendingRef.current || stopPending) return;
+    if (resumePendingRef.current) return;
     setError("");
     setMessage("");
     if (!requestStartAccess()) return;
@@ -2203,6 +2224,7 @@ export default function CinematicWorld({
         })}
       </div>
 
+      {hasPendingServerStop && !error && !message && <div className="cw-alert" role="status" aria-live="polite"><ShieldCheck size={16} /><span>{t("Een eerdere STOP wacht op serverbevestiging. Nieuwe scènes blijven geblokkeerd totdat de serverstatus is gecontroleerd.", "A previous STOP is awaiting server confirmation. New scenes remain blocked until the server state is verified.")}</span></div>}
       {error && <div className="cw-alert" role="alert"><ShieldCheck size={16} /><span>{error}</span></div>}
       {message && <div className="cw-feedback" role="status" aria-live="polite"><CheckCircle2 size={15} />{message}</div>}
       {loading && <div className="cw-loading" role="status" aria-live="polite">{t("Je privéwereld wordt veilig geladen…", "Loading your private world securely…")}</div>}
