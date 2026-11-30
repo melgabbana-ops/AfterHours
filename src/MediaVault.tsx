@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createMediaPreviewUrlRegistry } from "./mediaPreviewUrls";
 import { createPrivateMediaUrlExpiryTimer } from "./privateMediaUrlExpiry";
+import { createPrivateMediaUrlRequestGuard } from "./privateMediaUrlRequest";
 import { bindVaultAuthSession, hasVaultAuthIdentityChanged } from "./vaultAuthSession";
 import { bindMediaCaptureBackgroundGuard, isMediaCaptureAttemptCurrent } from "./mediaCaptureLifecycle";
 import { bindVaultAutoLock, hasSensitiveVaultContent } from "./vaultAutoLock";
@@ -91,7 +92,10 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
   if (!previewUrlRegistryRef.current) previewUrlRegistryRef.current = createMediaPreviewUrlRegistry();
   const signedUrlExpiryRef = useRef<ReturnType<typeof createPrivateMediaUrlExpiryTimer> | null>(null);
   if (!signedUrlExpiryRef.current) signedUrlExpiryRef.current = createPrivateMediaUrlExpiryTimer();
+  const signedUrlRequestRef = useRef<ReturnType<typeof createPrivateMediaUrlRequestGuard> | null>(null);
+  if (!signedUrlRequestRef.current) signedUrlRequestRef.current = createPrivateMediaUrlRequestGuard();
   const clearSignedUrl = useCallback(() => {
+    signedUrlRequestRef.current?.invalidate();
     signedUrlExpiryRef.current?.clear();
     setSignedUrl("");
   }, []);
@@ -785,12 +789,16 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
     setBusy(true);
     setMessage("");
     clearSignedUrl();
+    const request = signedUrlRequestRef.current!.begin();
     try {
       const url=await createPrivateMediaUrl(item.path);
-      if(mountedRef.current&&generation===vaultVisibilityGenerationRef.current&&document.visibilityState==="visible"){
+      if(mountedRef.current
+        && signedUrlRequestRef.current?.isCurrent(request)
+        && generation===vaultVisibilityGenerationRef.current
+        && document.visibilityState==="visible"){
         setSignedUrl(url);
         signedUrlExpiryRef.current?.schedule(() => {
-          if (!mountedRef.current) return;
+          if (!mountedRef.current || !signedUrlRequestRef.current?.isCurrent(request)) return;
           setSignedUrl("");
           if (generation === vaultVisibilityGenerationRef.current && document.visibilityState === "visible") {
             setMessage(t(
@@ -801,7 +809,10 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
         });
       }
     } catch (error) {
-      if(mountedRef.current&&generation===vaultVisibilityGenerationRef.current&&document.visibilityState==="visible")setMessage(error instanceof Error ? error.message : t("Het bestand kon niet worden geopend.", "The file could not be opened."));
+      if(mountedRef.current
+        && signedUrlRequestRef.current?.isCurrent(request)
+        && generation===vaultVisibilityGenerationRef.current
+        && document.visibilityState==="visible")setMessage(error instanceof Error ? error.message : t("Het bestand kon niet worden geopend.", "The file could not be opened."));
     } finally {
       if(mountedRef.current)setBusy(false);
     }
