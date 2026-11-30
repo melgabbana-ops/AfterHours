@@ -6,6 +6,7 @@ import { createSensoryAudioAttemptGuard, shouldStopSensoryAudio } from "./sensor
 import { isExperienceStartAttemptCurrent } from "./experienceStartAttempt";
 import { isExperiencePauseAttemptCurrent } from "./experiencePauseAttempt";
 import { isExperienceResumeAttemptCurrent } from "./experienceResumeAttempt";
+import { validateExperienceRunSnapshot } from "./experienceRunSnapshot";
 import { getExperienceStartBlockReason, shouldAutoStopRecoverableExperienceRun, shouldShowExperienceEmergencyDock } from "./experienceAccess";
 import { validateDirectorSceneDraft } from "./directorSceneDraft";
 import { DIRECTOR_SCENE_STARTER_STEPS, hasUnsavedDirectorSceneChanges } from "./directorSceneDraftState";
@@ -888,16 +889,32 @@ export default function CinematicWorld({
     if (!requestStartAccess()) return;
     const ownerId = remoteProfileId;
     if (!ownerId) { onRequestConsent(); return; }
-    const snapshot = run.scene_snapshot as { sceneKey?: unknown; title?: unknown; description?: unknown; steps?: unknown };
-    if (typeof snapshot.title !== "string" || !Array.isArray(snapshot.steps)) {
-      setError(t("Deze opgeslagen scène kan niet worden hervat.", "This saved scene cannot be resumed."));
+    const resumeValidation = validateExperienceRunSnapshot({
+      sceneKey: run.scene_key,
+      sceneSnapshot: run.scene_snapshot,
+      currentStep: run.current_step,
+      totalSteps: run.total_steps
+    });
+    if (!resumeValidation.ok) {
+      const messages = {
+        "invalid-snapshot": [
+          "De opgeslagen scène bevat ongeldige gegevens en kan niet veilig worden hervat.",
+          "The saved scene contains invalid data and cannot be resumed safely."
+        ],
+        "invalid-step-count": [
+          "Het aantal opgeslagen scènefases klopt niet. De scène blijft gepauzeerd.",
+          "The saved scene step count does not match. The scene remains paused."
+        ],
+        "invalid-progress": [
+          "De opgeslagen voortgang is ongeldig. De scène blijft gepauzeerd.",
+          "The saved progress is invalid. The scene remains paused."
+        ]
+      } as const;
+      const [nl, en] = messages[resumeValidation.reason];
+      setError(t(nl, en));
       return;
     }
-    const steps = snapshot.steps.filter((step): step is string => typeof step === "string").slice(0, 40);
-    if (!steps.length) {
-      setError(t("Deze scène bevat geen hervatbare stappen.", "This scene has no resumable steps."));
-      return;
-    }
+    const { scene, currentStep } = resumeValidation.value;
 
     const attempt = { id: ++startAttemptRef.current, ownerId, runId: run.id };
     pendingRunRef.current = { runId: run.id, ownerId, currentStep: run.current_step };
@@ -972,15 +989,9 @@ export default function CinematicWorld({
       resumePendingRef.current = false;
       setResumePending(false);
       activeRunOwnerRef.current = ownerId;
-      setActiveScene({
-        key: typeof snapshot.sceneKey === "string" ? snapshot.sceneKey : run.scene_key,
-        title: snapshot.title,
-        description: typeof snapshot.description === "string" ? snapshot.description : "",
-        steps,
-        custom: !String(snapshot.sceneKey ?? "").startsWith("builtin:")
-      });
+      setActiveScene(scene);
       setActiveRunId(run.id);
-      setStepIndex(Math.min(run.current_step, steps.length - 1));
+      setStepIndex(currentStep);
       setRunStatus("active");
       setCheckIn("unset");
       setPathChoice("unset");
