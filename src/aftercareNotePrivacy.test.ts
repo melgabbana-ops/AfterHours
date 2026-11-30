@@ -137,3 +137,11 @@ describe("aftercare private journal disclosure accessibility", () => {
     expect(aftercareNoteSource).toContain('{journalOpen && <AftercareJournal key={ownerId}');
   });
 });
+
+describe("aftercare private journal focus management", () => {
+  it("returns keyboard focus to the disclosure toggle when the journal closes", () => {
+    expect(aftercareNoteSource).toContain("const journalToggleRef = useRef<HTMLButtonElement>(null);");
+    expect(aftercareNoteSource).toContain("ref={journalToggleRef}");
+    expect(aftercareNoteSource).toContain("journalToggleRef.current?.focus();");
+  });
+});
