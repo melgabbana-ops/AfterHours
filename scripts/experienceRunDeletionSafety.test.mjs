@@ -21,7 +21,15 @@ describe("experience-run deletion safety proposal", () => {
   });
 
   it("does not attempt to delete consent-visible runs owned by another account", () => {
-    expect(cinematicWorld).toMatch(/if \(run\.user_id === remoteProfileId\) await deleteExperienceRun\(run\.id, remoteProfileId\)/);
+    const deletionStart = cinematicWorld.indexOf("async function deleteAllWorldData");
+    const deletionEnd = cinematicWorld.indexOf("\\n\\n  const tabItems", deletionStart);
+    const deletionFlow = cinematicWorld.slice(deletionStart, deletionEnd);
+    expect(deletionFlow).toContain("run.user_id === ownerId");
+    expect(deletionFlow).toContain("runWorldOwnerDeletionSequence");
+    expect(deletionFlow).toContain("if (!completed || !isOwnerCurrent()) return;");
+    expect(deletionFlow).toContain("refreshData(ownerId, isOwnerCurrent)");
+    expect(deletionFlow.indexOf("hasActiveExperienceRuns(ownerId)"))
+      .toBeLessThan(deletionFlow.indexOf("runWorldOwnerDeletionSequence"));
   });
 
   it("does not add elevated grants or a privileged function", () => {
