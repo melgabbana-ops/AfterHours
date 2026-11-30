@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useId, useLayoutEffect, useState } from "react";
+import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { Eye, EyeOff, LockKeyhole, Save, Trash2, SkipForward, BookOpen } from "lucide-react";
 import { flushSync } from "react-dom";
 import AftercareJournal from "./AftercareJournal";
@@ -37,6 +37,7 @@ export default function AftercareNote({ ownerId, sessionId, language, onStatusCh
   const [editorVisible, setEditorVisible] = useState(true);
   const noteFieldsId = useId();
   const journalPanelId = useId();
+  const journalToggleRef = useRef<HTMLButtonElement>(null);
   const collapseEditor = useCallback(() => {
     setEditorVisible(false);
     setConfirmDelete(false);
@@ -127,7 +128,7 @@ export default function AftercareNote({ ownerId, sessionId, language, onStatusCh
         <h3 id="aftercare-private-note-title">{t("Wil je iets onthouden van deze ervaring?", "Would you like to remember something from this experience?")}</h3>
       </div>
     </div>
-    <button type="button" className="ah-open-journal" aria-expanded={journalOpen} aria-controls={journalPanelId} onClick={() => setJournalOpen(value => !value)}>
+    <button ref={journalToggleRef} type="button" className="ah-open-journal" aria-expanded={journalOpen} aria-controls={journalPanelId} onClick={() => setJournalOpen(value => !value)}>
       <BookOpen size={16}/>{journalOpen ? t("Privéjournal sluiten", "Close private journal") : t("Open versleuteld privéjournal", "Open encrypted private journal")}
     </button>
     <button
@@ -141,7 +142,7 @@ export default function AftercareNote({ ownerId, sessionId, language, onStatusCh
       {editorVisible ? t("Verberg notitievelden", "Hide note fields") : t("Toon notitievelden", "Show note fields")}
     </button>
     <div id={journalPanelId} hidden={!journalOpen}>
-      {journalOpen && <AftercareJournal key={ownerId} ownerId={ownerId} language={language} onClose={() => setJournalOpen(false)}/>}
+      {journalOpen && <AftercareJournal key={ownerId} ownerId={ownerId} language={language} onClose={() => { setJournalOpen(false); journalToggleRef.current?.focus(); }}/>}
     </div>
     <p className="aftercare-private-note-privacy">
       {t("Deze sessienotitie wordt alleen lokaal in deze browser opgeslagen en is niet versleuteld. Voor persoonlijke reflecties kun je het aparte versleutelde privéjournal openen. Notitievelden worden automatisch verborgen wanneer de app naar de achtergrond gaat; een niet-opgeslagen concept blijft alleen in deze open pagina bewaard.", "This session note is stored only in this browser and is not encrypted. For personal reflections, open the separate encrypted private journal. Note fields are automatically hidden when the app moves into the background; an unsaved draft remains only in this open page.")}
