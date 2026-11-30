@@ -95,9 +95,10 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
   const signedUrlRequestRef = useRef<ReturnType<typeof createPrivateMediaUrlRequestGuard> | null>(null);
   if (!signedUrlRequestRef.current) signedUrlRequestRef.current = createPrivateMediaUrlRequestGuard();
   const clearSignedUrl = useCallback(() => {
-    signedUrlRequestRef.current?.invalidate();
+    const hadPendingRequest = signedUrlRequestRef.current?.invalidate() ?? false;
     signedUrlExpiryRef.current?.clear();
     setSignedUrl("");
+    if (hadPendingRequest) setBusy(false);
   }, []);
 
 
@@ -208,9 +209,9 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
   const upload = async (file?: File): Promise<boolean> => {
     if (!file || !mountedRef.current || !authValidRef.current) return false;
     const generation = vaultVisibilityGenerationRef.current;
+    clearSignedUrl();
     setBusy(true);
     setMessage("");
-    clearSignedUrl();
     try {
       await uploadPrivateMedia(file, sessionId, assignmentTitle, language);
       if(!mountedRef.current)return true;
@@ -786,10 +787,10 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
   const openItem = async (item: PrivateMediaItem) => {
     if(!mountedRef.current||!authValidRef.current||document.visibilityState!=="visible")return;
     const generation = vaultVisibilityGenerationRef.current;
-    setBusy(true);
     setMessage("");
     clearSignedUrl();
     const request = signedUrlRequestRef.current!.begin();
+    setBusy(true);
     try {
       const url=await createPrivateMediaUrl(item.path);
       if(mountedRef.current
@@ -814,7 +815,7 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
         && generation===vaultVisibilityGenerationRef.current
         && document.visibilityState==="visible")setMessage(error instanceof Error ? error.message : t("Het bestand kon niet worden geopend.", "The file could not be opened."));
     } finally {
-      if(mountedRef.current)setBusy(false);
+      if (mountedRef.current && signedUrlRequestRef.current?.finish(request)) setBusy(false);
     }
   };
 
@@ -825,10 +826,10 @@ export default function MediaVault({ sessionId, language = "nl", assignmentTitle
       return;
     }
     const generation = vaultVisibilityGenerationRef.current;
-    setBusy(true);
     setMessage("");
     // Hide any active signed link as soon as deletion is explicitly confirmed.
     clearSignedUrl();
+    setBusy(true);
     try {
       await deletePrivateMedia(path);
       if(!mountedRef.current || !authValidRef.current || generation !== vaultVisibilityGenerationRef.current)return;
