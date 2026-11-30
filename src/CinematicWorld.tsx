@@ -389,7 +389,7 @@ export default function CinematicWorld({
   const [domHardLimits, setDomHardLimits] = useState("");
   const [domSoftLimits, setDomSoftLimits] = useState("");
   const [domAftercare, setDomAftercare] = useState("");
-  const [sensoryTheme, setSensoryTheme] = useState("embers");
+  const [sensoryTheme, setSensoryTheme] = useState("ambient");
   const [sensoryVolume, setSensoryVolume] = useState(0.035);
   const [soundOn, setSoundOn] = useState(false);
   const audioContext = useRef<AudioContext | null>(null);
@@ -702,7 +702,7 @@ export default function CinematicWorld({
   useEffect(() => {
     const preferences = records.sensory.find((record) => record.record_key === "preferences");
     if (!preferences) return;
-    setSensoryTheme(String(preferences.payload.theme ?? "embers"));
+    setSensoryTheme(preferences.payload.theme === "rain" || preferences.payload.theme === "noir" ? String(preferences.payload.theme) : "ambient");
     const volume = Number(preferences.payload.volume);
     if (Number.isFinite(volume)) setSensoryVolume(Math.max(0.005, Math.min(0.12, volume)));
   }, [records.sensory]);
@@ -2385,7 +2385,7 @@ export default function CinematicWorld({
         <section id="cw-active-panel" role="tabpanel" aria-labelledby={`cw-tab-${tab}`} tabIndex={0} className="cw-section cw-section--sensory">
           <div className="cw-section-heading"><span className="cw-kicker">THE AFTER HOURS SIGNATURE</span><h2><Music2 /> The Sensory Lab</h2><p>{t("Een originele, zachte soundscape die in de browser wordt opgebouwd. Geen externe muziekstream en geen extra betaalde dienst.", "An original, gentle soundscape generated in your browser. No external music stream and no paid service.")}</p></div>
           <div className="cw-form-panel">
-            <label>{t("Sfeer", "Atmosphere")}<select value={sensoryTheme} onChange={(event) => setSensoryTheme(event.target.value)}><option value="embers">{t("Embers · warme gloed", "Embers · warm glow")}</option><option value="rain">{t("Nocturne · zachte regen", "Nocturne · soft rain")}</option><option value="noir">{t("Noir · diepe resonantie", "Noir · deep resonance")}</option></select></label>
+            <label>{t("Sfeer", "Atmosphere")}<select value={sensoryTheme} onChange={(event) => setSensoryTheme(event.target.value)}><option value="ambient">{t("Ambient · zachte klankruimte", "Ambient · soft soundscape")}</option><option value="rain">{t("Nocturne · zachte regen", "Nocturne · soft rain")}</option><option value="noir">{t("Noir · diepe resonantie", "Noir · deep resonance")}</option></select></label>
             <label>{t("Volume", "Volume")} <strong>{Math.round(sensoryVolume * 100)}%</strong><input type="range" min="0.005" max="0.12" step="0.005" value={sensoryVolume} aria-label={t("Volume van de soundscape", "Soundscape volume")} aria-valuetext={t(`${Math.round(sensoryVolume * 100)} procent`, `${Math.round(sensoryVolume * 100)} percent`)} onChange={(event) => updateVolume(Number(event.target.value))} /></label>
             <div className="cw-card-actions"><button type="button" className="cw-primary" aria-label={t("Soundscape in- of uitschakelen", "Toggle soundscape")} aria-pressed={soundOn} onClick={() => soundOn ? void stopAmbient() : void startAmbient()}>{soundOn ? <VolumeX size={15} /> : <Volume2 size={15} />}{soundOn ? t("Soundscape uit", "Turn soundscape off") : t("Luister naar de soundscape", "Play the soundscape")}</button><button type="button" onClick={() => void saveSensory()} disabled={busy || !remoteProfileId}><Save size={15} />{t("Instellingen bewaren", "Save settings")}</button></div>
             <p className="cw-privacy-note">{t("Audio start alleen na je tik. Houd het volume comfortabel. De soundscape stopt wanneer je deze ruimte verlaat.", "Audio starts only after your tap. Keep the volume comfortable. The soundscape stops when you leave this space.")}</p>
