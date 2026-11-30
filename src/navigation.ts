@@ -37,8 +37,11 @@ export function shouldShowTeaser(search: string): boolean {
   return params.get("enter") !== "1" && !isProtectedPublicRoute(params);
 }
 
-/** Keep explicit safety, legal and private-invitation routes ahead of maintenance preview. */
+/** An explicit screen or private route always takes precedence over maintenance preview. */
 export function shouldShowMaintenancePreview(search: string): boolean {
   const params = new URLSearchParams(search);
-  return params.get("maintenance") === "1" && !isProtectedPublicRoute(params);
+  return params.get("maintenance") === "1"
+    && !params.has("screen")
+    && !params.has("stop")
+    && !params.has("couple");
 }
