@@ -127,3 +127,13 @@ describe("aftercare note editor privacy lock", () => {
     expect(aftercareNoteSource).toContain('aria-controls={noteFieldsId}');
   });
 });
+
+
+describe("aftercare private journal disclosure accessibility", () => {
+  it("connects the journal toggle to a stable disclosure target", () => {
+    expect(aftercareNoteSource).toContain("const journalPanelId = useId();");
+    expect(aftercareNoteSource).toContain("aria-controls={journalPanelId}");
+    expect(aftercareNoteSource).toContain('<div id={journalPanelId} hidden={!journalOpen}>');
+    expect(aftercareNoteSource).toContain('{journalOpen && <AftercareJournal key={ownerId}');
+  });
+});
