@@ -5156,8 +5156,8 @@ button,[role="button"],nav a{touch-action:manipulation}
 }
 .teaser-screen .teaser-content h1 em {
   color: var(--ah-gold-light);
-  font: 500 inherit;
   font-family: "Cinzel", Georgia, serif;
+  font-weight: 500;
   letter-spacing: -.025em;
 }
 .teaser-screen .teaser-divider {
