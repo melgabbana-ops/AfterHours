@@ -1,7 +1,7 @@
 import React from "react";
 
 const INTRO_VIDEO = "https://gcdn.picsart.com/editing-temp/a18ef45a-9ae8-4ce4-93b4-68e40401defc.mp4";
-import { ArrowUpRight, LockKeyhole, Sparkles, ChevronRight, Gamepad2, Layers3, MoonStar, Target, UsersRound, ShoppingBag, Volume2, VolumeX } from "lucide-react";
+import { ArrowUpRight, LockKeyhole, Sparkles, Gamepad2, Clapperboard, UsersRound, Volume2, VolumeX } from "lucide-react";
 import { getTeaserVideoMotionSettings, subscribeToReducedMotionPreference, TEASER_REDUCED_MOTION_QUERY } from "./teaserMotion";
 
 export default function Teaser() {
@@ -47,19 +47,27 @@ export default function Teaser() {
     setIntroMuted(nextMuted);
   };
   const features = [
-    { icon: Gamepad2, title: t("Kinky games", "Kinky games"), copy: t("Interactieve ervaringen", "Interactive experiences") },
-    { icon: Layers3, title: t("Kinky tarot", "Kinky tarot"), copy: t("Kaarten en reflectie", "Cards and reflection") },
-    { icon: MoonStar, title: t("Astrologie", "Astrology"), copy: t("Ontdek jouw sterrenbeeld", "Explore your zodiac") },
-    { icon: Target, title: t("Missies", "Missions"), copy: t("Daily · weekly · special", "Daily · weekly · special") },
-    { icon: UsersRound, title: t("Connect", "Connect"), copy: t("Op jouw voorwaarden", "On your terms") },
-    { icon: ShoppingBag, title: t("Shop", "Shop"), copy: t("Jouw AFTER HOURS", "Your AFTER HOURS") },
+    { icon: Gamepad2, title: "The Experience Engine", copy: t("Interactieve ervaringen op jouw tempo", "Interactive experiences at your pace") },
+    { icon: Clapperboard, title: "The Director's Room", copy: t("Ontwerp je eigen scènes en verhalen", "Design your own scenes and stories") },
+    { icon: LockKeyhole, title: "The Black Vault", copy: t("Een privéruimte voor jouw notities", "A private space for your notes") },
+    { icon: UsersRound, title: "The Secret Invitation", copy: t("Samen ontdekken, met toestemming", "Explore together, with consent") },
   ];
   return <main className="teaser-screen moodboard-landing" style={{"--ah-cinematic-background": `url("${import.meta.env.BASE_URL}visuals/reference-home.svg")`} as React.CSSProperties}>
     <div className="teaser-noise" aria-hidden="true"/>
-    <div className="teaser-top"><img className="teaser-logo" src={`${import.meta.env.BASE_URL}after-hours-brand-logo-transparent.svg`} alt="AFTER HOURS" /><div className="teaser-top-actions"><span className="teaser-private">18+ · {t("PRIVÉWERELD","PRIVATE EXPERIENCE")}</span><button className="language-toggle teaser-language-toggle" type="button" aria-label={t("Taal wijzigen","Change language")} onClick={() => setLanguage(language === "nl" ? "en" : "nl")}><span className={language === "nl" ? "language-active" : ""}>NL</span><span className="language-divider">/</span><span className={language === "en" ? "language-active" : ""}>EN</span></button></div></div>
+    <div className="teaser-top">
+      <img className="teaser-logo" src={`${import.meta.env.BASE_URL}after-hours-brand-logo-transparent.svg`} alt="AFTER HOURS" />
+      <div className="teaser-top-actions">
+        <span className="teaser-private">18+ · {t("IN ONTWIKKELING","UNDER CONSTRUCTION")}</span>
+        <button className="language-toggle teaser-language-toggle" type="button" aria-label={t("Taal wijzigen","Change language")} onClick={() => setLanguage(language === "nl" ? "en" : "nl")}>
+          <span className={language === "nl" ? "language-active" : ""}>NL</span><span className="language-divider">/</span><span className={language === "en" ? "language-active" : ""}>EN</span>
+        </button>
+      </div>
+    </div>
     <section className="teaser-film teaser-film-motion" aria-label={t("AFTER HOURS-intro","AFTER HOURS intro")}>
       <div className="teaser-atmosphere" aria-hidden="true"><span/><span/><span/><i/><i/></div>
-      {introVideoUnavailable ? <div className="teaser-film-fallback" role="img" aria-label={t("Cinematische AFTER HOURS-achtergrond","Cinematic AFTER HOURS background")}/> : <video ref={introVideoRef} className="teaser-film-video" src={INTRO_VIDEO} autoPlay={videoMotion.autoPlay} muted={introMuted} loop={videoMotion.loop} controls={videoMotion.controls} playsInline preload={videoMotion.preload} poster={`${import.meta.env.BASE_URL}visuals/reference-home.svg`} aria-label={prefersReducedMotion ? t("AFTER HOURS-introvideo. Automatisch afspelen is uitgeschakeld vanwege de voorkeur voor minder beweging. Gebruik de videobediening om zelf af te spelen.","AFTER HOURS intro video. Autoplay is disabled because reduced motion is enabled. Use the video controls to play it when you choose.") : t("AFTER HOURS officiële introvideo","AFTER HOURS official intro video")} onLoadedData={() => setIntroVideoReady(true)} onError={() => setIntroVideoUnavailable(true)}/>}
+      {introVideoUnavailable
+        ? <div className="teaser-film-fallback" role="img" aria-label={t("Cinematische AFTER HOURS-achtergrond","Cinematic AFTER HOURS background")}/>
+        : <video ref={introVideoRef} className="teaser-film-video" src={INTRO_VIDEO} autoPlay={videoMotion.autoPlay} muted={introMuted} loop={videoMotion.loop} controls={videoMotion.controls} playsInline preload={videoMotion.preload} poster={`${import.meta.env.BASE_URL}visuals/reference-home.svg`} aria-label={prefersReducedMotion ? t("AFTER HOURS-introvideo. Automatisch afspelen is uitgeschakeld vanwege de voorkeur voor minder beweging. Gebruik de videobediening om zelf af te spelen.","AFTER HOURS intro video. Autoplay is disabled because reduced motion is enabled. Use the video controls to play it when you choose.") : t("AFTER HOURS officiële introvideo","AFTER HOURS official intro video")} onLoadedData={() => setIntroVideoReady(true)} onError={() => setIntroVideoUnavailable(true)}/>}
       {!introVideoUnavailable && introVideoReady && <button className="teaser-audio-toggle" type="button" onClick={toggleIntroAudio} aria-label={introMuted ? t("Geluid aanzetten","Turn sound on") : t("Geluid dempen","Mute sound")} aria-pressed={!introMuted}>{introMuted ? <VolumeX size={16}/> : <Volume2 size={16}/>}<span>{introMuted ? t("GELUID AAN","SOUND ON") : t("GELUID UIT","MUTE SOUND")}</span></button>}
       <div className="teaser-film-brand">
         <img src={`${import.meta.env.BASE_URL}after-hours-brand-logo-transparent.svg`} alt="AFTER HOURS"/>
@@ -67,29 +75,35 @@ export default function Teaser() {
       </div>
       <span className="teaser-film-caption">{t("EEN WERELD BUITEN DE GEWONE REGELS","A WORLD BEYOND THE ORDINARY")}</span>
     </section>
-    <section className="teaser-content">
-      <span className="eyebrow"><Sparkles size={13}/> {t("KINKY · PLAY · CONNECT","KINKY · PLAY · CONNECT")}</span>
-      <h1>AFTER<br/><em>HOURS</em></h1>
+    <section className="teaser-content teaser-construction-copy">
+      <span className="eyebrow"><Sparkles size={13}/> {t("UNDER CONSTRUCTION · AFTER HOURS","UNDER CONSTRUCTION · AFTER HOURS")}</span>
+      <h1>BUILDING<br/><em>KINKY STUFF</em></h1>
       <div className="teaser-divider"><span/></div>
-      <p className="teaser-kicker">{t("JOUW REGELS. JOUW GRENZEN. JOUW ERVARING.","YOUR RULES. YOUR LIMITS. YOUR EXPERIENCE.")}</p>
-      <p className="teaser-copy">{t("Een premium interactieve wereld voor volwassenen. Bewust gekozen, veilig en helemaal op jouw tempo.","A premium interactive world for adults. Deliberate, safe, and entirely at your pace.")}</p>
-      <a className="teaser-enter" href="./?enter=1">{t("IK BEN 18+ · BETREED AFTER HOURS","I AM 18+ · ENTER AFTER HOURS")} <ChevronRight size={18}/></a>
-      <p className="teaser-age-note">{t("Leeftijdsverklaring is geen officiële leeftijdsverificatie. Toestemming wordt afzonderlijk gevraagd.","Self-declared age is not formal age verification. Consent is requested separately.")}</p>
-    </section>
-    <section className="moodboard-feature-grid" aria-label={t("Ontdek AFTER HOURS","Explore AFTER HOURS")}>
-      {features.map(({icon: Icon,title,copy},i)=><a className="moodboard-feature-card" href="./?enter=1" key={title}><span className="moodboard-feature-number">0{i+1}</span><Icon aria-hidden="true"/><strong>{title}</strong><small>{copy}</small></a>)}
-    </section>
-    <section className="moodboard-missions">
-      <div className="moodboard-ornament" aria-hidden="true">✧</div>
-      <span className="eyebrow">{t("EXPLORE · PLAY · BELONG","EXPLORE · PLAY · BELONG")}</span>
-      <h2>{t("JOUW NACHT. JOUW REGELS.","YOUR NIGHT. YOUR RULES.")}</h2>
-      <p>{t("Ontdek nieuwe ervaringen, bouw je progressie op en bepaal zelf wat bij jou past.","Discover new experiences, build your progress, and choose what feels right for you.")}</p>
-      <div className="moodboard-mission-columns">
-        <article><Sparkles/><strong>{t("Dagelijkse missies","Daily missions")}</strong><span>{t("Kleine stappen, nieuwe ontdekkingen","Small steps, new discoveries")}</span></article>
-        <article><Target/><strong>{t("Persoonlijke progressie","Personal progress")}</strong><span>{t("XP, ranks en badges","XP, ranks and badges")}</span></article>
-        <article><LockKeyhole/><strong>{t("Consent first","Consent first")}</strong><span>{t("Jouw grenzen blijven leidend","Your boundaries come first")}</span></article>
+      <p className="teaser-kicker">{t("Een privéwereld vol verlangen, ontdekking en bewuste keuzes is in de maak.","A private world of desire, discovery and deliberate choices is in the making.")}</p>
+      <p className="teaser-copy">{t("We bouwen achter de schermen aan de ervaring. De deuren blijven nog even gesloten terwijl we de laatste details zorgvuldig afwerken.","We're building the experience behind the scenes. The doors will remain closed a little longer while we carefully finish the details.")}</p>
+      <div className="teaser-build-status">
+        <div className="teaser-build-status-heading"><span>{t("DESIGNING THE EXPERIENCE","DESIGNING THE EXPERIENCE")}</span><strong>{t("IN ONTWIKKELING","IN PROGRESS")}</strong></div>
+        <div className="teaser-build-track" role="progressbar" aria-label={t("AFTER HOURS is in ontwikkeling","AFTER HOURS is in development")} aria-valuetext={t("In ontwikkeling","In progress")}><span/></div>
+        <small>{t("CONSENT FIRST · JOUW REGELS. JOUW TEMPO.","CONSENT FIRST · YOUR RULES. YOUR PACE.")}</small>
       </div>
-      <a className="moodboard-secondary-cta" href="./?enter=1">{t("ONTDEK DE PRIVÉWERELD","EXPLORE THE PRIVATE WORLD")} <ChevronRight size={16}/></a>
+      <p className="teaser-age-note">{t("AFTER HOURS is uitsluitend bedoeld voor volwassenen van 18 jaar en ouder. De app is nog niet geopend voor bezoekers.","AFTER HOURS is intended for adults aged 18 and over. The app is not yet open to visitors.")}</p>
+    </section>
+    <section className="moodboard-feature-grid teaser-feature-grid" aria-label={t("Wat eraan komt","What's coming")}>
+      {features.map(({icon: Icon,title,copy},i)=><article className="moodboard-feature-card" key={title}>
+        <span className="moodboard-feature-number">0{i+1}</span><Icon aria-hidden="true"/><strong>{title}</strong><small>{copy}</small><span className="teaser-feature-status">{t("IN AANBOUW","IN DEVELOPMENT")}</span>
+      </article>)}
+    </section>
+    <section className="moodboard-missions teaser-coming-soon">
+      <div className="moodboard-ornament" aria-hidden="true">✧</div>
+      <span className="eyebrow">{t("CONSENT FIRST · ALWAYS","CONSENT FIRST · ALWAYS")}</span>
+      <h2>{t("JOUW NACHT. JOUW REGELS.","YOUR NIGHT. YOUR RULES.")}</h2>
+      <p>{t("Geen haast. Geen druk. Alleen een ervaring die zorgvuldig wordt gebouwd rond grenzen, vertrouwen en eigen regie.","No rush. No pressure. Just an experience being carefully built around boundaries, trust and personal control.")}</p>
+      <div className="moodboard-mission-columns">
+        <article><Sparkles/><strong>{t("Ontdekking","Discovery")}</strong><span>{t("Nieuwe ervaringen","New experiences")}</span></article>
+        <article><UsersRound/><strong>{t("Verbinding","Connection")}</strong><span>{t("Op jouw voorwaarden","On your terms")}</span></article>
+        <article><LockKeyhole/><strong>{t("Privacy","Privacy")}</strong><span>{t("Jouw grenzen eerst","Your boundaries first")}</span></article>
+      </div>
+      <div className="teaser-coming-soon-label"><span/>{t("DE DEUREN GAAN OPEN ZODRA WE KLAAR ZIJN","THE DOORS WILL OPEN WHEN WE'RE READY")}<span/></div>
     </section>
     <footer className="teaser-footer"><span>{t("EXPLORE · PLAY · BELONG","EXPLORE · PLAY · BELONG")} <ArrowUpRight size={12}/></span></footer>
   </main>;
