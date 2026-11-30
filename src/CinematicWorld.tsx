@@ -13,7 +13,7 @@ import { DIRECTOR_SCENE_STARTER_STEPS, hasUnsavedDirectorSceneChanges } from "./
 import { isWorldOwnerAttemptCurrent, runWorldOwnerDeletionSequence, type WorldOwnerAttempt } from "./worldOwnerAttempt";
 import { isDominionProfileVisible } from "./dominionProfileAccess";
 import { isRitualDeckVisible, shouldRevealRitualDraw } from "./ritualDeckAccess";
-import { getRitualDrawHistory } from "./ritualDeckHistory";
+import { getRitualCustomCards, getRitualDrawHistory } from "./ritualDeckHistory";
 import { isInvitationOwnerAttemptCurrent } from "./invitationOwnerAttempt";
 import { isInvitationAcceptanceAttemptCurrent } from "./invitationAcceptanceAttempt";
 import { buildInvitationDraftUrl, consumeInvitationTokenFromUrl } from "./invitationUrl";
@@ -425,10 +425,7 @@ export default function CinematicWorld({
   const ritualDeckVisible = isRitualDeckVisible(remoteProfileId, ritualDeckLoadedFor);
   const ritualRecords = ritualDeckVisible ? records.ritual : [];
   const visibleCurrentCard = ritualDeckVisible ? currentCard : null;
-  const customRitualCards = ritualRecords
-    .filter((record) => record.record_key.startsWith("card:"))
-    .map((record) => ({ id: record.record_key, title: String(record.payload.title ?? ""), text: String(record.payload.text ?? "") }))
-    .filter((card) => card.title && card.text);
+  const customRitualCards = getRitualCustomCards(ritualRecords);
   const ritualDrawHistory = getRitualDrawHistory(ritualRecords);
   const recoverableRun = runs.find((run) => run.user_id === remoteProfileId && (run.status === "active" || run.status === "paused")) ?? null;
   const hasPendingServerStop = stopPending || Boolean(remoteProfileId && getPendingExperienceStopsForOwner(remoteProfileId).length);

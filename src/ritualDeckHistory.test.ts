@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getRitualDrawHistory } from "./ritualDeckHistory";
+import { getRitualCustomCards, getRitualDrawHistory } from "./ritualDeckHistory";
 
 const draw = (
   record_key: string,
@@ -56,5 +56,30 @@ describe("Ritual Deck draw history", () => {
 
     expect(history.map((item) => item.id)).toEqual(["draw:dated", "draw:undated-a", "draw:undated-b"]);
     expect(history[1].drawnAt).toBe("");
+  });
+});
+
+
+describe("Ritual Deck custom cards", () => {
+  it("returns only custom cards with non-empty string titles and prompts", () => {
+    expect(getRitualCustomCards([
+      draw("card:valid", { title: "  My card  ", text: "  A thoughtful prompt  " }),
+      draw("draw:history", { title: "History", text: "Not a custom card" }),
+      draw("card:blank", { title: " ", text: "Prompt" }),
+    ])).toEqual([
+      { id: "card:valid", title: "My card", text: "A thoughtful prompt" },
+    ]);
+  });
+
+  it("ignores malformed records and payloads instead of throwing or coercing objects to text", () => {
+    expect(getRitualCustomCards([
+      null,
+      [],
+      { record_key: null, payload: { title: "Title", text: "Prompt" } },
+      { record_key: "card:null", payload: null },
+      { record_key: "card:array", payload: [] },
+      { record_key: "card:object-title", payload: { title: { private: true }, text: "Prompt" } },
+      { record_key: "card:number-text", payload: { title: "Title", text: 42 } },
+    ])).toEqual([]);
   });
 });
