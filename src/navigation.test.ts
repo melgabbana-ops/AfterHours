@@ -62,21 +62,25 @@ describe("shouldShowColdIntro", () => {
 });
 
 describe("shouldShowTeaser", () => {
-  it("shows the promotional landing only when explicitly requested", () => {
-    expect(shouldShowTeaser("?teaser=1")).toBe(true);
-    expect(shouldShowTeaser("")).toBe(false);
-    expect(shouldShowTeaser("?enter=1")).toBe(false);
-    expect(shouldShowTeaser("?screen=radio")).toBe(false);
-    expect(shouldShowTeaser("?screen=profile")).toBe(false);
-    expect(shouldShowTeaser("?maintenance=1")).toBe(false);
+  it("shows the construction landing on the normal public app link", () => {
+    expect(shouldShowTeaser("")).toBe(true);
+    expect(shouldShowTeaser("?campaign=launch")).toBe(true);
+    expect(shouldShowTeaser("?maintenance=1")).toBe(true);
+    expect(shouldShowTeaser("?screen=profile")).toBe(true);
+    expect(shouldShowTeaser("?screen=admin")).toBe(true);
+    expect(shouldShowTeaser("?screen=radio")).toBe(true);
   });
 
-  it("never lets the promotional teaser override any explicit screen or private route", () => {
-    for (const screen of explicitScreens) {
-      expect(shouldShowTeaser(`?teaser=1&screen=${screen}`)).toBe(false);
-    }
-    expect(shouldShowTeaser("?teaser=1&stop=1")).toBe(false);
-    expect(shouldShowTeaser("?teaser=1&couple=ABCD2345XY")).toBe(false);
+  it("keeps the deliberate internal app-entry switch available for development", () => {
+    expect(shouldShowTeaser("?enter=1")).toBe(false);
+    expect(shouldShowTeaser("?enter=1&screen=profile")).toBe(false);
+  });
+
+  it("never replaces emergency, legal or private invitation routes", () => {
+    expect(shouldShowTeaser("?stop=1")).toBe(false);
+    expect(shouldShowTeaser("?screen=safety")).toBe(false);
+    expect(shouldShowTeaser("?screen=legal")).toBe(false);
+    expect(shouldShowTeaser("?couple=ABCD2345XY")).toBe(false);
   });
 });
 
