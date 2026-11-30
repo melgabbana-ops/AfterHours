@@ -59,7 +59,9 @@ describe("invitation account isolation", () => {
     expect(world).toContain('import { bindPrivatePreviewPrivacy } from "./invitationPreviewPrivacy";');
     expect(world).toContain('useLayoutEffect(() => {');
     expect(world).toContain('if (document.visibilityState !== "visible") setIsInvitationPreviewBackgrounded(true);');
-    expect(world).toContain('() => flushSync(() => {');
+    expect(world).toContain('() => {\n        // Invalidate every preview request before clearing sensitive state.\n        invitationPreviewGenerationRef.current += 1;\n        flushSync(() => {');
+    expect(world).toContain('previewGeneration: invitationPreviewGenerationRef.current');
+    expect(world).toContain('invitationPreviewGenerationRef.current,');
     expect(world).toContain('invitationPreviewBackgroundedRef.current = true;');
     expect(world).toContain('setInvitePreview(null);');
     expect(world).toContain('setInvitePreviewLoading(false);');
