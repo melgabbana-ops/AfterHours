@@ -1,6 +1,7 @@
 import { canStartSessionWithVerifiedState } from "./services/sessionSafety";
 
 export type GuidedExperienceBlockReason = "consent" | "account" | null;
+export type ExperienceStartBlockReason = "stop-pending" | "consent" | "account" | null;
 
 export interface GuidedExperienceAccess {
   consentActive: boolean;
@@ -18,6 +19,18 @@ export function getGuidedExperienceBlockReason(access: GuidedExperienceAccess): 
     access.authenticated,
     access.remoteStateVerified,
   )) return "account";
+  return null;
+}
+
+/** A queued server STOP takes priority over otherwise valid consent and account state. */
+export function getExperienceStartBlockReason(state: {
+  stopPending: boolean;
+  consentActive: boolean;
+  canStartExperience: boolean;
+}): ExperienceStartBlockReason {
+  if (state.stopPending) return "stop-pending";
+  if (!state.consentActive) return "consent";
+  if (!state.canStartExperience) return "account";
   return null;
 }
 
