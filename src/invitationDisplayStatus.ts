@@ -10,3 +10,15 @@ export function getInvitationDisplayStatus(
   if (!Number.isFinite(expiresAt) || expiresAt <= now) return "expired";
   return "pending";
 }
+
+export function formatInvitationDateTime(value: string, locale: string, fallback: string): string {
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) return fallback;
+  return new Date(timestamp).toLocaleString(locale);
+}
+
+export function formatInvitationDate(value: string, locale: string, fallback: string): string {
+  const timestamp = Date.parse(value);
+  if (!Number.isFinite(timestamp)) return fallback;
+  return new Date(timestamp).toLocaleDateString(locale);
+}
