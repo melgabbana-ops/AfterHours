@@ -1,4 +1,5 @@
 import { ArrowRight, ShieldCheck, Square } from "lucide-react";
+import { shouldShowColdOpenEmergencyStop } from "./coldOpenSafety";
 import "./cold-open-intro.css";
 
 type SessionStatus = "ready" | "active" | "paused" | "completed" | "stopped";
@@ -7,14 +8,16 @@ type Props = {
   language: "nl" | "en";
   ageConfirmed: boolean;
   sessionStatus: SessionStatus;
+  consentActive: boolean;
   onEnter: () => void;
   onPause: () => void;
   onOpenSafety: () => void;
   onStopNow: () => void;
 };
 
-export default function ColdOpenIntro({ language, ageConfirmed, sessionStatus, onEnter, onPause, onOpenSafety, onStopNow }: Props) {
+export default function ColdOpenIntro({ language, ageConfirmed, sessionStatus, consentActive, onEnter, onPause, onOpenSafety, onStopNow }: Props) {
   const activeSession = sessionStatus === "active" || sessionStatus === "paused";
+  const showEmergencyStop = shouldShowColdOpenEmergencyStop(sessionStatus, consentActive);
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
 
   return (
@@ -50,12 +53,12 @@ export default function ColdOpenIntro({ language, ageConfirmed, sessionStatus, o
             <ShieldCheck aria-hidden="true" />{t("Veiligheidsplan openen", "Open safety plan")}
           </button>
           {sessionStatus === "active" && <button type="button" className="cold-open-pause" onClick={onPause} aria-label={t("Pauzeer de actieve sessie onmiddellijk", "Pause the active session immediately")}>{t("PAUZE", "PAUSE")}</button>}
-          {activeSession && (
+          {showEmergencyStop && (
             <button
               type="button"
               className="cold-open-stop"
               onClick={onStopNow}
-              aria-label={t("Stop de actieve sessie onmiddellijk", "Stop the active session immediately")}
+              aria-label={t("Stop de actieve ervaring onmiddellijk", "Stop the active experience immediately")}
             >
               <Square aria-hidden="true" />{t("STOP NU", "STOP NOW")}
             </button>
@@ -64,9 +67,13 @@ export default function ColdOpenIntro({ language, ageConfirmed, sessionStatus, o
             {t("Intro overslaan", "Skip intro")}
           </button>}
           {!ageConfirmed && <p className="cold-open-age-note">{t("Dit is een zelfverklaring, geen officiële leeftijdsverificatie. Consent wordt afzonderlijk gevraagd.", "This is a self-declaration, not formal age verification. Consent is requested separately.")}</p>}
-          {activeSession && (
+          {showEmergencyStop && (
             <p className="cold-open-session-note" role="status">
-              {sessionStatus === "active" ? t("Er staat een sessie open. PAUSE en STOP blijven direct beschikbaar.", "A session is open. PAUSE and STOP remain immediately available.") : t("De sessie is gepauzeerd. STOP blijft direct beschikbaar.", "The session is paused. STOP remains immediately available.")}
+              {sessionStatus === "active"
+                ? t("Er staat een sessie open. PAUSE en STOP blijven direct beschikbaar.", "A session is open. PAUSE and STOP remain immediately available.")
+                : sessionStatus === "paused"
+                  ? t("De sessie is gepauzeerd. STOP blijft direct beschikbaar.", "The session is paused. STOP remains immediately available.")
+                  : t("Toestemming is actief. STOP blijft direct beschikbaar.", "Consent is active. STOP remains immediately available.")}
             </p>
           )}
         </div>

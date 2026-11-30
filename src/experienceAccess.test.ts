@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { getGuidedExperienceBlockReason, shouldShowExperienceEmergencyDock } from "./experienceAccess";
+import { getGuidedExperienceBlockReason, shouldAutoStopRecoverableExperienceRun, shouldShowExperienceEmergencyDock } from "./experienceAccess";
 
 describe("guided experience access", () => {
   const verifiedAccess = {
@@ -122,5 +122,33 @@ describe("Experience Engine emergency controls", () => {
       recoverableRunId: "run-5",
       recoverableRunStatus: "stopped",
     })).toBe(false);
+  });
+});
+
+
+describe("recoverable Experience Engine consent safety", () => {
+  const activeRun = {
+    consentActive: false,
+    stopPending: false,
+    recoverableRunId: "run-1",
+    recoverableRunStatus: "active" as const,
+  };
+
+  it.each(["active", "paused"] as const)("auto-stops a recoverable %s run when consent is not active", (status) => {
+    expect(shouldAutoStopRecoverableExperienceRun({ ...activeRun, recoverableRunStatus: status })).toBe(true);
+  });
+
+  it("does not auto-stop while consent remains active", () => {
+    expect(shouldAutoStopRecoverableExperienceRun({ ...activeRun, consentActive: true })).toBe(false);
+  });
+
+  it("does not duplicate a STOP that is already pending", () => {
+    expect(shouldAutoStopRecoverableExperienceRun({ ...activeRun, stopPending: true })).toBe(false);
+  });
+
+  it("does not stop missing or terminal runs", () => {
+    expect(shouldAutoStopRecoverableExperienceRun({ ...activeRun, recoverableRunId: null })).toBe(false);
+    expect(shouldAutoStopRecoverableExperienceRun({ ...activeRun, recoverableRunStatus: "completed" })).toBe(false);
+    expect(shouldAutoStopRecoverableExperienceRun({ ...activeRun, recoverableRunStatus: "stopped" })).toBe(false);
   });
 });

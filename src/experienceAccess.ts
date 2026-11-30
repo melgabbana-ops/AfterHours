@@ -47,3 +47,19 @@ export function shouldShowExperienceEmergencyDock(state: ExperienceEmergencyDock
   );
   return Boolean(state.startPending) || activeSceneNeedsStop || recoverableRunNeedsStop;
 }
+
+
+export interface RecoverableExperienceStopState {
+  consentActive: boolean;
+  stopPending: boolean;
+  recoverableRunId: string | null;
+  recoverableRunStatus: ExperienceEmergencyRunStatus;
+}
+
+/** A recoverable run cannot remain active after its consent has been withdrawn. */
+export function shouldAutoStopRecoverableExperienceRun(state: RecoverableExperienceStopState): boolean {
+  return !state.consentActive
+    && !state.stopPending
+    && Boolean(state.recoverableRunId)
+    && (state.recoverableRunStatus === "active" || state.recoverableRunStatus === "paused");
+}

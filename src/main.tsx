@@ -50,6 +50,35 @@ import { createEmergencyStoppedState, getEmergencyStopStatusMessage } from "./em
 import{canStartSessionWithVerifiedState,getPendingStopTimestamp,getSessionSafetyAnnouncement,getTaskChoiceFeedback,isTaskPassed,PASS_TASK_SELECTION,shouldResumeSession,shouldResumeSessionBeforeHydration}from"./services/sessionSafety";
 import {getMaintenanceStatus,formatMaintenanceDate,type MaintenanceConfig} from "./maintenance";
 import { getGuidedExperienceBlockReason } from "./experienceAccess";
+import { stopActiveExperienceRunsForAccount } from "./experienceEmergencyStop";
+import { enqueuePendingExperienceStop, removePendingExperienceStop, type PendingExperienceStopStorage } from "./pendingExperienceStop";
+function pendingWorldStopStorages(): PendingExperienceStopStorage[] {
+ const storages: PendingExperienceStopStorage[] = [];
+ try { storages.push(window.localStorage); } catch { /* Browser storage may be disabled. */ }
+ try { storages.push(window.sessionStorage); } catch { /* Try the other browser store. */ }
+ return storages;
+}
+function queuePendingWorldStop(runId: string, ownerId: string): boolean {
+ for (const storage of pendingWorldStopStorages()) {
+  if (enqueuePendingExperienceStop(storage, runId, ownerId)) return true;
+ }
+ return false;
+}
+function clearPendingWorldStop(runId: string, ownerId: string): void {
+ for (const storage of pendingWorldStopStorages()) removePendingExperienceStop(storage, runId, ownerId);
+}
+async function stopRemoteWorldRunsForAccount(ownerId: string) {
+ const worldRecords = await import("./services/worldRecords");
+ return stopActiveExperienceRunsForAccount({
+  ownerId,
+  loadRuns: worldRecords.loadExperienceRuns,
+  withdrawConsent: worldRecords.withdrawExperienceConsent,
+  updateRun: worldRecords.updateExperienceRun,
+  queuePendingStop: queuePendingWorldStop,
+  clearPendingStop: clearPendingWorldStop,
+ });
+}
+
 const PromptLibrary = React.lazy(() => import("./PromptLibrary"));
 const Insights = React.lazy(async () => ({ default: (await import("./Insights")).Insights }));
 const RadioRoom = React.lazy(async () => ({ default: (await import("./RadioRoom")).RadioRoom }));
@@ -101,6 +130,19 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, {hasErro
     remoteStopStatus:"failed",
     remoteStopError:error instanceof Error?error.message:"Serverintrekking kon niet worden bevestigd.",
    });
+  });
+  void supabase!.auth.getUser().then(async ({data,error})=>{
+   if(error||!data.user)return;
+   const result=await stopRemoteWorldRunsForAccount(data.user.id);
+   if(result.unpersisted>0||result.queued>0){
+    const detail=result.unpersisted>0
+     ?"Experience Engine STOP kon niet volledig worden bevestigd of lokaal worden vastgelegd."
+     :"Experience Engine STOP is lokaal bewaard en wacht op serverbevestiging.";
+    this.setState(previous=>({remoteStopError:previous.remoteStopError?previous.remoteStopError+" "+detail:detail}));
+   }
+  }).catch(()=>{
+   const detail="Experience Engine STOP kon niet op de server worden gecontroleerd.";
+   this.setState(previous=>({remoteStopError:previous.remoteStopError?previous.remoteStopError+" "+detail:detail}));
   });
  };
  render(){
@@ -497,17 +539,46 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
    setScreen("aftercare");
   }
  };
+
+ const stopActiveWorldRuns = async (ownerId: string) => {
+  try {
+   const result = await stopRemoteWorldRunsForAccount(ownerId);
+   if (result.unpersisted > 0) {
+    setSafetySyncMessage(t(
+     "STOP is direct lokaal toegepast, maar niet iedere serverstop kon worden bevestigd of veilig lokaal worden vastgelegd. Blijf gestopt en controleer de Experience Engine zodra je verbinding hebt.",
+     "STOP was applied locally, but not every server stop could be confirmed or safely saved for retry. Stay stopped and check the Experience Engine when connected."
+    ));
+   } else if (result.queued > 0) {
+    setSafetySyncMessage(t(
+     "STOP is direct lokaal toegepast. De serverbevestiging is nog niet binnen; de herhaling is veilig opgeslagen voor het oorspronkelijke account.",
+     "STOP was applied locally. Server confirmation is pending; a retry is safely saved for the original account."
+    ));
+   } else if (result.stopped > 0) {
+    setSafetySyncMessage(t(
+     "De openstaande Experience Engine-ervaring(en) zijn ook op de server gestopt.",
+     "The unfinished Experience Engine experience(s) have also been stopped on the server."
+    ));
+   }
+  } catch {
+   setSafetySyncMessage(t(
+    "STOP is direct lokaal toegepast. De openstaande Experience Engine-ervaringen konden niet worden gecontroleerd. Blijf gestopt en open de Experience Engine opnieuw zodra je verbinding hebt.",
+    "STOP was applied locally. Unfinished Experience Engine experiences could not be checked. Stay stopped and reopen the Experience Engine when connected."
+   ));
+  }
+ };
+
  const reset=async()=>{
   const now=new Date().toISOString();
   if(state.consent.status==="active"){
    const error=await revokeRemoteConsent(state.session.id,now);
    if(error){setProfileMessage("Consent kon niet veilig worden ingetrokken op de server. De sessie is niet gereset; probeer opnieuw. "+error);return}
   }
+  if(syncUserId)void stopActiveWorldRuns(syncUserId);
   clearTimer(state.profile.id);setSeconds(rounds[0].time);setRunning(false);setSelectedTask(null);persistTimer(state.profile.id,0,rounds[0].time,false);
   setState(s=>({...s,consent:{status:"pending",confirmedAt:null,revokedAt:null},session:{...s.session,id:crypto.randomUUID(),round:0,status:"ready",startedAt:null,updatedAt:now}}))
  };
  const revokeConsentRemotely=(sessionId:string,revokedAt:string)=>{setSafetySyncMessage("");void revokeRemoteConsent(sessionId,revokedAt).then(error=>{if(error)setSafetySyncMessage(t("Lokaal gestopt, maar intrekken op de server is niet bevestigd. Blijf gestopt en controleer je verbinding voordat je opnieuw start. ","Stopped locally, but server revocation was not confirmed. Stay stopped and check your connection before starting again. ")+error)}).catch(()=>setSafetySyncMessage(t("Lokaal gestopt, maar intrekken op de server is niet bevestigd. Blijf gestopt en controleer je verbinding voordat je opnieuw start.","Stopped locally, but server revocation was not confirmed. Stay stopped and check your connection before starting again.")))};
- const persistStoppedState=(now:string,notice?:string)=>{
+ const persistStoppedState=(now:string,notice?:string,stopWorldRuns=true)=>{
   const stoppedState=createEmergencyStoppedState(state,now,notice);
   let localSaveFailed=false;
   try{saveState(stoppedState)}catch{localSaveFailed=true}
@@ -516,9 +587,10 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
   setCheckIn("stop");
   setState(stoppedState);
   revokeConsentRemotely(stoppedState.session.id,now);
+  if(stopWorldRuns){if(syncUserId)void stopActiveWorldRuns(syncUserId);else if(state.consent.status==="active")setSafetySyncMessage(t("STOP is lokaal toegepast. Meld je opnieuw aan en open de Experience Engine om openstaande serverervaringen te laten stoppen.","STOP was applied locally. Sign in again and open the Experience Engine to stop unfinished server experiences."));}
   if(localSaveFailed)setSafetySyncMessage(t("STOP is direct toegepast, maar kon niet lokaal worden opgeslagen. Houd de app open en controleer de opslaginstellingen.","STOP was applied immediately, but could not be saved locally. Keep the app open and check storage settings."));
  };
- const stop=()=>{setSafetyAnnouncement(getSessionSafetyAnnouncement("stopped",language));void playNotificationSound("safety");const now=new Date().toISOString();persistStoppedState(now,t("De sessie is veilig gestopt. Bevestig consent opnieuw voordat je opnieuw start.","The session has been safely stopped. Confirm consent again before restarting."));setScreen("home")};
+ const stop=(stopWorldRuns=true)=>{setSafetyAnnouncement(getSessionSafetyAnnouncement("stopped",language));void playNotificationSound("safety");const now=new Date().toISOString();persistStoppedState(now,t("De sessie is veilig gestopt. Bevestig consent opnieuw voordat je opnieuw start.","The session has been safely stopped. Confirm consent again before restarting."),stopWorldRuns);setScreen("home")};
  const revokeConsent=()=>{setSafetyAnnouncement(getSessionSafetyAnnouncement("consent-revoked",language));void playNotificationSound("safety");const now=new Date().toISOString();persistStoppedState(now);setSeconds(rounds[round].time);persistTimer(state.profile.id,round,rounds[round].time,false);setScreen("home")};
  const confirmConsent=()=>{if(supabaseConfigured&&!syncUserId){setAuthMessage(t("Log in om consent en sessievoortgang veilig aan je account te koppelen.","Sign in to securely link consent and session progress to your account."));setScreen("admin");return;}setSafetyAnnouncement(getSessionSafetyAnnouncement("consent-confirmed",language));setCheckIn("clear");recordAchievement("consent_confirmed",{profileId:syncUserId});void playNotificationSound("checkin");setState(s=>({...s,notifications:[notificationEvents.checkIn(t("Je toestemming is bevestigd. Je kunt de experience veilig starten.","Your consent is confirmed. You can safely start the experience.")),...s.notifications].slice(0,20),consent:{status:"active",confirmedAt:new Date().toISOString(),revokedAt:null}}));};
  const handleCheckIn=(choice:"clear"|"pause"|"stop")=>{setCheckIn(choice);if(choice!=="stop")void playNotificationSound("checkin");if(choice==="pause"){setSafetyAnnouncement(getSessionSafetyAnnouncement("paused",language));setRunning(false);persistTimer(state.profile.id,round,seconds,false);updateSession({status:"paused"})}if(choice==="stop"){stop()}};
@@ -598,7 +670,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
   <div className="ah-sr-only" role="alert" aria-live="assertive" aria-atomic="true">{safetyAnnouncement.priority==="assertive"?safetyAnnouncement.message:""}</div>
   {safetySyncMessage&&<p role="alert">{safetySyncMessage}</p>}
  </div></div>;
- if(showColdIntro)return <ColdOpenIntro language={language} ageConfirmed={state.ageConfirmed} sessionStatus={state.session.status} onEnter={()=>{if(!state.ageConfirmed)setState(s=>({...s,ageConfirmed:true,ageConfirmedFor:syncUserId??"local"}));setShowColdIntro(false)}} onPause={()=>{setShowColdIntro(false);handleCheckIn("pause")}} onOpenSafety={()=>{setShowColdIntro(false);setScreen("safety")}} onStopNow={()=>{setShowColdIntro(false);handleCheckIn("stop")}} />;
+ if(showColdIntro)return <ColdOpenIntro language={language} ageConfirmed={state.ageConfirmed} sessionStatus={state.session.status} consentActive={state.consent.status==="active"} onEnter={()=>{if(!state.ageConfirmed)setState(s=>({...s,ageConfirmed:true,ageConfirmedFor:syncUserId??"local"}));setShowColdIntro(false)}} onPause={()=>{setShowColdIntro(false);handleCheckIn("pause")}} onOpenSafety={()=>{setShowColdIntro(false);setScreen("safety")}} onStopNow={()=>{setShowColdIntro(false);handleCheckIn("stop")}} />;
  if(!state.ageConfirmed)return <div className="gate"><img className="gate-logo" src={`${import.meta.env.BASE_URL}after-hours-brand-logo-transparent.svg`} alt="AFTER HOURS" /><span className="eyebrow">PRIVATE EXPERIENCE · 18+</span><h1>AFTER<br/><i>HOURS</i></h1><p>{t("Een premium interactieve ervaring voor volwassenen. Bewust. Afgesproken. Veilig.","A premium interactive experience for adults. Mindful. Agreed. Safe.")}</p><button onClick={()=>setState(s=>({...s,ageConfirmed:true,ageConfirmedFor:syncUserId??"local"}))}>{t("Ik ben 18+","I am 18+")} <ChevronRight/></button><small>{t("Dit is een zelfverklaring, geen officiële leeftijdsverificatie. Consent wordt afzonderlijk gevraagd.","This is a self-declaration, not formal age verification. Consent is requested separately.")}</small><div className="gate-legal-links"><button type="button" onClick={()=>setScreen("legal")}>{t("Juridische informatie / Privacy","Legal information / Privacy")}</button></div></div>;
 
 
@@ -682,7 +754,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
  {screen==="capture"&&<main className="aftercare-screen"><section className="aftercare-card"><span className="eyebrow">AFTER HOURS · ASSIGNMENT CAPTURE</span><h2>{t("Opdracht vastleggen","Capture this assignment")}</h2>{captureAssignment&&<div className="assignment-captions"><strong>{captureAssignment.title}</strong><p>{captureAssignment.task}</p></div>}<p>{t("De opname is optioneel. Vraag opnieuw expliciete toestemming aan iedereen die herkenbaar in beeld of geluid komt. Je ziet eerst een voorbeeld; opslaan gebeurt pas na jouw keuze.","Recording is optional. Renew explicit consent from everyone identifiable in image or audio. You will see a preview first; saving happens only if you choose it.")}</p><MediaVault sessionId={state.session.id} language={language} assignmentTitle={captureAssignment?.title} assignmentTask={captureAssignment?.task}/><button className="back" onClick={()=>setScreen("prompts")}>← {t("Terug naar opdracht","Back to assignment")}</button></section></main>}
  {screen==="prompts"&&<PromptLibrary playerId={state.profile.id} remoteProfileId={syncUserId} language={language} experienceStartBlockedReason={experienceStartBlockedReason} onRequestConsent={()=>{if(!consent)setScreen("consent");else if(!syncUserId)setScreen("admin");else window.location.reload();}} onBack={()=>setScreen("home")} onComplete={(chapterId)=>{recordAchievement("prompt_complete",{profileId:syncUserId});if(chapterId)recordAchievement("story_chapter_complete",{profileId:syncUserId,chapterId});}} onSafetyAction={(action)=>{if(action==="stop"){handleCheckIn("stop");return true;}if(action==="pause"){if(state.session.status==="active")handleCheckIn("pause");return true;}if(state.session.status==="paused"){const allowed=canStartSessionWithVerifiedState(supabaseConfigured,Boolean(syncUserId),remoteStateVerified)&&consent;startRound();return allowed;}return true;}} onCaptureAssignment={(assignment)=>{setCaptureAssignment(assignment);setScreen("capture")}}/>}
  {screen==="missions"&&<Missions language={language} onBack={()=>setScreen("home")} onExplore={(destination)=>setScreen((destination==="aftercare"?"aftercare":destination==="safety"?"safety":destination==="insights"?"insights":destination==="prompts"?"prompts":"home"))}/> }
- {screen==="cinematic"&&<CinematicWorld language={language} remoteProfileId={syncUserId} consentActive={consent} canStartExperience={!experienceStartBlockedReason} onBack={()=>setScreen("home")} onRequestConsent={()=>{if(!consent)setScreen("consent");else if(!syncUserId)setScreen("admin");else window.location.reload();}} onSafetyPause={()=>{if(state.session.status==="active")handleCheckIn("pause")}} onSafetyResume={()=>{if(state.session.status==="paused")startRound()}} onSafetyStop={(message)=>{if(message)setProfileMessage(message);if(state.session.status==="active"||state.session.status==="paused")handleCheckIn("stop");setScreen("home")}} onOpenGameLibrary={()=>setScreen("prompts")} onOpenAftercare={()=>setScreen("aftercare")} onOpenSafetyPlan={()=>setScreen("safety")}/>}
+ {screen==="cinematic"&&<CinematicWorld language={language} remoteProfileId={syncUserId} consentActive={consent} canStartExperience={!experienceStartBlockedReason} onBack={()=>setScreen("home")} onRequestConsent={()=>{if(!consent)setScreen("consent");else if(!syncUserId)setScreen("admin");else window.location.reload();}} onSafetyPause={()=>{if(state.session.status==="active")handleCheckIn("pause")}} onSafetyResume={()=>{if(state.session.status==="paused")startRound()}} onSafetyStop={(message)=>{if(message)setProfileMessage(message);if(state.session.status==="active"||state.session.status==="paused")stop(false);setScreen("home")}} onOpenGameLibrary={()=>setScreen("prompts")} onOpenAftercare={()=>setScreen("aftercare")} onOpenSafetyPlan={()=>setScreen("safety")}/>}
  {screen==="daily"&&<DailyAfterHours profileId={state.profile.id} language={language} onBack={()=>setScreen("home")} onOpenMissions={()=>setScreen("missions")} onOpenInsights={()=>setScreen("insights")}/>}
  {screen==="social"&&<SocialStudio language={language} onBack={()=>setScreen("home")}/>}
  {screen==="lovense"&&<LovenseControl language={language} isAuthenticated={Boolean(supabaseConfigured&&syncUserId)} onBack={()=>setScreen("home")}/>}

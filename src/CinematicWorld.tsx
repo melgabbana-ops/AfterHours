@@ -6,7 +6,7 @@ import { createSensoryAudioAttemptGuard, shouldStopSensoryAudio } from "./sensor
 import { isExperienceStartAttemptCurrent } from "./experienceStartAttempt";
 import { isExperiencePauseAttemptCurrent } from "./experiencePauseAttempt";
 import { isExperienceResumeAttemptCurrent } from "./experienceResumeAttempt";
-import { shouldShowExperienceEmergencyDock } from "./experienceAccess";
+import { shouldAutoStopRecoverableExperienceRun, shouldShowExperienceEmergencyDock } from "./experienceAccess";
 import { validateDirectorSceneDraft } from "./directorSceneDraft";
 import { DIRECTOR_SCENE_STARTER_STEPS, hasUnsavedDirectorSceneChanges } from "./directorSceneDraftState";
 import { isWorldOwnerAttemptCurrent, runWorldOwnerDeletionSequence, type WorldOwnerAttempt } from "./worldOwnerAttempt";
@@ -709,6 +709,16 @@ export default function CinematicWorld({
       else if (runStatus === "active" && activeRunId) void stopScene(true);
     }
   }, [consentActive, runStatus, activeRunId]);
+
+  useEffect(() => {
+    if (!recoverableRun || !shouldAutoStopRecoverableExperienceRun({
+      consentActive,
+      stopPending,
+      recoverableRunId: recoverableRun.id,
+      recoverableRunStatus: recoverableRun.status === "active" || recoverableRun.status === "paused" ? recoverableRun.status : null,
+    })) return;
+    void stopRecoverableRun(recoverableRun);
+  }, [consentActive, stopPending, recoverableRun?.id, recoverableRun?.status, remoteProfileId]);
 
   useEffect(() => () => {
     sensoryAudioGuardRef.current.invalidate();
