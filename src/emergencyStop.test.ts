@@ -29,6 +29,31 @@ describe("emergency STOP status messaging", () => {
   it("retains the confirmed message when local STOP persistence succeeded", () => {
     expect(getEmergencyStopStatusMessage("confirmed", false)).toBe("De sessie is lokaal gestopt en de serverintrekking is bevestigd.");
   });
+
+  it("includes shared-run STOP failures when session consent revocation is confirmed", () => {
+    const message = getEmergencyStopStatusMessage(
+      "confirmed",
+      false,
+      "Experience Engine STOP could not be fully confirmed or queued locally.",
+    );
+
+    expect(message).toContain("serverintrekking is bevestigd");
+    expect(message).toContain("Experience Engine STOP could not be fully confirmed or queued locally.");
+  });
+
+  it("preserves remote failure details when local STOP persistence also failed", () => {
+    const message = getEmergencyStopStatusMessage("confirmed", true, "Shared run STOP is still pending.");
+
+    expect(message).toContain("lokale STOP-opslag is niet bevestigd");
+    expect(message).toContain("Shared run STOP is still pending.");
+  });
+
+  it("does not duplicate a remote error detail in the failed state", () => {
+    const message = getEmergencyStopStatusMessage("failed", false, "Netwerkfout");
+
+    expect(message.match(/Netwerkfout/g)).toHaveLength(1);
+  });
+
 });
 
 describe("emergency STOP state transition", () => {
