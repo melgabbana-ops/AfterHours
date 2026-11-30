@@ -2357,7 +2357,16 @@ export default function CinematicWorld({
             {vaultMessage && <p className="cw-inline-message" role="status">{vaultMessage}</p>}
           </div>
           <div className="cw-saved-list"><h3>{t("Versleutelde notities", "Encrypted notes")} <span>{vaultRecords.length}</span></h3>
-            {vaultRecords.length ? vaultRecords.map((record) => <div className="cw-saved-row" key={record.record_key}><div><strong>{t("Privénotitie", "Private note")}</strong><small>{new Date(record.updated_at).toLocaleString(language === "nl" ? "nl-NL" : "en-GB")}</small></div><button type="button" onClick={() => void unlockVault(record)}><UnlockKeyhole size={14} />{t("Open", "Unlock")}</button><button type="button" onClick={() => void deleteVaultNote(record.record_key)} aria-label={t("Verwijderen", "Delete")}><Trash2 size={14} /></button></div>) : <p className="cw-empty-state">{t("De kluis is nog leeg. Je eerste versleutelde notitie verschijnt hier.", "The vault is empty. Your first encrypted note will appear here.")}</p>}
+            {vaultRecords.length ? vaultRecords.map((record) => {
+              const savedAt = new Date(record.updated_at).toLocaleString(language === "nl" ? "nl-NL" : "en-GB");
+              return (
+                <div className="cw-saved-row" key={record.record_key} role="group" aria-label={t("Versleutelde notitie opgeslagen op " + savedAt, "Encrypted note saved on " + savedAt)}>
+                  <div><strong>{t("Privénotitie", "Private note")}</strong><small><time dateTime={record.updated_at}>{savedAt}</time></small></div>
+                  <button type="button" onClick={() => void unlockVault(record)} aria-label={t("Notitie ontgrendelen, opgeslagen op " + savedAt, "Unlock note saved on " + savedAt)}><UnlockKeyhole size={14} />{t("Open", "Unlock")}</button>
+                  <button type="button" onClick={() => void deleteVaultNote(record.record_key)} aria-label={t("Versleutelde notitie verwijderen, opgeslagen op " + savedAt, "Delete encrypted note saved on " + savedAt)}><Trash2 size={14} /></button>
+                </div>
+              );
+            }) : <p className="cw-empty-state">{t("De kluis is nog leeg. Je eerste versleutelde notitie verschijnt hier.", "The vault is empty. Your first encrypted note will appear here.")}</p>}
           </div>
           {vaultPlain && <div className="cw-decrypted"><div><Eye size={15} /><strong>{vaultPlain.title}</strong><button type="button" onClick={() => lockVault(t("Kluis vergrendeld.", "Vault locked."))}><EyeOff size={14} />{t("Vergrendelen", "Lock")}</button></div><p>{vaultPlain.content}</p></div>}
           <p className="cw-privacy-note">{t("Belangrijk: zonder je wachtzin is ontsleutelen niet mogelijk. Bewaar een eigen back-up op een vertrouwde plek.", "Important: without your passphrase, decryption is impossible. Keep your own backup in a trusted place.")}</p>
