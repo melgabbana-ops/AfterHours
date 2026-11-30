@@ -14,9 +14,12 @@ export function initialScreenFromSearch(search: string): Screen {
   return value && DEEP_LINK_SCREENS.includes(value as Screen) ? value as Screen : "home";
 }
 
-/** An explicit app route must never be replaced by a promotional or maintenance landing. */
-function hasExplicitAppRoute(params: URLSearchParams): boolean {
-  return params.has("stop") || params.has("couple") || params.has("screen");
+/** Emergency, legal and private invitation links must remain reachable from the public landing. */
+function isProtectedPublicRoute(params: URLSearchParams): boolean {
+  return params.has("stop")
+    || params.has("couple")
+    || params.get("screen") === "safety"
+    || params.get("screen") === "legal";
 }
 
 export function shouldShowColdIntro(search: string): boolean {
@@ -24,13 +27,18 @@ export function shouldShowColdIntro(search: string): boolean {
   return !params.has("stop") && !params.has("couple") && params.get("screen") !== "safety" && params.get("screen") !== "legal";
 }
 
+/**
+ * Keep the public app link on the construction teaser until the team deliberately
+ * opens the app with ?enter=1. Direct emergency, legal and private invitation routes
+ * are preserved and never replaced by promotional content.
+ */
 export function shouldShowTeaser(search: string): boolean {
   const params = new URLSearchParams(search);
-  return params.get("teaser") === "1" && !hasExplicitAppRoute(params);
+  return params.get("enter") !== "1" && !isProtectedPublicRoute(params);
 }
 
-/** Keep explicit app, emergency, legal and private-invitation routes ahead of maintenance preview. */
+/** Keep explicit safety, legal and private-invitation routes ahead of maintenance preview. */
 export function shouldShowMaintenancePreview(search: string): boolean {
   const params = new URLSearchParams(search);
-  return params.get("maintenance") === "1" && !hasExplicitAppRoute(params);
+  return params.get("maintenance") === "1" && !isProtectedPublicRoute(params);
 }
