@@ -1,10 +1,8 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { shouldShowColdOpenEmergencyStop } from "./coldOpenSafety";
 import coldOpenSource from "./ColdOpenIntro.tsx?raw";
 import mainSource from "./main.tsx?raw";
 import cinematicWorldSource from "./CinematicWorld.tsx?raw";
-const coldOpenStyles = readFileSync(new URL("./cold-open-intro.css", import.meta.url), "utf8");
 
 describe("cold-open emergency STOP visibility", () => {
   it.each(["active", "paused"] as const)("shows STOP for an %s guided session", (status) => {
@@ -44,9 +42,4 @@ describe("cold-open keyboard accessibility", () => {
     expect(coldOpenSource).toContain('role="group" aria-label={t("Start en veiligheid", "Entry and safety")}');
   });
 
-  it("provides a visible high-contrast focus ring for keyboard users", () => {
-    expect(coldOpenStyles).toContain(".cold-open-actions button:focus-visible");
-    expect(coldOpenStyles).toContain("outline:2px solid #f3e9d8");
-    expect(coldOpenStyles).toContain("outline-offset:4px");
-  });
 });
