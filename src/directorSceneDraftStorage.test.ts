@@ -73,16 +73,26 @@ describe("Director's Room session draft recovery", () => {
     });
   });
 
-  it("fails closed when the browser session store cannot be read or written", () => {
+  it("fails closed when the browser session store cannot be read or written", async () => {
+    let removeCalls = 0;
     const blockedStorage = {
       getItem: () => { throw new Error("blocked"); },
       setItem: () => { throw new Error("blocked"); },
-      removeItem: () => { throw new Error("blocked"); },
+      removeItem: () => { removeCalls += 1; },
     };
 
     expect(loadDirectorSceneDraft("player-a", blockedStorage)).toEqual({ status: "unavailable" });
     expect(saveDirectorSceneDraft("player-a", draft, blockedStorage)).toBe(false);
     expect(clearDirectorSceneDraft("player-a", blockedStorage)).toBe(false);
+    expect(removeCalls).toBe(0);
+  });
+
+  it("clears an explicitly selected unreadable draft only after storage access is confirmed", () => {
+    const key = "afterhours.director-scene-draft.v1:player-a";
+    const storage = memoryStorage({ [key]: "{" });
+
+    expect(clearDirectorSceneDraft("player-a", storage)).toBe(true);
+    expect(storage.getItem(key)).toBeNull();
   });
 
   it("rejects empty account identifiers", () => {
