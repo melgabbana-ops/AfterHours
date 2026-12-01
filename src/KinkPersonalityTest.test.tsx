@@ -2,6 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import KinkPersonalityTest, { KinkTestQuestionPanel, getKinkTestResultSafetyNotice } from "./KinkPersonalityTest";
 import { calculateKinkTestResult, KINK_TEST_QUESTIONS } from "./kinkTest";
+import kinkPersonalityTestSource from "./KinkPersonalityTest.tsx?raw";
+import kinkPersonalityTestStyles from "./kink-personality-test.css?raw";
 
 describe("Kink Personality Test screen", () => {
   it("explains the 18+ reflection scope and local-only privacy in Dutch", () => {
@@ -29,6 +31,16 @@ describe("Kink Personality Test screen", () => {
     expect(markup).toContain("Explorer");
     expect(markup).toContain("geen verzoek, opdracht of toestemming");
     expect(markup).toContain("niet bewaard of gedeeld");
+  });
+
+  it("moves focus to the result heading only after a newly completed test", () => {
+    expect(kinkPersonalityTestSource).toContain("const shouldFocusResultRef = useRef(false);");
+    expect(kinkPersonalityTestSource).toContain("shouldFocusResultRef.current = true;");
+    expect(kinkPersonalityTestSource).toContain("if (!result || !shouldFocusResultRef.current) return;");
+    expect(kinkPersonalityTestSource).toContain("resultHeadingRef.current?.focus();");
+    expect(kinkPersonalityTestSource).toContain("ref={resultHeadingRef} tabIndex={-1}");
+    expect(kinkPersonalityTestStyles).toContain(".kpt-result-hero h4:focus");
+    expect(kinkPersonalityTestStyles).toContain("outline: 2px solid #e1c895;");
   });
 
   it("labels each response group with both its question and scale prompt", () => {

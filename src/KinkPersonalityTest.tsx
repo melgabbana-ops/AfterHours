@@ -109,6 +109,13 @@ export default function KinkPersonalityTest({
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [result, setResult] = useState<KinkTestResult | null>(() => initialResult);
+  const resultHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  const shouldFocusResultRef = useRef(false);
+  useEffect(() => {
+    if (!result || !shouldFocusResultRef.current) return;
+    shouldFocusResultRef.current = false;
+    resultHeadingRef.current?.focus();
+  }, [result]);
   const [error, setError] = useState("");
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
   const question = KINK_TEST_QUESTIONS[step];
@@ -133,6 +140,7 @@ export default function KinkPersonalityTest({
       setError(t("Beantwoord alle vragen voordat je het resultaat bekijkt.", "Answer every question before viewing your result."));
       return;
     }
+    shouldFocusResultRef.current = true;
     setResult(nextResult);
     onResultChange?.(nextResult);
     setStarted(false);
@@ -276,7 +284,7 @@ export default function KinkPersonalityTest({
         <div className="kpt-result" aria-live="polite">
           <div className="kpt-result-hero">
             <span className="kpt-result-eyebrow"><CheckCircle2 size={15} /> {t("JOUW UITKOMST", "YOUR RESULT")}</span>
-            <h4>{result.leadingStyles.length > 1
+            <h4 ref={resultHeadingRef} tabIndex={-1}>{result.leadingStyles.length > 1
               ? t("Een veelzijdige mix", "A balanced mix")
               : t("Jouw sterkste speelstijl", "Your strongest play style")}</h4>
             <strong>{result.leadingStyles.map(styleTitle).join(" + ")}</strong>

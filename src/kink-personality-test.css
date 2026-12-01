@@ -201,7 +201,8 @@
   font-size: .65rem;
 }
 
-.kpt-question-text:focus {
+.kpt-question-text:focus,
+.kpt-result-hero h4:focus {
   outline: 2px solid #e1c895;
   outline-offset: 6px;
   border-radius: 3px;
