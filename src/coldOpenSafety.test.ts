@@ -70,6 +70,16 @@ describe("public teaser emergency safety access", () => {
     expect(mainSource.indexOf('if(screen==="safety")return')).toBeLessThan(mainSource.indexOf("if(!authReady)return"));
   });
 
+  it("routes to the safety controls when local STOP cannot be confirmed", () => {
+    const failedStop = teaserSource.indexOf("if (!result.saved)");
+    const retryRoute = teaserSource.indexOf("openSafetyPlan();", failedStop);
+    const branchReturn = teaserSource.indexOf("return;", failedStop);
+
+    expect(failedStop).toBeGreaterThanOrEqual(0);
+    expect(retryRoute).toBeGreaterThan(failedStop);
+    expect(branchReturn).toBeGreaterThan(retryRoute);
+  });
+
   it("keeps a safety-plan route visible from the teaser even without an active session", () => {
     expect(teaserSource).toContain('className="maintenance-safety-open"');
     expect(teaserSource).toContain("onClick={openSafetyPlan}");
