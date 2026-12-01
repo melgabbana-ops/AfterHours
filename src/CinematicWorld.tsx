@@ -22,6 +22,7 @@ import { formatInvitationDate, formatInvitationDateTime, getInvitationDisplaySta
 import {
   enqueuePendingExperienceStop,
   getPendingExperienceStops,
+  mergePendingExperienceStopSources,
   removePendingExperienceStop,
   type PendingExperienceStop,
   type PendingExperienceStopStorage,
@@ -76,13 +77,11 @@ function queuePendingExperienceStopForOwner(runId: string, ownerId: string): boo
 }
 
 function getPendingExperienceStopsForOwner(ownerId: string): PendingExperienceStop[] {
-  const unique = new Map<string, PendingExperienceStop>();
-  for (const storage of pendingExperienceStopStorages()) {
-    for (const pending of getPendingExperienceStops(storage, ownerId)) {
-      unique.set(pending.ownerId + ":" + pending.runId, pending);
-    }
-  }
-  return [...unique.values()];
+  // localStorage is enumerated before sessionStorage, so a stale tab-scoped
+  // duplicate cannot shadow the longer-lived marker from localStorage.
+  return mergePendingExperienceStopSources(
+    pendingExperienceStopStorages().map((storage) => getPendingExperienceStops(storage, ownerId))
+  );
 }
 
 function clearPendingExperienceStopForOwner(runId: string, ownerId: string): void {
