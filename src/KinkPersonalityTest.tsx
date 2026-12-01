@@ -79,6 +79,16 @@ export function KinkTestQuestionPanel({
           })}
         </div>
       </fieldset>
+      <div className="kpt-exit-row">
+        <button
+          type="button"
+          className="kpt-button kpt-button--secondary kpt-exit-button"
+          onClick={onExit}
+        >
+          <X size={15} aria-hidden="true" />
+          {t("Test verlaten en antwoorden wissen", "Leave test and clear answers")}
+        </button>
+      </div>
     </div>
   );
 }
@@ -243,16 +253,6 @@ export default function KinkPersonalityTest({ language }: { language: Language }
             <button type="button" className="kpt-button kpt-button--primary" disabled={selectedAnswer === undefined} onClick={moveNext}>
               {step === KINK_TEST_QUESTIONS.length - 1 ? t("Bekijk resultaat", "View result") : t("Volgende", "Next")}
               <ArrowRight size={16} />
-            </button>
-          </div>
-          <div className="kpt-exit-row">
-            <button
-              type="button"
-              className="kpt-button kpt-button--secondary kpt-exit-button"
-              onClick={onExit}
-            >
-              <X size={15} aria-hidden="true" />
-              {t("Test verlaten en antwoorden wissen", "Leave test and clear answers")}
             </button>
           </div>
         </div>
