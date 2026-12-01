@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   enqueuePendingExperienceStop,
   getPendingExperienceStops,
+  mergePendingExperienceStopSources,
   removePendingExperienceStop,
   type PendingExperienceStopStorage,
 } from "./pendingExperienceStop";
@@ -37,6 +38,24 @@ describe("pending Experience Engine STOP queue", () => {
     expect(getPendingExperienceStops(storage, "owner-b")).toHaveLength(1);
     removePendingExperienceStop(storage, "run-a", "owner-a");
     removePendingExperienceStop(storage, "run-a", "owner-b");
+  });
+
+  it("prefers the first storage source for duplicate STOP markers while retaining later unique markers", () => {
+    const localStorage = createStorage(JSON.stringify([
+      { runId: "run-shared", ownerId: "owner-shared", queuedAt: "local-storage" },
+    ]));
+    const sessionStorage = createStorage(JSON.stringify([
+      { runId: "run-shared", ownerId: "owner-shared", queuedAt: "session-storage" },
+      { runId: "run-session-only", ownerId: "owner-shared", queuedAt: "session-only" },
+    ]));
+
+    expect(mergePendingExperienceStopSources([
+      getPendingExperienceStops(localStorage, "owner-shared"),
+      getPendingExperienceStops(sessionStorage, "owner-shared"),
+    ])).toEqual([
+      { runId: "run-shared", ownerId: "owner-shared", queuedAt: "local-storage" },
+      { runId: "run-session-only", ownerId: "owner-shared", queuedAt: "session-only" },
+    ]);
   });
 
   it("removes only the exact owner/run pair", () => {
