@@ -1325,8 +1325,9 @@ export default function CinematicWorld({
   }
 
   async function handleBack() {
-    // Keep an unfinished Director's Room draft until the user explicitly confirms discard.
-    if (!confirmDiscardSceneDraft()) return;
+    // A verified session draft can leave with the user; unreadable or unsaved drafts still require confirmation.
+    if (!confirmDiscardSceneDraft("leave")) return;
+    if (sceneDraftStorageState === "invalid") clearStoredDirectorSceneDraft();
     // Leaving while a start or resume request is pending must cancel its eventual UI commit.
     startAttemptRef.current += 1;
     if (resumePendingRef.current) await stopScene(true);
@@ -1409,17 +1410,24 @@ export default function CinematicWorld({
     setTab("experience");
   }
 
-  function confirmDiscardSceneDraft() {
+  function confirmDiscardSceneDraft(action: "replace" | "leave" = "replace") {
     if (!sceneDraftDirty && sceneDraftStorageState !== "invalid") return true;
+    if (action === "leave" && (sceneDraftStorageState === "saved" || sceneDraftStorageState === "restored")) return true;
+    const hasSessionDraft = sceneDraftStorageState === "saved" || sceneDraftStorageState === "restored";
     return window.confirm(sceneDraftStorageState === "invalid"
       ? t(
         "Een eerder concept kon niet worden gelezen. Wil je dit onleesbare tijdelijke concept bewust verwijderen en doorgaan?",
         "A previous draft could not be read. Do you want to deliberately remove that unreadable temporary draft and continue?"
       )
-      : t(
-        "Je hebt niet-opgeslagen wijzigingen. Wil je deze wijzigingen weggooien?",
-        "You have unsaved changes. Discard them?"
-      ));
+      : hasSessionDraft
+        ? t(
+          "Je hebt een tijdelijk bewaard scèneconcept. Wil je dit concept vervangen of weggooien?",
+          "You have a temporarily saved scene draft. Do you want to replace or discard it?"
+        )
+        : t(
+          "Je hebt niet-opgeslagen wijzigingen. Wil je deze wijzigingen weggooien?",
+          "You have unsaved changes. Discard them?"
+        ));
   }
 
   function clearStoredDirectorSceneDraft(ownerId = remoteProfileId) {
@@ -1461,10 +1469,15 @@ export default function CinematicWorld({
     );
     const removesCurrentDraft = editingSceneKey === key;
     const confirmation = removesCurrentDraft && sceneDraftDirty
-      ? t(
-        "Deze scène definitief verwijderen en ook je niet-opgeslagen wijzigingen weggooien?",
-        "Permanently delete this scene and discard your unsaved changes?"
-      )
+      ? (sceneDraftStorageState === "saved" || sceneDraftStorageState === "restored")
+        ? t(
+          "Deze scène definitief verwijderen en ook het tijdelijke concept weggooien?",
+          "Permanently delete this scene and discard the temporary draft too?"
+        )
+        : t(
+          "Deze scène definitief verwijderen en ook je niet-opgeslagen wijzigingen weggooien?",
+          "Permanently delete this scene and discard your unsaved changes?"
+        )
       : t("Deze eigen scène definitief verwijderen?", "Permanently delete this personal scene?");
     if (!window.confirm(confirmation)) return;
 
@@ -2427,7 +2440,7 @@ export default function CinematicWorld({
         <section id="cw-active-panel" role="tabpanel" aria-labelledby={`cw-tab-${tab}`} tabIndex={0} className="cw-section cw-section--director">
           <div className="cw-section-heading"><span className="cw-kicker">DESIGN YOUR SCENE</span><h2><Clapperboard /> The Director's Room</h2><p>{t("Ontwerp een scène met eigen fases. Zodra je opslaat, verschijnt die direct in The Experience Engine.", "Design a scene with your own steps. Once saved, it appears directly in The Experience Engine.")}</p></div>
           <div className="cw-form-panel">
-            {sceneDraftDirty && <p className="cw-inline-message">{t("Je hebt niet-opgeslagen wijzigingen.", "You have unsaved changes.")}</p>}
+            {sceneDraftDirty && <p className="cw-inline-message">{t("Je hebt een scèneconcept dat nog niet op je account is opgeslagen.", "You have a scene draft that has not yet been saved to your account.")}</p>}
             {sceneDraftDirty && sceneDraftStorageState === "saved" && <p className="cw-inline-message" role="status">{t("Concept tijdelijk bewaard in deze browsersessie op dit apparaat. Niet versleuteld; gebruik Black Vault voor vertrouwelijke notities.", "Draft temporarily saved in this browser session on this device. Not encrypted; use Black Vault for confidential notes.")}</p>}
             {sceneDraftDirty && sceneDraftStorageState === "restored" && <p className="cw-inline-message" role="status">{t("Onvoltooid concept hersteld uit deze browsersessie.", "Unfinished draft restored from this browser session.")}</p>}
             {sceneDraftDirty && sceneDraftStorageState === "unavailable" && <p className="cw-inline-message" role="alert">{t("Het concept kon niet tijdelijk worden bewaard. Sla de scène op voordat je deze ruimte verlaat.", "The draft could not be saved temporarily. Save the scene before leaving this space.")}</p>}

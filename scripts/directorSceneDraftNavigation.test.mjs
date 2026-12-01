@@ -8,7 +8,7 @@ describe("Director's Room draft navigation safety", () => {
     const start = world.indexOf("async function handleBack()");
     const end = world.indexOf("async function saveDirectorScene()", start);
     const handler = world.slice(start, end);
-    const guard = handler.indexOf("if (!confirmDiscardSceneDraft()) return;");
+    const guard = handler.indexOf('if (!confirmDiscardSceneDraft("leave")) return;');
     expect(start).toBeGreaterThanOrEqual(0);
     expect(guard).toBeGreaterThanOrEqual(0);
     expect(guard).toBeLessThan(handler.indexOf("startAttemptRef.current += 1;"));
@@ -19,7 +19,8 @@ describe("Director's Room draft navigation safety", () => {
     const start = world.indexOf("function confirmDiscardSceneDraft()");
     const end = world.indexOf("function startNewScene()", start);
     const guard = world.slice(start, end);
-    expect(guard).toContain("if (!sceneDraftDirty) return true;");
+    expect(guard).toContain('if (!sceneDraftDirty && sceneDraftStorageState !== "invalid") return true;');
+    expect(guard).toContain('action === "leave" && (sceneDraftStorageState === "saved" || sceneDraftStorageState === "restored")');
     expect(guard).toContain("window.confirm(");
   });
 });
