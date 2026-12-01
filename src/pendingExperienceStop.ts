@@ -91,6 +91,20 @@ export function getPendingExperienceStops(
   return [...unique.values()];
 }
 
+/** Merge storage views in priority order; an earlier durable source wins duplicate markers. */
+export function mergePendingExperienceStopSources(
+  sources: readonly (readonly PendingExperienceStop[])[]
+): PendingExperienceStop[] {
+  const unique = new Map<string, PendingExperienceStop>();
+  for (const source of sources) {
+    for (const item of source) {
+      const key = stopKey(item.runId, item.ownerId);
+      if (!unique.has(key)) unique.set(key, item);
+    }
+  }
+  return [...unique.values()];
+}
+
 /** Persist a STOP retry without storing scene content, consent text, or interaction history. */
 export function enqueuePendingExperienceStop(
   storage: PendingExperienceStopStorage,
