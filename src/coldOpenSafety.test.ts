@@ -31,6 +31,18 @@ describe("cold-open emergency STOP visibility", () => {
     expect(mainSource).toContain("stopWorldRuns=true");
   });
 
+  it("replays account-scoped Experience Engine STOP while recovering a persisted session STOP", () => {
+    const pendingStopReplay = mainSource.indexOf("const revocationError=await revokeRemoteConsent(localState.session.id,pendingStopAt);");
+    const worldStopRecovery = mainSource.indexOf("stopRemoteWorldRunsForAccount(user.id)", pendingStopReplay);
+    const remoteHydration = mainSource.indexOf("remote=await loadRemoteState(localState.session.id)", pendingStopReplay);
+
+    expect(pendingStopReplay).toBeGreaterThanOrEqual(0);
+    expect(worldStopRecovery).toBeGreaterThan(pendingStopReplay);
+    expect(remoteHydration).toBeGreaterThan(worldStopRecovery);
+    expect(mainSource).toContain("worldStopResult.unpersisted>0");
+    expect(mainSource).toContain("worldStopResult.queued>0");
+  });
+
   it("auto-stops a recoverable run when its consent is no longer active", () => {
     expect(cinematicWorldSource).toContain("shouldAutoStopRecoverableExperienceRun");
     expect(cinematicWorldSource).toContain("void stopRecoverableRun(recoverableRun)");
