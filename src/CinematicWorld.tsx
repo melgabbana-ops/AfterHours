@@ -1806,6 +1806,23 @@ export default function CinematicWorld({
     setMessage(t("Uitnodiging gesloten. Er is geen toestemming gegeven en niets geaccepteerd.", "Invitation closed. No consent was given and nothing was accepted."));
   }
 
+  async function copyRunInvitationLink() {
+    if (!inviteLink) return;
+    try {
+      if (typeof navigator.clipboard?.writeText !== "function") {
+        throw new Error("clipboard-unavailable");
+      }
+      await navigator.clipboard.writeText(inviteLink);
+      setError("");
+      setMessage(t("Uitnodigingslink gekopieerd.", "Invitation link copied."));
+    } catch {
+      setError(t(
+        "Kopiëren is niet gelukt. Houd de link ingedrukt om hem handmatig te kopiëren.",
+        "Copying failed. Press and hold the link to copy it manually."
+      ));
+    }
+  }
+
   async function acceptIncomingInvitation() {
     const ownerId = remoteProfileId;
     const token = incomingInviteToken;
@@ -2429,7 +2446,7 @@ export default function CinematicWorld({
             <p>{t("Alleen gepauzeerde ervaringen kunnen worden uitgenodigd. De link is maximaal zeven dagen geldig, kan één keer worden geaccepteerd en bevat geen wachtwoord of persoonsgegevens.", "Only paused experiences can be invited. The link is valid for up to seven days, can be accepted once and contains no password or personal data.")}</p>
             <label>{t("Ervaring", "Experience")}<select value={selectedInviteRunId} onChange={(event) => setSelectedInviteRunId(event.target.value)}><option value="">{t("Kies een gepauzeerde ervaring", "Choose a paused experience")}</option>{invitableRuns.map((run) => <option key={run.id} value={run.id}>{String(run.scene_snapshot.title ?? run.scene_key)} · {t("Gepauzeerd", "Paused")}</option>)}</select></label>
             <button type="button" className="cw-primary" disabled={busy || stopPending || !remoteProfileId || !selectedInviteRunId} onClick={() => void createRunInvitation(selectedInviteRunId)}><Share2 size={15} />{t("Maak veilige uitnodigingslink", "Create secure invitation link")}</button>
-            {inviteLink && <div className="cw-invite-link"><label>{t("Jouw eenmalige uitnodigingslink", "Your one-time invitation link")}<input readOnly value={inviteLink} /></label><button type="button" onClick={() => { void navigator.clipboard?.writeText(inviteLink); setMessage(t("Uitnodigingslink gekopieerd.", "Invitation link copied.")); }}><Copy size={15} />{t("Kopieer link", "Copy link")}</button></div>}
+            {inviteLink && <div className="cw-invite-link"><label>{t("Jouw eenmalige uitnodigingslink", "Your one-time invitation link")}<input readOnly value={inviteLink} /></label><button type="button" disabled={busy || !inviteLink} onClick={() => void copyRunInvitationLink()}><Copy size={15} />{t("Kopieer link", "Copy link")}</button></div>}
           </div>
           {joinedRuns.length > 0 && <div className="cw-saved-list"><h3>{t("Ervaringen waarvoor jij toestemming gaf", "Experiences you consented to")} <span>{joinedRuns.length}</span></h3>{joinedRuns.map((run) => {
             const totalSteps = Math.max(1, run.total_steps);
