@@ -2128,8 +2128,11 @@ export default function CinematicWorld({
     const link = document.createElement("a");
     link.href = url;
     link.download = "after-hours-private-world-backup.json";
+    document.body.appendChild(link);
     link.click();
-    URL.revokeObjectURL(url);
+    link.remove();
+    // Revoke after the browser has had a chance to start the download.
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   async function deleteAllWorldData() {
