@@ -33,6 +33,8 @@ export default function Teaser() {
     if (!video) return;
     if (prefersReducedMotion) {
       video.pause();
+      video.muted = true;
+      setIntroMuted(true);
       return;
     }
     if (!introVideoUnavailable) void video.play().catch(() => undefined);
