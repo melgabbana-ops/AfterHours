@@ -5,6 +5,7 @@ import {
   KINK_TEST_QUESTIONS,
   KINK_TEST_REWARD_XP,
   KINK_TEST_STYLES,
+  getKinkTestSessionKey,
 } from "./kinkTest";
 
 function answersFor(getValue: (style: string, index: number) => number) {
@@ -61,4 +62,14 @@ describe("Kink Test reflection model", () => {
   it("keeps the existing reward contract without granting XP in the client", () => {
     expect(KINK_TEST_REWARD_XP).toBe(120);
   });
+
+  it("isolates the in-memory test instance across account and local identities", () => {
+    expect(getKinkTestSessionKey("account-a", "local-profile")).toBe("account:account-a");
+    expect(getKinkTestSessionKey("account-b", "local-profile")).toBe("account:account-b");
+    expect(getKinkTestSessionKey(null, "local-profile")).toBe("local:local-profile");
+    expect(getKinkTestSessionKey("   ", "local-profile")).toBe("local:local-profile");
+    expect(getKinkTestSessionKey(null, "   ")).toBe("local:anonymous");
+    expect(getKinkTestSessionKey("same-id", "same-id")).not.toBe(getKinkTestSessionKey(null, "same-id"));
+  });
+
 });

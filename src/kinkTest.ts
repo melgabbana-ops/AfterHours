@@ -7,6 +7,19 @@
 export const KINK_TEST_REWARD_XP = 120;
 export const KINK_TEST_VERSION = "ah-kink-profile-v1";
 
+/**
+ * Namespaces the in-memory Kink Test instance by identity. React remounts the
+ * test when the active account changes, preventing one account's unfinished
+ * answers or result from remaining visible in another account's profile.
+ */
+export function getKinkTestSessionKey(accountId: string | null | undefined, localProfileId: string): string {
+  const normalizedAccountId = typeof accountId === "string" ? accountId.trim() : "";
+  if (normalizedAccountId) return "account:" + normalizedAccountId;
+  const normalizedLocalProfileId = typeof localProfileId === "string" ? localProfileId.trim() : "";
+  return "local:" + (normalizedLocalProfileId || "anonymous");
+}
+
+
 export const KINK_TEST_STYLES = [
   "explorer",
   "strategist",
