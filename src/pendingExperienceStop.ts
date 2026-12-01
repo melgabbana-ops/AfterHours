@@ -31,21 +31,34 @@ function readAll(storage: PendingExperienceStopStorage): PendingExperienceStopRe
     if (raw === null) return { items: [], reliable: true };
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return { items: [], reliable: false };
+    let malformedEntry = false;
     const normalized = parsed.flatMap((item): PendingExperienceStop[] => {
-      if (!item || typeof item !== "object") return [];
+      if (!item || typeof item !== "object" || Array.isArray(item)) {
+        malformedEntry = true;
+        return [];
+      }
       const candidate = item as Partial<PendingExperienceStop>;
       if (typeof candidate.runId !== "string"
         || typeof candidate.ownerId !== "string"
-        || typeof candidate.queuedAt !== "string") return [];
+        || typeof candidate.queuedAt !== "string") {
+        malformedEntry = true;
+        return [];
+      }
       const runId = candidate.runId.trim();
       const ownerId = candidate.ownerId.trim();
       const queuedAt = candidate.queuedAt.trim();
-      if (!runId || !ownerId || !queuedAt) return [];
+      if (!runId || !ownerId || !queuedAt) {
+        malformedEntry = true;
+        return [];
+      }
       return [{ runId, ownerId, queuedAt }];
     });
     const unique = new Map<string, PendingExperienceStop>();
     for (const item of normalized) unique.set(stopKey(item.runId, item.ownerId), item);
-    return { items: [...unique.values()], reliable: true };
+    // Keep valid markers readable, but never rewrite or clear a queue when
+    // even one record is malformed: the discarded record may be a STOP for
+    // an account we cannot safely identify.
+    return { items: [...unique.values()], reliable: !malformedEntry };
   } catch {
     // An unreadable queue is not an empty queue. Callers must not overwrite it
     // because it may still contain another account's pending STOP marker.

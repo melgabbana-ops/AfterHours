@@ -92,6 +92,37 @@ describe("pending Experience Engine STOP queue", () => {
     }]);
   });
 
+  it("preserves a partially malformed queue and refuses cleanup until it can be read reliably", () => {
+    const seed = JSON.stringify([
+      { runId: "run-existing-partial", ownerId: "owner-existing-partial", queuedAt: "durable" },
+      { runId: "run-unknown-partial", ownerId: "owner-unknown-partial", queuedAt: 123 },
+    ]);
+    let stored: string | null = seed;
+    const storage: PendingExperienceStopStorage = {
+      getItem: () => stored,
+      setItem: (_key, next) => { stored = next; },
+      removeItem: () => { stored = null; },
+    };
+
+    expect(getPendingExperienceStops(storage, "owner-existing-partial")).toEqual([{
+      runId: "run-existing-partial",
+      ownerId: "owner-existing-partial",
+      queuedAt: "durable",
+    }]);
+    expect(enqueuePendingExperienceStop(storage, "run-new-partial", "owner-new-partial", "volatile")).toBe(false);
+    expect(stored).toBe(seed);
+    expect(removePendingExperienceStop(storage, "run-existing-partial", "owner-existing-partial")).toBe(false);
+    expect(stored).toBe(seed);
+    expect(getPendingExperienceStops(storage, "owner-new-partial")).toEqual([{
+      runId: "run-new-partial",
+      ownerId: "owner-new-partial",
+      queuedAt: "volatile",
+    }]);
+
+    // Clear only the test's volatile marker using a separate, readable queue.
+    expect(removePendingExperienceStop(createStorage(), "run-new-partial", "owner-new-partial")).toBe(true);
+  });
+
   it("does not overwrite the queue when stored data is malformed", () => {
     const storage = createStorage("{not-json");
     expect(getPendingExperienceStops(storage, "owner-a")).toEqual([]);
