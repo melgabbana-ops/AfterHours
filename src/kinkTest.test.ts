@@ -1,0 +1,64 @@
+import { describe, expect, it } from "vitest";
+import {
+  calculateKinkTestResult,
+  isKinkTestAnswersComplete,
+  KINK_TEST_QUESTIONS,
+  KINK_TEST_REWARD_XP,
+  KINK_TEST_STYLES,
+} from "./kinkTest";
+
+function answersFor(getValue: (style: string, index: number) => number) {
+  return Object.fromEntries(KINK_TEST_QUESTIONS.map((question, index) => [
+    question.id,
+    getValue(question.style, index),
+  ]));
+}
+
+describe("Kink Test reflection model", () => {
+  it("provides three reflection questions for each of the five play styles", () => {
+    expect(KINK_TEST_STYLES).toEqual(["explorer", "strategist", "mystery", "social", "solo"]);
+    for (const style of KINK_TEST_STYLES) {
+      expect(KINK_TEST_QUESTIONS.filter((question) => question.style === style)).toHaveLength(3);
+    }
+    expect(new Set(KINK_TEST_QUESTIONS.map((question) => question.id)).size).toBe(15);
+  });
+
+  it("does not produce a result until every answer is valid", () => {
+    expect(isKinkTestAnswersComplete({})).toBe(false);
+    expect(calculateKinkTestResult({})).toBeNull();
+    expect(calculateKinkTestResult(null)).toBeNull();
+    expect(calculateKinkTestResult([])).toBeNull();
+  });
+
+  it("rejects values outside the five-point response scale and unexpected keys", () => {
+    for (const value of [0, 6, 2.5, "5", null]) {
+      const answers = answersFor(() => 3);
+      answers["explorer-01"] = value as number;
+      expect(isKinkTestAnswersComplete(answers)).toBe(false);
+    }
+    const withExtra = answersFor(() => 3);
+    withExtra.unexpected = 3;
+    expect(isKinkTestAnswersComplete(withExtra)).toBe(false);
+  });
+
+  it("identifies a clear leading style and calculates normalized scores", () => {
+    const result = calculateKinkTestResult(answersFor((style) => style === "explorer" ? 5 : 2));
+    expect(result?.leadingStyles).toEqual(["explorer"]);
+    expect(result?.scores.find((score) => score.style === "explorer")).toEqual({
+      style: "explorer",
+      score: 15,
+      maxScore: 15,
+      percent: 100,
+    });
+    expect(result?.scores.find((score) => score.style === "strategist")?.percent).toBe(40);
+  });
+
+  it("preserves ties as a mixed profile instead of forcing a single label", () => {
+    const result = calculateKinkTestResult(answersFor(() => 4));
+    expect(result?.leadingStyles).toEqual([...KINK_TEST_STYLES]);
+  });
+
+  it("keeps the existing reward contract without granting XP in the client", () => {
+    expect(KINK_TEST_REWARD_XP).toBe(120);
+  });
+});
