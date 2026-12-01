@@ -3,6 +3,7 @@ import { shouldShowColdOpenEmergencyStop } from "./coldOpenSafety";
 import coldOpenSource from "./ColdOpenIntro.tsx?raw";
 import mainSource from "./main.tsx?raw";
 import cinematicWorldSource from "./CinematicWorld.tsx?raw";
+import teaserSource from "./Teaser.tsx?raw";
 
 describe("cold-open emergency STOP visibility", () => {
   it.each(["active", "paused"] as const)("shows STOP for an %s guided session", (status) => {
@@ -43,3 +44,23 @@ describe("cold-open keyboard accessibility", () => {
   });
 
 });
+
+describe("public teaser emergency safety access", () => {
+  it("applies local STOP before routing into the safety screen", () => {
+    const stopAction = teaserSource.indexOf("applyLocalEmergencyStop(");
+    const routeAfterStop = teaserSource.indexOf("openSafetyPlan();", stopAction);
+
+    expect(teaserSource).toContain("{emergencyStopVisible &&");
+    expect(teaserSource).toContain('className="maintenance-safety-stop"');
+    expect(teaserSource).toContain('url.search = "?stop=1"');
+    expect(stopAction).toBeGreaterThanOrEqual(0);
+    expect(routeAfterStop).toBeGreaterThan(stopAction);
+    expect(mainSource.indexOf('if(screen==="safety")return')).toBeLessThan(mainSource.indexOf("if(!authReady)return"));
+  });
+
+  it("keeps a safety-plan route visible from the teaser even without an active session", () => {
+    expect(teaserSource).toContain('className="maintenance-safety-open"');
+    expect(teaserSource).toContain("onClick={openSafetyPlan}");
+  });
+});
+
