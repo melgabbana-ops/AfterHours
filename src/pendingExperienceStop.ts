@@ -7,7 +7,6 @@ export type PendingExperienceStop = {
 export type PendingExperienceStopStorage = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
 const STORAGE_KEY = "afterhours.pending-experience-stops.v1";
-const MAX_PENDING_STOPS = 20;
 
 // Keep an in-memory marker when browser storage is unavailable or full. This
 // protects the current app lifetime, but callers still receive false so they
@@ -138,10 +137,6 @@ export function enqueuePendingExperienceStop(
     // stale in-memory copy so it cannot shadow the persisted timestamp.
     volatileStops.delete(key);
     return true;
-  }
-  if (current.length >= MAX_PENDING_STOPS) {
-    volatileStops.set(key, pending);
-    return false;
   }
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify([...current, pending]));

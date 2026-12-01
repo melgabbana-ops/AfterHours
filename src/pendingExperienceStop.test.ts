@@ -225,20 +225,18 @@ describe("pending Experience Engine STOP queue", () => {
     expect(removePendingExperienceStop(createStorage(), "run-read-remove", "owner-read-remove")).toBe(true);
   });
 
-  it("keeps older durable markers and exposes overflow as a volatile safety marker", () => {
+  it("does not impose an arbitrary twenty-item limit on durable STOP retries", () => {
     const storage = createStorage();
     expect(enqueuePendingExperienceStop(storage, "", "owner-a")).toBe(false);
     expect(enqueuePendingExperienceStop(storage, "run-a", "")).toBe(false);
-    for (let index = 0; index < 20; index += 1) {
+    for (let index = 0; index < 25; index += 1) {
       expect(enqueuePendingExperienceStop(storage, "run-" + index, "owner-a", "now")).toBe(true);
     }
-    expect(enqueuePendingExperienceStop(storage, "run-overflow", "owner-a", "later")).toBe(false);
-    expect(getPendingExperienceStops(storage, "owner-a")).toHaveLength(21);
-    expect(removePendingExperienceStop(storage, "run-overflow", "owner-a")).toBe(true);
-    expect(getPendingExperienceStops(storage, "owner-a")).toHaveLength(20);
-    for (let index = 0; index < 20; index += 1) {
-      removePendingExperienceStop(storage, "run-" + index, "owner-a");
+    expect(getPendingExperienceStops(storage, "owner-a")).toHaveLength(25);
+    for (let index = 0; index < 25; index += 1) {
+      expect(removePendingExperienceStop(storage, "run-" + index, "owner-a")).toBe(true);
     }
+    expect(getPendingExperienceStops(storage, "owner-a")).toEqual([]);
   });
 
   it("retains a STOP marker when durable removal fails", () => {
