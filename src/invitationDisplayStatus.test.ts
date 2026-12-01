@@ -12,8 +12,9 @@ describe("invitation display status", () => {
     expect(getInvitationDisplayStatus({ status: "pending", expires_at: "2026-11-30T10:00:00.000Z" }, now)).toBe("expired");
   });
 
-  it("fails closed for an invalid expiry timestamp", () => {
+  it("fails closed for invalid or blank expiry timestamps", () => {
     expect(getInvitationDisplayStatus({ status: "pending", expires_at: "not-a-date" }, now)).toBe("expired");
+    expect(getInvitationDisplayStatus({ status: "pending", expires_at: "   " }, now)).toBe("expired");
   });
 
   it("preserves accepted and revoked server states", () => {
@@ -40,5 +41,7 @@ describe("invitation date formatting", () => {
     expect(formatInvitationDateTime("not-a-date", "nl-NL", "onbekend")).toBe("onbekend");
     expect(formatInvitationDate("not-a-date", "en-GB", "unknown")).toBe("unknown");
     expect(formatInvitationDateTime("", "en-GB", "unknown")).toBe("unknown");
+    expect(formatInvitationDate("   ", "nl-NL", "onbekend")).toBe("onbekend");
+    expect(formatInvitationDateTime("  ", "en-GB", "unknown")).toBe("unknown");
   });
 });
