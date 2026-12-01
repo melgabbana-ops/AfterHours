@@ -74,6 +74,24 @@ describe("pending Experience Engine STOP queue", () => {
     expect(removePendingExperienceStop(storage, "   ", "owner-a")).toBe(false);
   });
 
+  it("does not treat an empty stored value as a clean empty queue", () => {
+    let stored: string | null = "";
+    const storage: PendingExperienceStopStorage = {
+      getItem: () => stored,
+      setItem: (_key, next) => { stored = next; },
+      removeItem: () => { stored = null; },
+    };
+
+    expect(getPendingExperienceStops(storage, "owner-empty-storage")).toEqual([]);
+    expect(enqueuePendingExperienceStop(storage, "run-empty-storage", "owner-empty-storage", "volatile")).toBe(false);
+    expect(stored).toBe("");
+    expect(getPendingExperienceStops(storage, "owner-empty-storage")).toEqual([{
+      runId: "run-empty-storage",
+      ownerId: "owner-empty-storage",
+      queuedAt: "volatile",
+    }]);
+  });
+
   it("does not overwrite the queue when stored data is malformed", () => {
     const storage = createStorage("{not-json");
     expect(getPendingExperienceStops(storage, "owner-a")).toEqual([]);

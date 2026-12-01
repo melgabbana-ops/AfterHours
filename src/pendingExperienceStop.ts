@@ -26,7 +26,9 @@ type PendingExperienceStopRead = {
 function readAll(storage: PendingExperienceStopStorage): PendingExperienceStopRead {
   try {
     const raw = storage.getItem(STORAGE_KEY);
-    if (!raw) return { items: [], reliable: true };
+    // Only a missing key means an empty queue. An empty string is malformed
+    // stored data and must not be overwritten as if it were a clean queue.
+    if (raw === null) return { items: [], reliable: true };
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return { items: [], reliable: false };
     const normalized = parsed.flatMap((item): PendingExperienceStop[] => {
