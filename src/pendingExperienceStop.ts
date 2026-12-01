@@ -49,13 +49,14 @@ export function getPendingExperienceStops(
   storage: PendingExperienceStopStorage,
   ownerId: string,
 ): PendingExperienceStop[] {
-  if (!ownerId) return [];
+  const normalizedOwnerId = ownerId.trim();
+  if (!normalizedOwnerId) return [];
   const unique = new Map<string, PendingExperienceStop>();
   for (const item of readAll(storage)) {
-    if (item.ownerId === ownerId) unique.set(stopKey(item.runId, item.ownerId), item);
+    if (item.ownerId === normalizedOwnerId) unique.set(stopKey(item.runId, item.ownerId), item);
   }
   for (const item of volatileStops.values()) {
-    if (item.ownerId === ownerId) unique.set(stopKey(item.runId, item.ownerId), item);
+    if (item.ownerId === normalizedOwnerId) unique.set(stopKey(item.runId, item.ownerId), item);
   }
   return [...unique.values()];
 }
@@ -95,9 +96,12 @@ export function removePendingExperienceStop(
   runId: string,
   ownerId: string,
 ): boolean {
-  volatileStops.delete(stopKey(runId, ownerId));
+  const normalizedRunId = runId.trim();
+  const normalizedOwnerId = ownerId.trim();
+  if (!normalizedRunId || !normalizedOwnerId) return false;
+  volatileStops.delete(stopKey(normalizedRunId, normalizedOwnerId));
   const current = readAll(storage);
-  const next = current.filter((item) => item.runId !== runId || item.ownerId !== ownerId);
+  const next = current.filter((item) => item.runId !== normalizedRunId || item.ownerId !== normalizedOwnerId);
   if (next.length === current.length) return true;
   try {
     if (next.length) storage.setItem(STORAGE_KEY, JSON.stringify(next));
