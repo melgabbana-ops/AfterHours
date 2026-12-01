@@ -692,6 +692,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
   </div>
   <section className="hero home-hero">
    <img className="home-wordmark" src={`${import.meta.env.BASE_URL}after-hours-wordmark-transparent.svg`} alt="AFTER HOURS"/>
+   <div className="home-construction-notice" role="status"><span className="home-construction-indicator" aria-hidden="true"/> <strong>UNDER CONSTRUCTION</strong><span>{t("AFTER HOURS wordt momenteel verder ontwikkeld.","AFTER HOURS is currently being developed.")}</span></div>
    <span className="eyebrow">{t("WELCOME BACK","WELCOME BACK")}</span>
    <h2>{state.profile.displayName||"Mistress"}</h2>
    <p className="home-intro">{t("Vervolg je reis, ontdek nieuwe ervaringen en verleg je grenzen.","Continue your journey, explore new experiences and push boundaries.")}</p>
