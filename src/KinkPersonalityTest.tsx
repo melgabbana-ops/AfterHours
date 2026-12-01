@@ -101,8 +101,8 @@ export default function KinkPersonalityTest({ language }: { language: Language }
           </div>
           <div className="kpt-notice">
             {t(
-              "Dit is geen diagnose, vast persoonlijkheidslabel of toestemming voor een handeling. Bespreek grenzen en consent altijd opnieuw.",
-              "This is not a diagnosis, fixed personality label or consent for any activity. Always discuss boundaries and consent again.",
+              "Dit is geen diagnose of vast persoonlijkheidslabel. Een testresultaat is nooit toestemming voor een handeling. Bespreek grenzen en consent altijd opnieuw.",
+              "This is not a diagnosis or fixed personality label. A test result is never consent for any activity. Always discuss boundaries and consent again.",
             )}
           </div>
           <label className="kpt-attestation" htmlFor="kpt-adult-confirmation">
