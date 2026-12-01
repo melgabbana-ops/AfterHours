@@ -65,6 +65,15 @@ describe("pending Experience Engine STOP queue", () => {
     removePendingExperienceStop(storage, "run-a", "owner-a");
   });
 
+  it("normalizes owner and run IDs when reading and removing STOP markers", () => {
+    const storage = createStorage();
+    expect(enqueuePendingExperienceStop(storage, "run-a", "owner-a", "now")).toBe(true);
+    expect(getPendingExperienceStops(storage, " owner-a ")).toHaveLength(1);
+    expect(removePendingExperienceStop(storage, " run-a ", " owner-a ")).toBe(true);
+    expect(getPendingExperienceStops(storage, "owner-a")).toEqual([]);
+    expect(removePendingExperienceStop(storage, "   ", "owner-a")).toBe(false);
+  });
+
   it("handles malformed stored data without throwing", () => {
     const storage = createStorage("{not-json");
     expect(getPendingExperienceStops(storage, "owner-a")).toEqual([]);
