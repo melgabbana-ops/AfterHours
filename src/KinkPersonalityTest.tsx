@@ -4,6 +4,7 @@ import {
   calculateKinkTestResult,
   KINK_TEST_QUESTIONS,
   KINK_TEST_STYLE_COPY,
+  type KinkTestQuestion,
   type KinkTestResult,
   type KinkTestStyle,
 } from "./kinkTest";
@@ -15,6 +16,60 @@ const SCALE_LABELS = {
   nl: ["Past niet", "Een beetje", "Neutraal", "Goed", "Sterk"],
   en: ["Not at all", "A little", "Neutral", "Well", "Strongly"],
 } as const;
+
+type KinkTestQuestionPanelProps = {
+  language: Language;
+  question: KinkTestQuestion;
+  step: number;
+  totalQuestions: number;
+  selectedAnswer: number | undefined;
+  onAnswerChange: (value: number) => void;
+};
+
+export function KinkTestQuestionPanel({
+  language,
+  question,
+  step,
+  totalQuestions,
+  selectedAnswer,
+  onAnswerChange,
+}: KinkTestQuestionPanelProps) {
+  const t = (nl: string, en: string) => language === "nl" ? nl : en;
+  const questionId = `kpt-question-${question.id}`;
+  const legendId = `kpt-scale-legend-${question.id}`;
+  const progressText = t(
+    "Vraag " + (step + 1) + " van " + totalQuestions,
+    "Question " + (step + 1) + " of " + totalQuestions,
+  );
+
+  return (
+    <div className="kpt-question" aria-live="polite">
+      <span className="kpt-question-index">{t("REFLECTIEVRAAG", "REFLECTION QUESTION")} · {String(step + 1).padStart(2, "0")}</span>
+      <h4 id={questionId} className="kpt-question-text">{language === "nl" ? question.nl : question.en}</h4>
+      <fieldset className="kpt-fieldset" aria-labelledby={questionId + " " + legendId}>
+        <legend id={legendId} className="kpt-scale-legend">{t("Hoe goed past dit bij jou?", "How well does this fit you?")}</legend>
+        <div className="kpt-scale">
+          {SCALE_LABELS[language].map((label, index) => {
+            const value = index + 1;
+            return (
+              <label className="kpt-choice" key={value}>
+                <input
+                  type="radio"
+                  name="kpt-answer"
+                  value={value}
+                  checked={selectedAnswer === value}
+                  onChange={() => onAnswerChange(value)}
+                />
+                <span className="kpt-choice-number">{value}</span>
+                <span className="kpt-choice-label">{label}</span>
+              </label>
+            );
+          })}
+        </div>
+      </fieldset>
+    </div>
+  );
+}
 
 export default function KinkPersonalityTest({ language }: { language: Language }) {
   const [adultConfirmed, setAdultConfirmed] = useState(false);
@@ -146,34 +201,17 @@ export default function KinkPersonalityTest({ language }: { language: Language }
             <span style={{ width: (((step + 1) / KINK_TEST_QUESTIONS.length) * 100) + "%" }} />
           </div>
 
-          <div className="kpt-question" aria-live="polite">
-            <span className="kpt-question-index">{t("REFLECTIEVRAAG", "REFLECTION QUESTION")} · {String(step + 1).padStart(2, "0")}</span>
-            <h4 className="kpt-question-text">{language === "nl" ? question.nl : question.en}</h4>
-            <fieldset className="kpt-fieldset">
-              <legend className="kpt-scale-legend">{t("Hoe goed past dit bij jou?", "How well does this fit you?")}</legend>
-              <div className="kpt-scale">
-                {SCALE_LABELS[language].map((label, index) => {
-                  const value = index + 1;
-                  return (
-                    <label className="kpt-choice" key={value}>
-                      <input
-                        type="radio"
-                        name="kpt-answer"
-                        value={value}
-                        checked={selectedAnswer === value}
-                        onChange={() => {
-                          setAnswers((current) => ({ ...current, [question.id]: value }));
-                          setError("");
-                        }}
-                      />
-                      <span className="kpt-choice-number">{value}</span>
-                      <span className="kpt-choice-label">{label}</span>
-                    </label>
-                  );
-                })}
-              </div>
-            </fieldset>
-          </div>
+          <KinkTestQuestionPanel
+            language={language}
+            question={question}
+            step={step}
+            totalQuestions={KINK_TEST_QUESTIONS.length}
+            selectedAnswer={selectedAnswer}
+            onAnswerChange={(value) => {
+              setAnswers((current) => ({ ...current, [question.id]: value }));
+              setError("");
+            }}
+          />
 
           {error && <p className="kpt-error" role="alert">{error}</p>}
           <div className="kpt-nav">
