@@ -85,13 +85,13 @@ export default function Teaser() {
       <p className="teaser-copy">{t("We bouwen achter de schermen aan de ervaring. De deuren blijven nog even gesloten terwijl we de laatste details zorgvuldig afwerken.","We're building the experience behind the scenes. The doors will remain closed a little longer while we carefully finish the details.")}</p>
       <div className="teaser-build-status">
         <div className="teaser-build-status-heading"><span>{t("DESIGNING THE EXPERIENCE","DESIGNING THE EXPERIENCE")}</span><strong>{t("IN ONTWIKKELING","IN PROGRESS")}</strong></div>
-        <div className="teaser-build-track" role="progressbar" aria-label={t("AFTER HOURS is in ontwikkeling","AFTER HOURS is in development")} aria-valuetext={t("In ontwikkeling","In progress")}><span/></div>
+        <div className="teaser-build-track" aria-hidden="true"><span/></div>
         <small>{t("CONSENT FIRST · JOUW REGELS. JOUW TEMPO.","CONSENT FIRST · YOUR RULES. YOUR PACE.")}</small>
       </div>
       <p className="teaser-age-note">{t("AFTER HOURS is uitsluitend bedoeld voor volwassenen van 18 jaar en ouder. De app is nog niet geopend voor bezoekers.","AFTER HOURS is intended for adults aged 18 and over. The app is not yet open to visitors.")}</p>
     </section>
     <section className="moodboard-feature-grid teaser-feature-grid" aria-label={t("Wat eraan komt","What's coming")}>
-      {features.map(({icon: Icon,title,copy},i)=><article className="moodboard-feature-card" key={title}>
+      {features.map(({icon: Icon,title,copy})=><article className="moodboard-feature-card" key={title}>
         <Icon aria-hidden="true"/><strong>{title}</strong><small>{copy}</small><span className="teaser-feature-status">{t("IN AANBOUW","IN DEVELOPMENT")}</span>
       </article>)}
     </section>
