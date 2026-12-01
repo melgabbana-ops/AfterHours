@@ -73,9 +73,14 @@ export function enqueuePendingExperienceStop(
   const normalizedQueuedAt = queuedAt.trim();
   if (!normalizedRunId || !normalizedOwnerId || !normalizedQueuedAt) return false;
   const current = readAll(storage);
-  if (current.some((item) => item.runId === normalizedRunId && item.ownerId === normalizedOwnerId)) return true;
-  const pending = { runId: normalizedRunId, ownerId: normalizedOwnerId, queuedAt: normalizedQueuedAt };
   const key = stopKey(normalizedRunId, normalizedOwnerId);
+  if (current.some((item) => item.runId === normalizedRunId && item.ownerId === normalizedOwnerId)) {
+    // A durable copy already guarantees recovery after reload; discard any
+    // stale in-memory copy so it cannot shadow the persisted timestamp.
+    volatileStops.delete(key);
+    return true;
+  }
+  const pending = { runId: normalizedRunId, ownerId: normalizedOwnerId, queuedAt: normalizedQueuedAt };
   if (current.length >= MAX_PENDING_STOPS) {
     volatileStops.set(key, pending);
     return false;
