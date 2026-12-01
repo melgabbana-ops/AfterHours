@@ -99,15 +99,21 @@ export function removePendingExperienceStop(
   const normalizedRunId = runId.trim();
   const normalizedOwnerId = ownerId.trim();
   if (!normalizedRunId || !normalizedOwnerId) return false;
-  volatileStops.delete(stopKey(normalizedRunId, normalizedOwnerId));
+  const key = stopKey(normalizedRunId, normalizedOwnerId);
+  const volatileMarker = volatileStops.get(key);
   const current = readAll(storage);
   const next = current.filter((item) => item.runId !== normalizedRunId || item.ownerId !== normalizedOwnerId);
-  if (next.length === current.length) return true;
-  try {
-    if (next.length) storage.setItem(STORAGE_KEY, JSON.stringify(next));
-    else storage.removeItem(STORAGE_KEY);
-    return true;
-  } catch {
-    return false;
+  if (next.length !== current.length) {
+    try {
+      if (next.length) storage.setItem(STORAGE_KEY, JSON.stringify(next));
+      else storage.removeItem(STORAGE_KEY);
+    } catch {
+      // Keep an in-memory marker if durable cleanup fails. A failed cleanup
+      // must never make a pending STOP look cleared in the current app session.
+      volatileStops.set(key, volatileMarker ?? current.find((item) => item.runId === normalizedRunId && item.ownerId === normalizedOwnerId)!);
+      return false;
+    }
   }
+  volatileStops.delete(key);
+  return true;
 }
