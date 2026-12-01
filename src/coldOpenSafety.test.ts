@@ -31,6 +31,14 @@ describe("cold-open emergency STOP visibility", () => {
     expect(mainSource).toContain("stopWorldRuns=true");
   });
 
+  it("shows pending STOP recovery status on the direct safety screen", () => {
+    const safetyRoute = mainSource.indexOf('if(screen==="safety")return');
+    const safetyRouteContent = mainSource.slice(safetyRoute, mainSource.indexOf("if(maintenanceStatus.active)return", safetyRoute));
+
+    expect(safetyRoute).toBeGreaterThanOrEqual(0);
+    expect(safetyRouteContent).toContain('{safetySyncMessage&&<p className="safety-plan-message" role="status">{safetySyncMessage}</p>}');
+  });
+
   it("replays account-scoped Experience Engine STOP while recovering a persisted session STOP", () => {
     const pendingStopReplay = mainSource.indexOf("const revocationError=await revokeRemoteConsent(localState.session.id,pendingStopAt);");
     const worldStopRecovery = mainSource.indexOf("stopRemoteWorldRunsForAccount(user.id)", pendingStopReplay);
