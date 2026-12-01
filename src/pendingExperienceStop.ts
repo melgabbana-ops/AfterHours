@@ -24,16 +24,21 @@ function readAll(storage: PendingExperienceStopStorage): PendingExperienceStop[]
     if (!raw) return [];
     const parsed: unknown = JSON.parse(raw);
     if (!Array.isArray(parsed)) return [];
-    return parsed.filter((item): item is PendingExperienceStop =>
-      Boolean(item)
-      && typeof item === "object"
-      && typeof (item as PendingExperienceStop).runId === "string"
-      && (item as PendingExperienceStop).runId.trim().length > 0
-      && typeof (item as PendingExperienceStop).ownerId === "string"
-      && (item as PendingExperienceStop).ownerId.trim().length > 0
-      && typeof (item as PendingExperienceStop).queuedAt === "string"
-      && (item as PendingExperienceStop).queuedAt.length > 0
-    );
+    const normalized = parsed.flatMap((item): PendingExperienceStop[] => {
+      if (!item || typeof item !== "object") return [];
+      const candidate = item as Partial<PendingExperienceStop>;
+      if (typeof candidate.runId !== "string"
+        || typeof candidate.ownerId !== "string"
+        || typeof candidate.queuedAt !== "string") return [];
+      const runId = candidate.runId.trim();
+      const ownerId = candidate.ownerId.trim();
+      const queuedAt = candidate.queuedAt.trim();
+      if (!runId || !ownerId || !queuedAt) return [];
+      return [{ runId, ownerId, queuedAt }];
+    });
+    const unique = new Map<string, PendingExperienceStop>();
+    for (const item of normalized) unique.set(stopKey(item.runId, item.ownerId), item);
+    return [...unique.values()];
   } catch {
     return [];
   }
@@ -62,11 +67,14 @@ export function enqueuePendingExperienceStop(
   ownerId: string,
   queuedAt = new Date().toISOString(),
 ): boolean {
-  if (!runId.trim() || !ownerId.trim() || !queuedAt) return false;
+  const normalizedRunId = runId.trim();
+  const normalizedOwnerId = ownerId.trim();
+  const normalizedQueuedAt = queuedAt.trim();
+  if (!normalizedRunId || !normalizedOwnerId || !normalizedQueuedAt) return false;
   const current = readAll(storage);
-  if (current.some((item) => item.runId === runId && item.ownerId === ownerId)) return true;
-  const pending = { runId, ownerId, queuedAt };
-  const key = stopKey(runId, ownerId);
+  if (current.some((item) => item.runId === normalizedRunId && item.ownerId === normalizedOwnerId)) return true;
+  const pending = { runId: normalizedRunId, ownerId: normalizedOwnerId, queuedAt: normalizedQueuedAt };
+  const key = stopKey(normalizedRunId, normalizedOwnerId);
   if (current.length >= MAX_PENDING_STOPS) {
     volatileStops.set(key, pending);
     return false;
