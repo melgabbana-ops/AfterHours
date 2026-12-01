@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import KinkPersonalityTest, { KinkTestQuestionPanel, getKinkTestResultSafetyNotice } from "./KinkPersonalityTest";
 import { calculateKinkTestResult, KINK_TEST_QUESTIONS } from "./kinkTest";
 import kinkPersonalityTestSource from "./KinkPersonalityTest.tsx?raw";
-import kinkPersonalityTestStyles from "./kink-personality-test.css?inline";
+import { readFileSync } from "node:fs";
 
 describe("Kink Personality Test screen", () => {
   it("explains the 18+ reflection scope and local-only privacy in Dutch", () => {
@@ -39,8 +39,9 @@ describe("Kink Personality Test screen", () => {
     expect(kinkPersonalityTestSource).toContain("if (!result || !shouldFocusResultRef.current) return;");
     expect(kinkPersonalityTestSource).toContain("resultHeadingRef.current?.focus();");
     expect(kinkPersonalityTestSource).toContain("ref={resultHeadingRef} tabIndex={-1}");
-    expect(kinkPersonalityTestStyles).toContain(".kpt-result-hero h4:focus");
-    expect(kinkPersonalityTestStyles).toContain("outline: 2px solid #e1c895;");
+    const styles = readFileSync(new URL("./kink-personality-test.css", import.meta.url), "utf8");
+    expect(styles).toContain(".kpt-result-hero h4:focus");
+    expect(styles).toContain("outline: 2px solid #e1c895;");
   });
 
   it("labels each response group with both its question and scale prompt", () => {
