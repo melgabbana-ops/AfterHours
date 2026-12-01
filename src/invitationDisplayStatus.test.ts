@@ -31,6 +31,8 @@ describe("invitation date formatting", () => {
   it("formats expiry timestamps using the selected locale", () => {
     expect(formatInvitationDateTime(value, "nl-NL", "onbekend")).toBe(new Date(value).toLocaleString("nl-NL"));
     expect(formatInvitationDateTime(value, "en-GB", "unknown")).toBe(new Date(value).toLocaleString("en-GB"));
+    expect(formatInvitationDateTime(`  ${value}  `, "en-GB", "unknown")).toBe(new Date(value).toLocaleString("en-GB"));
+    expect(formatInvitationDate(`  ${value}  `, "nl-NL", "onbekend")).toBe(new Date(value).toLocaleDateString("nl-NL"));
   });
 
   it("formats saved draft dates without adding a time", () => {
