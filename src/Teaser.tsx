@@ -90,7 +90,7 @@ export default function Teaser() {
     </section>
     <section className="moodboard-feature-grid teaser-feature-grid" aria-label={t("Wat eraan komt","What's coming")}>
       {features.map(({icon: Icon,title,copy},i)=><article className="moodboard-feature-card" key={title}>
-        <span className="moodboard-feature-number">0{i+1}</span><Icon aria-hidden="true"/><strong>{title}</strong><small>{copy}</small><span className="teaser-feature-status">{t("IN AANBOUW","IN DEVELOPMENT")}</span>
+        <Icon aria-hidden="true"/><strong>{title}</strong><small>{copy}</small><span className="teaser-feature-status">{t("IN AANBOUW","IN DEVELOPMENT")}</span>
       </article>)}
     </section>
     <section className="moodboard-missions teaser-coming-soon">
