@@ -16,11 +16,18 @@ describe("Director's Room draft navigation safety", () => {
   });
 
   it("bases the discard prompt on the normalized unsaved-draft state", () => {
-    const start = world.indexOf("function confirmDiscardSceneDraft()");
+    const start = world.indexOf("function confirmDiscardSceneDraft(");
     const end = world.indexOf("function startNewScene()", start);
     const guard = world.slice(start, end);
     expect(guard).toContain('if (!sceneDraftDirty && sceneDraftStorageState !== "invalid") return true;');
     expect(guard).toContain('action === "leave" && (sceneDraftStorageState === "saved" || sceneDraftStorageState === "restored")');
     expect(guard).toContain("window.confirm(");
+  });
+
+  it("allows leaving without a discard prompt after a session draft is verified", () => {
+    const start = world.indexOf("function confirmDiscardSceneDraft(");
+    const end = world.indexOf("function clearStoredDirectorSceneDraft()", start);
+    const guard = world.slice(start, end);
+    expect(guard).toContain('action === "leave" && (sceneDraftStorageState === "saved" || sceneDraftStorageState === "restored")');
   });
 });
