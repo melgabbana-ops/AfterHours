@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   enqueuePendingExperienceStop,
   getPendingExperienceStops,
+  getPendingExperienceStopSources,
   mergePendingExperienceStopSources,
   removePendingExperienceStop,
   type PendingExperienceStopStorage,
@@ -55,6 +56,30 @@ describe("pending Experience Engine STOP queue", () => {
     ])).toEqual([
       { runId: "run-shared", ownerId: "owner-shared", queuedAt: "local-storage" },
       { runId: "run-session-only", ownerId: "owner-shared", queuedAt: "session-only" },
+    ]);
+  });
+
+  it("prefers recovered durable markers over volatile fallbacks across storage sources", () => {
+    const unreadableStorage: PendingExperienceStopStorage = {
+      getItem: () => { throw new Error("storage unavailable"); },
+      setItem: () => { throw new Error("storage unavailable"); },
+      removeItem: () => undefined,
+    };
+    expect(enqueuePendingExperienceStop(unreadableStorage, "run-cross-store", "owner-cross-store", "volatile")).toBe(false);
+
+    const sessionStorage = createStorage(JSON.stringify([
+      { runId: "run-cross-store", ownerId: "owner-cross-store", queuedAt: "session-durable" },
+    ]));
+    const localSources = getPendingExperienceStopSources(unreadableStorage, "owner-cross-store");
+    const sessionSources = getPendingExperienceStopSources(sessionStorage, "owner-cross-store");
+
+    expect(mergePendingExperienceStopSources([
+      localSources.durable,
+      sessionSources.durable,
+      localSources.volatile,
+      sessionSources.volatile,
+    ])).toEqual([
+      { runId: "run-cross-store", ownerId: "owner-cross-store", queuedAt: "session-durable" },
     ]);
   });
 
