@@ -23,6 +23,62 @@ export function createEmergencyStoppedState(
 }
 
 
+export type LocalEmergencyStopDependencies = {
+  loadState: () => AfterHoursState;
+  saveState: (state: AfterHoursState) => void;
+  clearTimer: (profileId: string) => boolean;
+};
+
+export type LocalEmergencyStopResult = {
+  saved: boolean;
+  timerCleared: boolean;
+  stoppedState: AfterHoursState | null;
+};
+
+/**
+ * Apply and verify STOP using only local state. The timer is cleared even when
+ * persistence fails; callers must never report success unless the saved state
+ * can be read back with the exact revocation timestamp.
+ */
+export function applyLocalEmergencyStop(
+  dependencies: LocalEmergencyStopDependencies,
+  now: string,
+): LocalEmergencyStopResult {
+  let current: AfterHoursState;
+  try {
+    current = dependencies.loadState();
+  } catch {
+    return { saved: false, timerCleared: false, stoppedState: null };
+  }
+
+  const stoppedState = createEmergencyStoppedState(current, now);
+  try {
+    dependencies.saveState(stoppedState);
+  } catch {
+    // Continue to clear the timer even when storage quota or access fails.
+  }
+
+  let timerCleared = false;
+  try {
+    timerCleared = dependencies.clearTimer(current.profile.id);
+  } catch {
+    // A stopped session must remain stopped even if timer cleanup is unavailable.
+  }
+
+  let saved = false;
+  try {
+    const persisted = dependencies.loadState();
+    saved = persisted.session.status === "stopped"
+      && persisted.consent.status === "revoked"
+      && persisted.consent.revokedAt === now;
+  } catch {
+    // Never claim that local STOP was persisted without read-back verification.
+  }
+
+  return { saved, timerCleared, stoppedState };
+}
+
+
 export type EmergencyStopRemoteStatus = "idle" | "pending" | "confirmed" | "failed" | "local-only";
 
 /** Describe server and local STOP outcomes without claiming a local save succeeded when it did not. */
