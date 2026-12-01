@@ -1,6 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import KinkPersonalityTest from "./KinkPersonalityTest";
+import KinkPersonalityTest, { KinkTestQuestionPanel } from "./KinkPersonalityTest";
+import { KINK_TEST_QUESTIONS } from "./kinkTest";
 
 describe("Kink Personality Test screen", () => {
   it("explains the 18+ reflection scope and local-only privacy in Dutch", () => {
@@ -11,6 +12,26 @@ describe("Kink Personality Test screen", () => {
     expect(markup).toContain("niet opgeslagen of verstuurd");
     expect(markup).toContain("Start de test");
     expect(markup).toContain("disabled");
+  });
+
+  it("labels each response group with both its question and scale prompt", () => {
+    const question = KINK_TEST_QUESTIONS[0];
+    const markup = renderToStaticMarkup(
+      <KinkTestQuestionPanel
+        language="nl"
+        question={question}
+        step={0}
+        totalQuestions={KINK_TEST_QUESTIONS.length}
+        selectedAnswer={undefined}
+        onAnswerChange={() => undefined}
+      />,
+    );
+
+    expect(markup).toContain('aria-labelledby="kpt-question-explorer-01 kpt-scale-legend-explorer-01"');
+    expect(markup).toContain('id="kpt-question-explorer-01"');
+    expect(markup).toContain('id="kpt-scale-legend-explorer-01"');
+    expect(markup).toContain(question.nl);
+    expect(markup).toContain("Hoe goed past dit bij jou?");
   });
 
   it("provides the same age and privacy information in English", () => {
