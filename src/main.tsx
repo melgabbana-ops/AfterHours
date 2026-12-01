@@ -330,6 +330,19 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
    const pendingStopAt=getPendingStopTimestamp(localState.session.status,localState.consent.status,localState.consent.revokedAt,localState.session.updatedAt);
    if(pendingStopAt){
     const revocationError=await revokeRemoteConsent(localState.session.id,pendingStopAt);
+    let worldStopMessage="";
+    try{
+     const worldStopResult=await stopRemoteWorldRunsForAccount(user.id);
+     if(worldStopResult.unpersisted>0){
+      worldStopMessage=t("Niet iedere Experience Engine-stop kon worden bevestigd of veilig voor herhaling worden opgeslagen.","Not every Experience Engine stop could be confirmed or safely queued for retry.");
+     }else if(worldStopResult.queued>0){
+      worldStopMessage=t("Sommige Experience Engine-stops wachten op serverbevestiging; de herhaling is veilig voor dit account bewaard.","Some Experience Engine stops are awaiting server confirmation; a retry has been safely saved for this account.");
+     }else if(worldStopResult.stopped>0){
+      worldStopMessage=t("Openstaande Experience Engine-ervaringen zijn ook gestopt.","Unfinished Experience Engine experiences have also been stopped.");
+     }
+    }catch{
+     worldStopMessage=t("Openstaande Experience Engine-ervaringen konden niet worden gecontroleerd.","Unfinished Experience Engine experiences could not be checked.");
+    }
     if(!active||generation!==hydrateGeneration.current)return;
     if(revocationError){
      setRemoteStateVerified(false);
@@ -337,11 +350,12 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
      setRunning(false);
      setCheckIn("stop");
      setSyncUserId(null);
-     setSafetySyncMessage(t("Je STOP is lokaal opgeslagen, maar de server heeft de intrekking nog niet bevestigd. De sessie blijft gestopt. Controleer je verbinding; de intrekking wordt automatisch opnieuw geprobeerd zodra je weer online bent.","Your STOP is saved locally, but the server has not confirmed revocation. The session remains stopped. Check your connection; revocation will be retried automatically when you are back online."));
+     const consentFailure=t("Je STOP is lokaal opgeslagen, maar de server heeft de intrekking nog niet bevestigd. De sessie blijft gestopt. Controleer je verbinding; de intrekking wordt automatisch opnieuw geprobeerd zodra je weer online bent.","Your STOP is saved locally, but the server has not confirmed revocation. The session remains stopped. Check your connection; revocation will be retried automatically when you are back online.");
+     setSafetySyncMessage(worldStopMessage?consentFailure+" "+worldStopMessage:consentFailure);
      setAuthReady(true);
      return;
     }
-    setSafetySyncMessage("");
+    setSafetySyncMessage(worldStopMessage);
    }
    let remoteRounds:Awaited<ReturnType<typeof loadRemoteRounds>>=[];
    try{
