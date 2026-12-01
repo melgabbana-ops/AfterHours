@@ -24,6 +24,7 @@ describe("Kink Personality Test screen", () => {
         totalQuestions={KINK_TEST_QUESTIONS.length}
         selectedAnswer={undefined}
         onAnswerChange={() => undefined}
+        onExit={() => undefined}
       />,
     );
 
@@ -33,6 +34,24 @@ describe("Kink Personality Test screen", () => {
     expect(markup).toContain('id="kpt-scale-legend-explorer-01"');
     expect(markup).toContain(question.nl.split("'").join("&#x27;"));
     expect(markup).toContain("Hoe goed past dit bij jou?");
+  });
+
+  it("offers a clear, bilingual exit that tells users their answers will be cleared", () => {
+    const question = KINK_TEST_QUESTIONS[0];
+    const renderPanel = (language: "nl" | "en") => renderToStaticMarkup(
+      <KinkTestQuestionPanel
+        language={language}
+        question={question}
+        step={0}
+        totalQuestions={KINK_TEST_QUESTIONS.length}
+        selectedAnswer={undefined}
+        onAnswerChange={() => undefined}
+        onExit={() => undefined}
+      />,
+    );
+
+    expect(renderPanel("nl")).toContain("Test verlaten en antwoorden wissen");
+    expect(renderPanel("en")).toContain("Leave test and clear answers");
   });
 
   it("keeps explicit consent separate from the Kink Test result in both languages", () => {

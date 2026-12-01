@@ -304,6 +304,28 @@
   border-top: 1px solid rgba(216, 189, 138, .16);
 }
 
+.kpt-exit-row {
+  display: flex;
+  justify-content: flex-end;
+  padding-top: 14px;
+}
+
+.kpt-exit-button {
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 14px;
+  color: #c9c0b3;
+  background: transparent;
+  border-color: rgba(216, 189, 138, .22);
+  font-size: .82rem;
+}
+
+.kpt-exit-button:hover {
+  color: #f5eee2;
+  background: rgba(216, 189, 138, .055);
+  border-color: rgba(216, 189, 138, .5);
+}
+
 .kpt-error {
   margin: 0 0 12px;
   color: #f2eadc;
@@ -428,6 +450,14 @@
 
   .kpt-nav {
     gap: 8px;
+  }
+
+  .kpt-exit-row {
+    justify-content: stretch;
+  }
+
+  .kpt-exit-button {
+    width: 100%;
   }
 
   .kpt-button {

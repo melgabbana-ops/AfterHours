@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, ShieldCheck, Sparkles, X } from "lucide-react";
 import {
   calculateKinkTestResult,
   KINK_TEST_QUESTIONS,
@@ -30,6 +30,7 @@ type KinkTestQuestionPanelProps = {
   totalQuestions: number;
   selectedAnswer: number | undefined;
   onAnswerChange: (value: number) => void;
+  onExit: () => void;
 };
 
 export function KinkTestQuestionPanel({
@@ -39,6 +40,7 @@ export function KinkTestQuestionPanel({
   totalQuestions,
   selectedAnswer,
   onAnswerChange,
+  onExit,
 }: KinkTestQuestionPanelProps) {
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
   const questionHeadingRef = useRef<HTMLHeadingElement | null>(null);
@@ -138,6 +140,15 @@ export default function KinkPersonalityTest({ language }: { language: Language }
     setError("");
   };
 
+  const exitTest = () => {
+    setAdultConfirmed(false);
+    setStarted(false);
+    setStep(0);
+    setAnswers({});
+    setResult(null);
+    setError("");
+  };
+
   const styleTitle = (style: KinkTestStyle) =>
     language === "nl" ? KINK_TEST_STYLE_COPY[style].titleNL : KINK_TEST_STYLE_COPY[style].titleEN;
   const styleDescription = (style: KinkTestStyle) =>
@@ -221,6 +232,7 @@ export default function KinkPersonalityTest({ language }: { language: Language }
               setAnswers((current) => ({ ...current, [question.id]: value }));
               setError("");
             }}
+            onExit={exitTest}
           />
 
           {error && <p className="kpt-error" role="alert">{error}</p>}
@@ -231,6 +243,16 @@ export default function KinkPersonalityTest({ language }: { language: Language }
             <button type="button" className="kpt-button kpt-button--primary" disabled={selectedAnswer === undefined} onClick={moveNext}>
               {step === KINK_TEST_QUESTIONS.length - 1 ? t("Bekijk resultaat", "View result") : t("Volgende", "Next")}
               <ArrowRight size={16} />
+            </button>
+          </div>
+          <div className="kpt-exit-row">
+            <button
+              type="button"
+              className="kpt-button kpt-button--secondary kpt-exit-button"
+              onClick={onExit}
+            >
+              <X size={15} aria-hidden="true" />
+              {t("Test verlaten en antwoorden wissen", "Leave test and clear answers")}
             </button>
           </div>
         </div>
