@@ -79,8 +79,12 @@ export function getPendingExperienceStopSources(
 ): PendingExperienceStopSources {
   const normalizedOwnerId = ownerId.trim();
   if (!normalizedOwnerId) return { durable: [], volatile: [] };
+  const durable = readAll(storage).items.filter((item) => item.ownerId === normalizedOwnerId);
+  // A recovered durable marker supersedes the same in-memory fallback, just
+  // as it did before durable and volatile sources were exposed separately.
+  for (const item of durable) volatileStops.delete(stopKey(item.runId, item.ownerId));
   return {
-    durable: readAll(storage).items.filter((item) => item.ownerId === normalizedOwnerId),
+    durable,
     volatile: [...volatileStops.values()].filter((item) => item.ownerId === normalizedOwnerId),
   };
 }
