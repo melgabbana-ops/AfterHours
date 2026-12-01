@@ -56,7 +56,15 @@ export function getPendingExperienceStops(
     if (item.ownerId === normalizedOwnerId) unique.set(stopKey(item.runId, item.ownerId), item);
   }
   for (const item of volatileStops.values()) {
-    if (item.ownerId === normalizedOwnerId) unique.set(stopKey(item.runId, item.ownerId), item);
+    if (item.ownerId !== normalizedOwnerId) continue;
+    const key = stopKey(item.runId, item.ownerId);
+    if (unique.has(key)) {
+      // Persistent storage is authoritative once the marker is recovered.
+      // Remove the stale volatile copy so it cannot shadow the durable record.
+      volatileStops.delete(key);
+      continue;
+    }
+    unique.set(key, item);
   }
   return [...unique.values()];
 }
