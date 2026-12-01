@@ -10,6 +10,7 @@ import { validateExperienceRunSnapshot } from "./experienceRunSnapshot";
 import { getExperienceStartBlockReason, shouldAutoStopRecoverableExperienceRun, shouldShowExperienceEmergencyDock } from "./experienceAccess";
 import { validateDirectorSceneDraft } from "./directorSceneDraft";
 import { DIRECTOR_SCENE_STARTER_STEPS, hasUnsavedDirectorSceneChanges } from "./directorSceneDraftState";
+import { clearDirectorSceneDraft, loadDirectorSceneDraft, saveDirectorSceneDraft, type DirectorSceneDraftStorageStatus } from "./directorSceneDraftStorage";
 import { isWorldOwnerAttemptCurrent, runWorldOwnerDeletionSequence, type WorldOwnerAttempt } from "./worldOwnerAttempt";
 import { isDominionProfileVisible } from "./dominionProfileAccess";
 import { isRitualDeckVisible, shouldRevealRitualDraw } from "./ritualDeckAccess";
@@ -224,6 +225,7 @@ export default function CinematicWorld({
   onOpenGameLibrary, onOpenAftercare, onOpenSafetyPlan
 }: Props) {
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
+  const sceneDraftOwnerKey = remoteProfileId ? `${remoteProfileId}:${language}` : null;
   const [tab, setTab] = useState<Tab>(() => consumeInvitationTokenFromUrl(window.location.href).hadInviteParameter ? "invitation" : "experience");
   const [records, setRecords] = useState<RecordMap>(EMPTY_RECORDS);
   const [runs, setRuns] = useState<ExperienceRun[]>([]);
@@ -358,6 +360,8 @@ export default function CinematicWorld({
   const [sceneTitle, setSceneTitle] = useState("");
   const [sceneDescription, setSceneDescription] = useState("");
   const [sceneSteps, setSceneSteps] = useState("");
+  const [sceneDraftStorageState, setSceneDraftStorageState] = useState<DirectorSceneDraftStorageStatus>("unavailable");
+  const [sceneDraftReadyFor, setSceneDraftReadyFor] = useState<string | null>(null);
   const [vaultPassphrase, setVaultPassphrase] = useState("");
   const [vaultTitle, setVaultTitle] = useState("");
   const [vaultDraft, setVaultDraft] = useState("");
@@ -485,6 +489,12 @@ export default function CinematicWorld({
     let active = true;
     setLoading(true);
     setError("");
+    setSceneDraftReadyFor(null);
+    const sceneDraftLoad = remoteProfileId
+      ? loadDirectorSceneDraft(remoteProfileId)
+      : { status: "unavailable" as const };
+    setSceneDraftStorageState(sceneDraftLoad.status);
+    setSceneDraftReadyFor(sceneDraftOwnerKey);
     setRecords(EMPTY_RECORDS);
     setRitualDeckLoadedFor(null);
     setRuns([]);
@@ -512,18 +522,22 @@ export default function CinematicWorld({
     setActiveRunId(null);
     setActiveScene(null);
     setRunStatus(null);
-    setEditingSceneKey(null);
+    setEditingSceneKey(sceneDraftLoad.status === "restored" ? sceneDraftLoad.draft.editingSceneKey : null);
     setDeletingSceneKey(null);
-    setSceneTitle("");
-    setSceneDescription("");
-    setSceneSteps(DIRECTOR_SCENE_STARTER_STEPS);
+    setSceneTitle(sceneDraftLoad.status === "restored" ? sceneDraftLoad.draft.title : "");
+    setSceneDescription(sceneDraftLoad.status === "restored" ? sceneDraftLoad.draft.description : "");
+    setSceneSteps(sceneDraftLoad.status === "restored" ? sceneDraftLoad.draft.stepsText : DIRECTOR_SCENE_STARTER_STEPS);
     setInviteTitle(t("Een uitnodiging na middernacht", "A Midnight Invitation"));
     setInviteMessage(t("Ik nodig je uit om samen iets nieuws te verkennen. Alleen als dit voor jou goed voelt. We bespreken vooraf grenzen, signalen en aftercare.", "I invite you to explore something new together. Only if it feels right to you. We will discuss boundaries, signals and aftercare first."));
     setCustomCardTitle("");
     setCustomCardText("");
     setCurrentCard(null);
     setVaultMessage("");
-    setMessage("");
+    setMessage(sceneDraftLoad.status === "restored"
+      ? t("Je onvoltooide scèneconcept is hersteld uit deze browsersessie.", "Your unfinished scene draft was restored from this browser session.")
+      : sceneDraftLoad.status === "invalid"
+        ? t("Een eerder scèneconcept kon niet veilig worden gelezen. Het is bewaard en niet overschreven. Sla je scène op of kies bewust voor een nieuw concept.", "A previous scene draft could not be read safely. It has been preserved and not overwritten. Save your scene or deliberately choose a new draft.")
+        : "");
     sensoryAudioGuardRef.current.invalidate();
     const previousAudioContext = audioContext.current;
     audioContext.current = null;
@@ -627,6 +641,26 @@ export default function CinematicWorld({
     void load();
     return () => { active = false; };
   }, [remoteProfileId, language]);
+
+  useEffect(() => {
+    if (!remoteProfileId || !sceneDraftOwnerKey || sceneDraftReadyFor !== sceneDraftOwnerKey) return;
+    if (sceneDraftStorageState === "invalid") return;
+
+    if (!sceneDraftDirty) {
+      if (sceneDraftStorageState === "restored" || sceneDraftStorageState === "saved") {
+        setSceneDraftStorageState(clearDirectorSceneDraft(remoteProfileId) ? "empty" : "unavailable");
+      }
+      return;
+    }
+
+    const saved = saveDirectorSceneDraft(remoteProfileId, {
+      title: sceneTitle,
+      description: sceneDescription,
+      stepsText: sceneSteps,
+      editingSceneKey,
+    });
+    setSceneDraftStorageState(saved ? "saved" : "unavailable");
+  }, [remoteProfileId, sceneDraftOwnerKey, sceneDraftReadyFor, sceneDraftStorageState, sceneDraftDirty, sceneTitle, sceneDescription, sceneSteps, editingSceneKey]);
 
   useLayoutEffect(() => {
     // Close the render-to-effect race: hide before the browser can paint a
@@ -1351,8 +1385,11 @@ export default function CinematicWorld({
         updatedAt: new Date().toISOString()
       }, "scene-maker");
       if (!isOwnerCurrent()) return;
+      const draftCleared = clearStoredDirectorSceneDraft(ownerId);
       setEditingSceneKey(key);
-      setMessage(t("Scène opgeslagen. Je vindt hem nu direct terug in The Experience Engine.", "Scene saved. You can now find it directly in The Experience Engine."));
+      setMessage(draftCleared
+        ? t("Scène opgeslagen. Je vindt hem nu direct terug in The Experience Engine.", "Scene saved. You can now find it directly in The Experience Engine.")
+        : t("Scène opgeslagen, maar de tijdelijke conceptkopie kon niet worden verwijderd.", "Scene saved, but the temporary draft copy could not be cleared."));
     } catch (cause) {
       if (isOwnerCurrent()) {
         setError(cause instanceof Error ? cause.message : t("Scène opslaan is niet gelukt.", "Could not save scene."));
@@ -1373,29 +1410,43 @@ export default function CinematicWorld({
   }
 
   function confirmDiscardSceneDraft() {
-    if (!sceneDraftDirty) return true;
-    return window.confirm(t(
-      "Je hebt niet-opgeslagen wijzigingen. Wil je deze wijzigingen weggooien?",
-      "You have unsaved changes. Discard them?"
-    ));
+    if (!sceneDraftDirty && sceneDraftStorageState !== "invalid") return true;
+    return window.confirm(sceneDraftStorageState === "invalid"
+      ? t(
+        "Een eerder concept kon niet worden gelezen. Wil je dit onleesbare tijdelijke concept bewust verwijderen en doorgaan?",
+        "A previous draft could not be read. Do you want to deliberately remove that unreadable temporary draft and continue?"
+      )
+      : t(
+        "Je hebt niet-opgeslagen wijzigingen. Wil je deze wijzigingen weggooien?",
+        "You have unsaved changes. Discard them?"
+      ));
+  }
+
+  function clearStoredDirectorSceneDraft(ownerId = remoteProfileId) {
+    const cleared = ownerId ? clearDirectorSceneDraft(ownerId) : true;
+    setSceneDraftStorageState(cleared ? "empty" : "unavailable");
+    return cleared;
   }
 
   function startNewScene() {
     if (!confirmDiscardSceneDraft()) return;
+    const draftCleared = clearStoredDirectorSceneDraft();
     setEditingSceneKey(null);
     setSceneTitle("");
     setSceneDescription("");
     setSceneSteps("");
     setError("");
-    setMessage("");
+    setMessage(draftCleared ? "" : t("Het nieuwe concept is gestart, maar de oude tijdelijke kopie kon niet worden verwijderd.", "The new draft was started, but the previous temporary copy could not be cleared."));
   }
 
   function editScene(scene: Scene) {
     if (!confirmDiscardSceneDraft()) return;
+    const draftCleared = clearStoredDirectorSceneDraft();
     setEditingSceneKey(scene.key);
     setSceneTitle(scene.title);
     setSceneDescription(scene.description);
     setSceneSteps(scene.steps.join("\n"));
+    if (!draftCleared) setMessage(t("De scène is geopend, maar de vorige tijdelijke conceptkopie kon niet worden verwijderd.", "The scene was opened, but the previous temporary draft copy could not be cleared."));
     setTab("director");
   }
 
@@ -1425,6 +1476,7 @@ export default function CinematicWorld({
       if (!isOwnerCurrent()) return;
       setRecords((current) => ({ ...current, director: current.director.filter((record) => record.record_key !== key) }));
       if (removesCurrentDraft) {
+        clearStoredDirectorSceneDraft(ownerId);
         setEditingSceneKey(null);
         setSceneTitle("");
         setSceneDescription("");
@@ -2376,6 +2428,10 @@ export default function CinematicWorld({
           <div className="cw-section-heading"><span className="cw-kicker">DESIGN YOUR SCENE</span><h2><Clapperboard /> The Director's Room</h2><p>{t("Ontwerp een scène met eigen fases. Zodra je opslaat, verschijnt die direct in The Experience Engine.", "Design a scene with your own steps. Once saved, it appears directly in The Experience Engine.")}</p></div>
           <div className="cw-form-panel">
             {sceneDraftDirty && <p className="cw-inline-message">{t("Je hebt niet-opgeslagen wijzigingen.", "You have unsaved changes.")}</p>}
+            {sceneDraftDirty && sceneDraftStorageState === "saved" && <p className="cw-inline-message" role="status">{t("Concept tijdelijk bewaard in deze browsersessie op dit apparaat. Niet versleuteld; gebruik Black Vault voor vertrouwelijke notities.", "Draft temporarily saved in this browser session on this device. Not encrypted; use Black Vault for confidential notes.")}</p>}
+            {sceneDraftDirty && sceneDraftStorageState === "restored" && <p className="cw-inline-message" role="status">{t("Onvoltooid concept hersteld uit deze browsersessie.", "Unfinished draft restored from this browser session.")}</p>}
+            {sceneDraftDirty && sceneDraftStorageState === "unavailable" && <p className="cw-inline-message" role="alert">{t("Het concept kon niet tijdelijk worden bewaard. Sla de scène op voordat je deze ruimte verlaat.", "The draft could not be saved temporarily. Save the scene before leaving this space.")}</p>}
+            {sceneDraftStorageState === "invalid" && <p className="cw-inline-message" role="alert">{t("Een eerder concept kon niet veilig worden gelezen en is niet overschreven. Sla je scène op of kies bewust voor een nieuw concept.", "A previous draft could not be read safely and has not been overwritten. Save your scene or deliberately choose a new draft.")}</p>}
             <label>{t("Naam van de scène", "Scene title")}<input value={sceneTitle} onChange={(event) => setSceneTitle(event.target.value)} maxLength={80} placeholder={t("Bijvoorbeeld: The Golden Hour", "For example: The Golden Hour")} /></label>
             <label>{t("Sfeer en intentie", "Atmosphere and intention")}<textarea value={sceneDescription} onChange={(event) => setSceneDescription(event.target.value)} rows={3} maxLength={500} /></label>
             <label>{t("Scènefases, één per regel (max. 40)", "Scene steps, one per line (max. 40)")}<textarea id="director-scene-steps" aria-describedby="director-scene-step-count" value={sceneSteps} onChange={(event) => setSceneSteps(event.target.value)} rows={7} maxLength={5000} /></label>
