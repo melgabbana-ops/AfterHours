@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { applyLocalEmergencyStop, createEmergencyStoppedState, getEmergencyStopStatusMessage } from "./emergencyStop";
 import { defaultState } from "./storage";
+import type { AfterHoursState } from "./types";
 
 function activeState() {
   const state = defaultState();
@@ -103,7 +104,7 @@ describe("verified local emergency STOP helper", () => {
   const now = "2026-12-01T18:00:00.000Z";
 
   it("persists and verifies STOP before returning success", () => {
-    let persisted = activeState();
+    let persisted: AfterHoursState = activeState();
     const clearedProfiles: string[] = [];
     const result = applyLocalEmergencyStop({
       loadState: () => persisted,
