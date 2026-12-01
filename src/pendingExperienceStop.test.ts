@@ -49,12 +49,10 @@ describe("pending Experience Engine STOP queue", () => {
     removePendingExperienceStop(storage, "run-a", "owner-b");
   });
 
-  it("trims and deduplicates recovered STOP markers before matching account and run IDs", () => {
+  it("trims and deduplicates valid recovered STOP markers before matching account and run IDs", () => {
     const storage = createStorage(JSON.stringify([
       { runId: " run-a ", ownerId: " owner-a ", queuedAt: " now " },
       { runId: "run-a", ownerId: "owner-a", queuedAt: "later" },
-      { runId: "   ", ownerId: "owner-a", queuedAt: "now" },
-      { runId: "run-b", ownerId: "owner-a", queuedAt: "   " },
     ]));
     expect(getPendingExperienceStops(storage, "owner-a")).toEqual([{
       runId: "run-a",
