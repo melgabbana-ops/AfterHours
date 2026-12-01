@@ -93,12 +93,22 @@ export function KinkTestQuestionPanel({
   );
 }
 
-export default function KinkPersonalityTest({ language }: { language: Language }) {
+type KinkPersonalityTestProps = {
+  language: Language;
+  initialResult?: KinkTestResult | null;
+  onResultChange?: (result: KinkTestResult | null) => void;
+};
+
+export default function KinkPersonalityTest({
+  language,
+  initialResult = null,
+  onResultChange,
+}: KinkPersonalityTestProps) {
   const [adultConfirmed, setAdultConfirmed] = useState(false);
   const [started, setStarted] = useState(false);
   const [step, setStep] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
-  const [result, setResult] = useState<KinkTestResult | null>(null);
+  const [result, setResult] = useState<KinkTestResult | null>(() => initialResult);
   const [error, setError] = useState("");
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
   const question = KINK_TEST_QUESTIONS[step];
@@ -109,6 +119,7 @@ export default function KinkPersonalityTest({ language }: { language: Language }
   );
 
   const startTest = () => {
+    onResultChange?.(null);
     setAnswers({});
     setStep(0);
     setResult(null);
@@ -123,6 +134,7 @@ export default function KinkPersonalityTest({ language }: { language: Language }
       return;
     }
     setResult(nextResult);
+    onResultChange?.(nextResult);
     setStarted(false);
     setError("");
   };
@@ -143,6 +155,7 @@ export default function KinkPersonalityTest({ language }: { language: Language }
   };
 
   const resetTest = () => {
+    onResultChange?.(null);
     setStarted(false);
     setStep(0);
     setAnswers({});
@@ -151,6 +164,7 @@ export default function KinkPersonalityTest({ language }: { language: Language }
   };
 
   const exitTest = () => {
+    onResultChange?.(null);
     setAdultConfirmed(false);
     setStarted(false);
     setStep(0);
@@ -201,8 +215,8 @@ export default function KinkPersonalityTest({ language }: { language: Language }
             <span>{t("Ik ben 18 jaar of ouder en wil deze reflectietest doen.", "I am 18 or older and want to take this reflection test.")}</span>
           </label>
           <p className="kpt-privacy-note">{t(
-            "Je antwoorden en resultaat blijven alleen in deze open pagina. Ze worden niet opgeslagen of verstuurd. Sluiten of opnieuw laden wist de test.",
-            "Your answers and result stay only in this open page. They are not stored or sent. Closing or reloading clears the test.",
+            "Je antwoorden en resultaat blijven alleen in het geheugen van deze open app-sessie. Ze worden niet opgeslagen of verstuurd. De app sluiten of opnieuw laden wist de test.",
+            "Your answers and result stay only in this open app session's memory. They are not stored or sent. Closing or reloading the app clears the test.",
           )}</p>
           <p className="kpt-privacy-note">{t(
             "Deze versie past geen XP of accountgegevens aan.",

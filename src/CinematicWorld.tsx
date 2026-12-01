@@ -41,6 +41,7 @@ import {
   saveWorldRecord, updateExperienceRun, withdrawExperienceConsent,
   type ExperienceInvitation, type ExperienceInvitationPreview, type ExperienceRun, type WorldModule, type WorldRecord
 } from "./services/worldRecords";
+import { getKinkTestReflectionLens, type KinkTestStyle } from "./kinkTest";
 import "./cinematic-experience.css";
 
 type Props = {
@@ -48,6 +49,7 @@ type Props = {
   remoteProfileId: string | null;
   consentActive: boolean;
   canStartExperience: boolean;
+  reflectionStyles: readonly KinkTestStyle[];
   onBack: () => void;
   onRequestConsent: () => void;
   onSafetyPause: () => void;
@@ -220,11 +222,12 @@ async function deriveVaultKey(passphrase: string, salt: Uint8Array): Promise<Cry
 }
 
 export default function CinematicWorld({
-  language, remoteProfileId, consentActive, canStartExperience,
+  language, remoteProfileId, consentActive, canStartExperience, reflectionStyles,
   onBack, onRequestConsent, onSafetyPause, onSafetyResume, onSafetyStop,
   onOpenGameLibrary, onOpenAftercare, onOpenSafetyPlan
 }: Props) {
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
+  const reflectionLens = getKinkTestReflectionLens(reflectionStyles, language);
   const sceneDraftOwnerKey = remoteProfileId ? `${remoteProfileId}:${language}` : null;
   const [tab, setTab] = useState<Tab>(() => consumeInvitationTokenFromUrl(window.location.href).hadInviteParameter ? "invitation" : "experience");
   const [records, setRecords] = useState<RecordMap>(EMPTY_RECORDS);
@@ -2362,6 +2365,17 @@ export default function CinematicWorld({
       {tab === "experience" && (
         <section id="cw-active-panel" role="tabpanel" aria-labelledby={`cw-tab-${tab}`} tabIndex={0} className="cw-section cw-section--experience">
           <div className="cw-section-heading"><span className="cw-kicker">THE HEART OF AFTER HOURS</span><h2><Sparkles /> The Experience Engine</h2><p>{t("Kies een bestaande scène of speel je eigen ontwerp uit The Director's Room. Elke stap wordt bewaard, elke hervatting vraagt opnieuw om consent.", "Choose a built-in scene or run your own creation from The Director's Room. Every step is saved, and every resume requires fresh consent.")}</p></div>
+
+          {reflectionLens && (
+            <aside className="cw-reflection-lens" role="note" aria-labelledby="cw-reflection-lens-title">
+              <span className="cw-kicker">{t("VRIJWILLIGE REFLECTIE", "OPTIONAL REFLECTION")}</span>
+              <h3 id="cw-reflection-lens-title">{reflectionLens.title}</h3>
+              <div className="cw-reflection-lens-styles">
+                {reflectionLens.styleLabels.map((label) => <span key={label}>{label}</span>)}
+              </div>
+              <p>{reflectionLens.note}</p>
+            </aside>
+          )}
 
           {recoverableRun && !activeRunId && (
             <div className="cw-resume-card">

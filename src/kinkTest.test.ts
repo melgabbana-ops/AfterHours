@@ -6,6 +6,7 @@ import {
   KINK_TEST_REWARD_XP,
   KINK_TEST_STYLES,
   getKinkTestSessionKey,
+  getKinkTestReflectionLens,
 } from "./kinkTest";
 
 function answersFor(getValue: (style: string, index: number) => number) {
@@ -57,6 +58,23 @@ describe("Kink Test reflection model", () => {
   it("preserves ties as a mixed profile instead of forcing a single label", () => {
     const result = calculateKinkTestResult(answersFor(() => 4));
     expect(result?.leadingStyles).toEqual([...KINK_TEST_STYLES]);
+  });
+
+  it("creates a deterministic, non-prescriptive reflection lens from valid leading styles", () => {
+    expect(getKinkTestReflectionLens([], "nl")).toBeNull();
+    expect(getKinkTestReflectionLens(["unknown"], "nl")).toBeNull();
+
+    const dutch = getKinkTestReflectionLens(["solo", "explorer", "solo"], "nl");
+    expect(dutch).toEqual({
+      title: "Jouw reflectielens",
+      styleLabels: ["Explorer", "Solo"],
+      note: "Gebruik dit als vrijwillige gespreksstarter. Het kiest geen scène, rol of opdracht en vervangt nooit actuele, expliciete toestemming.",
+    });
+
+    const english = getKinkTestReflectionLens(["strategist"], "en");
+    expect(english?.title).toBe("Your reflection lens");
+    expect(english?.styleLabels).toEqual(["Strategist"]);
+    expect(english?.note).toContain("never replaces current, explicit consent");
   });
 
   it("keeps the existing reward contract without granting XP in the client", () => {

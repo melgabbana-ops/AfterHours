@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import KinkPersonalityTest, { KinkTestQuestionPanel, getKinkTestResultSafetyNotice } from "./KinkPersonalityTest";
-import { KINK_TEST_QUESTIONS } from "./kinkTest";
+import { calculateKinkTestResult, KINK_TEST_QUESTIONS } from "./kinkTest";
 
 describe("Kink Personality Test screen", () => {
   it("explains the 18+ reflection scope and local-only privacy in Dutch", () => {
@@ -10,8 +10,25 @@ describe("Kink Personality Test screen", () => {
     expect(markup).toContain("Ik ben 18 jaar of ouder");
     expect(markup).toContain("nooit toestemming voor een handeling");
     expect(markup).toContain("niet opgeslagen of verstuurd");
+    expect(markup).toContain("open app-sessie");
     expect(markup).toContain("Start de test");
     expect(markup).toContain("disabled");
+  });
+
+  it("restores an in-memory result when returning to the profile during the same app session", () => {
+    const answers = Object.fromEntries(KINK_TEST_QUESTIONS.map((question) => [
+      question.id,
+      question.style === "explorer" ? 5 : 1,
+    ]));
+    const initialResult = calculateKinkTestResult(answers);
+    const markup = renderToStaticMarkup(
+      <KinkPersonalityTest language="nl" initialResult={initialResult} />,
+    );
+
+    expect(markup).toContain("Jouw sterkste speelstijl");
+    expect(markup).toContain("Explorer");
+    expect(markup).toContain("geen verzoek, opdracht of toestemming");
+    expect(markup).toContain("niet bewaard of gedeeld");
   });
 
   it("labels each response group with both its question and scale prompt", () => {
@@ -65,6 +82,7 @@ describe("Kink Personality Test screen", () => {
     const markup = renderToStaticMarkup(<KinkPersonalityTest language="en" />);
     expect(markup).toContain("I am 18 or older");
     expect(markup).toContain("not stored or sent");
+    expect(markup).toContain("open app session");
     expect(markup).toContain("never consent for any activity");
     expect(markup).toContain("Start the test");
   });

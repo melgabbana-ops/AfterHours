@@ -179,6 +179,31 @@ export type KinkTestResult = {
   leadingStyles: KinkTestStyle[];
 };
 
+export type KinkTestReflectionLens = {
+  title: string;
+  styleLabels: string[];
+  note: string;
+};
+
+/** Builds a non-prescriptive, in-memory reflection summary for the Experience Engine. */
+export function getKinkTestReflectionLens(
+  styles: readonly string[],
+  language: "nl" | "en",
+): KinkTestReflectionLens | null {
+  const leadingStyles = KINK_TEST_STYLES.filter((style) => styles.includes(style));
+  if (leadingStyles.length === 0) return null;
+
+  return {
+    title: language === "nl" ? "Jouw reflectielens" : "Your reflection lens",
+    styleLabels: leadingStyles.map((style) =>
+      language === "nl" ? KINK_TEST_STYLE_COPY[style].titleNL : KINK_TEST_STYLE_COPY[style].titleEN
+    ),
+    note: language === "nl"
+      ? "Gebruik dit als vrijwillige gespreksstarter. Het kiest geen scène, rol of opdracht en vervangt nooit actuele, expliciete toestemming."
+      : "Use this as an optional conversation starter. It does not choose a scene, role or task, and never replaces current, explicit consent.",
+  };
+}
+
 export function isKinkTestAnswersComplete(answers: unknown): answers is Record<string, number> {
   if (!answers || typeof answers !== "object" || Array.isArray(answers)) return false;
 
