@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createEmergencyStoppedState, getEmergencyStopStatusMessage } from "./emergencyStop";
+import { applyLocalEmergencyStop, createEmergencyStoppedState, getEmergencyStopStatusMessage } from "./emergencyStop";
 import { defaultState } from "./storage";
 
 function activeState() {
@@ -98,3 +98,66 @@ describe("emergency STOP state transition", () => {
     expect(stopped.notifications[stopped.notifications.length - 1]?.id).toBe("notification-18");
   });
 });
+
+describe("verified local emergency STOP helper", () => {
+  const now = "2026-12-01T18:00:00.000Z";
+
+  it("persists and verifies STOP before returning success", () => {
+    let persisted = activeState();
+    const clearedProfiles: string[] = [];
+    const result = applyLocalEmergencyStop({
+      loadState: () => persisted,
+      saveState: (next) => { persisted = next; },
+      clearTimer: (profileId) => { clearedProfiles.push(profileId); return true; },
+    }, now);
+
+    expect(result.saved).toBe(true);
+    expect(result.timerCleared).toBe(true);
+    expect(result.stoppedState?.session.status).toBe("stopped");
+    expect(persisted.consent).toEqual({ status: "revoked", confirmedAt: null, revokedAt: now });
+    expect(persisted.session).toMatchObject({ status: "stopped", startedAt: null, updatedAt: now });
+    expect(clearedProfiles).toEqual([persisted.profile.id]);
+  });
+
+  it("still attempts timer cleanup when local persistence throws and never claims success", () => {
+    const original = activeState();
+    let timerCleared = false;
+    const result = applyLocalEmergencyStop({
+      loadState: () => original,
+      saveState: () => { throw new Error("storage unavailable"); },
+      clearTimer: () => { timerCleared = true; return true; },
+    }, now);
+
+    expect(result.saved).toBe(false);
+    expect(result.timerCleared).toBe(true);
+    expect(timerCleared).toBe(true);
+    expect(original.session.status).toBe("active");
+  });
+
+  it("does not claim persistence when the read-back state does not match the revocation", () => {
+    const original = activeState();
+    let reads = 0;
+    const result = applyLocalEmergencyStop({
+      loadState: () => {
+        reads += 1;
+        return reads === 1 ? original : defaultState();
+      },
+      saveState: () => undefined,
+      clearTimer: () => true,
+    }, now);
+
+    expect(result.saved).toBe(false);
+    expect(result.stoppedState?.session.status).toBe("stopped");
+  });
+
+  it("fails closed when the current local state cannot be read", () => {
+    const result = applyLocalEmergencyStop({
+      loadState: () => { throw new Error("storage unavailable"); },
+      saveState: () => { throw new Error("must not be called"); },
+      clearTimer: () => { throw new Error("must not be called"); },
+    }, now);
+
+    expect(result).toEqual({ saved: false, timerCleared: false, stoppedState: null });
+  });
+});
+
