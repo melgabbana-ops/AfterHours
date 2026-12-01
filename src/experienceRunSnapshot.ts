@@ -34,7 +34,10 @@ export function validateExperienceRunSnapshot(
     return { ok: false, reason: "invalid-progress" };
   }
 
-  if (!input.sceneKey.trim()) return { ok: false, reason: "invalid-snapshot" };
+  if (typeof input.sceneKey !== "string" || !sceneKey) {
+    return { ok: false, reason: "invalid-snapshot" };
+  }
+  const sceneKey = sceneKey;
   const rawSnapshot = input.sceneSnapshot;
   if (!rawSnapshot || typeof rawSnapshot !== "object" || Array.isArray(rawSnapshot)) {
     return { ok: false, reason: "invalid-snapshot" };
@@ -51,8 +54,8 @@ export function validateExperienceRunSnapshot(
 
   const snapshotSceneKey = typeof snapshot.sceneKey === "string" && snapshot.sceneKey.trim()
     ? snapshot.sceneKey.trim()
-    : input.sceneKey.trim();
-  if (snapshotSceneKey !== input.sceneKey.trim()) return { ok: false, reason: "invalid-snapshot" };
+    : sceneKey;
+  if (snapshotSceneKey !== sceneKey) return { ok: false, reason: "invalid-snapshot" };
 
   if (!Array.isArray(snapshot.steps) || snapshot.steps.length !== input.totalSteps) {
     return { ok: false, reason: "invalid-step-count" };
@@ -66,7 +69,7 @@ export function validateExperienceRunSnapshot(
     steps.push(step.trim());
   }
 
-  const key = input.sceneKey.trim();
+  const key = sceneKey;
   return {
     ok: true,
     value: {

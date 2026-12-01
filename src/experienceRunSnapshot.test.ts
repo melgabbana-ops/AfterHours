@@ -88,6 +88,12 @@ describe("experience run snapshot validation", () => {
       .toEqual({ ok: false, reason: "invalid-progress" });
   });
 
+  it.each([null, 42, undefined])("rejects a malformed scene key without throwing: %s", (sceneKey) => {
+    const malformedInput = { ...validInput, sceneKey } as unknown as Parameters<typeof validateExperienceRunSnapshot>[0];
+    expect(validateExperienceRunSnapshot(malformedInput))
+      .toEqual({ ok: false, reason: "invalid-snapshot" });
+  });
+
   it("rejects a snapshot that belongs to a different scene", () => {
     expect(validateExperienceRunSnapshot({
       ...validInput,
