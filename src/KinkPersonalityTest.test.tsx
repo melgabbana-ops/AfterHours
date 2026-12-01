@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import KinkPersonalityTest, { KinkTestQuestionPanel, getKinkTestResultSafetyNotice } from "./KinkPersonalityTest";
 import { calculateKinkTestResult, KINK_TEST_QUESTIONS } from "./kinkTest";
 import kinkPersonalityTestSource from "./KinkPersonalityTest.tsx?raw";
-import kinkPersonalityTestStyles from "./kink-personality-test.css?raw";
+import kinkPersonalityTestStyles from "./kink-personality-test.css?inline";
 
 describe("Kink Personality Test screen", () => {
   it("explains the 18+ reflection scope and local-only privacy in Dutch", () => {
