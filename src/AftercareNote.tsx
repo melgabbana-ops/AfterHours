@@ -36,6 +36,9 @@ export default function AftercareNote({ ownerId, sessionId, language, onStatusCh
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [editorVisible, setEditorVisible] = useState(true);
   const noteFieldsId = useId();
+  const howFeltId = `${noteFieldsId}-how-felt`;
+  const whatLikedId = `${noteFieldsId}-what-liked`;
+  const changeNextTimeId = `${noteFieldsId}-change-next-time`;
   const journalPanelId = useId();
   const journalToggleRef = useRef<HTMLButtonElement>(null);
   const collapseEditor = useCallback(() => {
@@ -149,12 +152,12 @@ export default function AftercareNote({ ownerId, sessionId, language, onStatusCh
     </p>
     <div id={noteFieldsId} hidden={!editorVisible}>
     <div className="aftercare-private-note-fields">
-      <label htmlFor="aftercare-note-how-felt">{t("Hoe voelde de sessie?", "How did the session feel?")}</label>
-      <textarea id="aftercare-note-how-felt" value={draft.howFelt} maxLength={1200} rows={3} onChange={(event) => updateField("howFelt", event.target.value)} />
-      <label htmlFor="aftercare-note-liked">{t("Wat vond je prettig?", "What did you enjoy?")}</label>
-      <textarea id="aftercare-note-liked" value={draft.whatLiked} maxLength={1200} rows={3} onChange={(event) => updateField("whatLiked", event.target.value)} />
-      <label htmlFor="aftercare-note-change">{t("Wat wil je volgende keer anders?", "What would you like to change next time?")}</label>
-      <textarea id="aftercare-note-change" value={draft.changeNextTime} maxLength={1200} rows={3} onChange={(event) => updateField("changeNextTime", event.target.value)} />
+      <label htmlFor={howFeltId}>{t("Hoe voelde de sessie?", "How did the session feel?")}</label>
+      <textarea id={howFeltId} value={draft.howFelt} maxLength={1200} rows={3} onChange={(event) => updateField("howFelt", event.target.value)} />
+      <label htmlFor={whatLikedId}>{t("Wat vond je prettig?", "What did you enjoy?")}</label>
+      <textarea id={whatLikedId} value={draft.whatLiked} maxLength={1200} rows={3} onChange={(event) => updateField("whatLiked", event.target.value)} />
+      <label htmlFor={changeNextTimeId}>{t("Wat wil je volgende keer anders?", "What would you like to change next time?")}</label>
+      <textarea id={changeNextTimeId} value={draft.changeNextTime} maxLength={1200} rows={3} onChange={(event) => updateField("changeNextTime", event.target.value)} />
     </div>
     <div className="aftercare-private-note-actions">
       <button type="button" className="gold" onClick={save} disabled={!hasText || !dirty}><Save size={16} />{t("Notitie opslaan", "Save note")}</button>
