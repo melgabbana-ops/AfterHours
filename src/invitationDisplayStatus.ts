@@ -23,7 +23,7 @@ export function formatInvitationDateTime(value: string, locale: string, fallback
 }
 
 export function formatInvitationDate(value: string, locale: string, fallback: string): string {
-  const timestamp = Date.parse(value);
+  const timestamp = parseInvitationTimestamp(value);
   if (!Number.isFinite(timestamp)) return fallback;
   return new Date(timestamp).toLocaleDateString(locale);
 }
