@@ -21,7 +21,7 @@ import { bindPrivatePreviewPrivacy } from "./invitationPreviewPrivacy";
 import { formatInvitationDate, formatInvitationDateTime, getInvitationDisplayStatus } from "./invitationDisplayStatus";
 import {
   enqueuePendingExperienceStop,
-  getPendingExperienceStops,
+  getPendingExperienceStopSources,
   mergePendingExperienceStopSources,
   removePendingExperienceStop,
   type PendingExperienceStop,
@@ -77,11 +77,15 @@ function queuePendingExperienceStopForOwner(runId: string, ownerId: string): boo
 }
 
 function getPendingExperienceStopsForOwner(ownerId: string): PendingExperienceStop[] {
-  // localStorage is enumerated before sessionStorage, so a stale tab-scoped
-  // duplicate cannot shadow the longer-lived marker from localStorage.
-  return mergePendingExperienceStopSources(
-    pendingExperienceStopStorages().map((storage) => getPendingExperienceStops(storage, ownerId))
+  const sources = pendingExperienceStopStorages().map((storage) =>
+    getPendingExperienceStopSources(storage, ownerId)
   );
+  // Prefer every recovered durable marker before any in-memory fallback.
+  // Within durable storage, localStorage is enumerated before sessionStorage.
+  return mergePendingExperienceStopSources([
+    ...sources.map((source) => source.durable),
+    ...sources.map((source) => source.volatile),
+  ]);
 }
 
 function clearPendingExperienceStopForOwner(runId: string, ownerId: string): void {
