@@ -34,10 +34,11 @@ export function validateExperienceRunSnapshot(
     return { ok: false, reason: "invalid-progress" };
   }
 
-  if (typeof input.sceneKey !== "string" || !sceneKey) {
+  if (typeof input.sceneKey !== "string") {
     return { ok: false, reason: "invalid-snapshot" };
   }
-  const sceneKey = sceneKey;
+  const sceneKey = input.sceneKey.trim();
+  if (!sceneKey) return { ok: false, reason: "invalid-snapshot" };
   const rawSnapshot = input.sceneSnapshot;
   if (!rawSnapshot || typeof rawSnapshot !== "object" || Array.isArray(rawSnapshot)) {
     return { ok: false, reason: "invalid-snapshot" };
