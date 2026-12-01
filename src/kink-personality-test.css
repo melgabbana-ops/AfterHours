@@ -201,6 +201,12 @@
   font-size: .65rem;
 }
 
+.kpt-question-text:focus {
+  outline: 2px solid #e1c895;
+  outline-offset: 6px;
+  border-radius: 3px;
+}
+
 .kpt-question-text {
   max-width: 760px;
   min-height: 3.2em;
