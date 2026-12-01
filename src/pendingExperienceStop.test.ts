@@ -115,6 +115,26 @@ describe("pending Experience Engine STOP queue", () => {
     expect(getPendingExperienceStops(recoveredStorage, "owner-remove")).toEqual([]);
   });
 
+  it("drops a stale volatile copy when a durable STOP marker is recovered", () => {
+    const blockedStorage: PendingExperienceStopStorage = {
+      getItem: () => null,
+      setItem: () => { throw new Error("storage unavailable"); },
+      removeItem: () => undefined,
+    };
+    expect(enqueuePendingExperienceStop(blockedStorage, "run-recovered", "owner-recovered", "volatile")).toBe(false);
+
+    const durableStorage = createStorage(JSON.stringify([
+      { runId: "run-recovered", ownerId: "owner-recovered", queuedAt: "durable" },
+    ]));
+    expect(enqueuePendingExperienceStop(durableStorage, "run-recovered", "owner-recovered", "new")).toBe(true);
+    expect(getPendingExperienceStops(durableStorage, "owner-recovered")).toEqual([{
+      runId: "run-recovered",
+      ownerId: "owner-recovered",
+      queuedAt: "durable",
+    }]);
+    expect(removePendingExperienceStop(durableStorage, "run-recovered", "owner-recovered")).toBe(true);
+  });
+
   it("keeps a volatile marker visible to the same app after persistent storage fails", () => {
     const blockedStorage: PendingExperienceStopStorage = {
       getItem: () => null,
