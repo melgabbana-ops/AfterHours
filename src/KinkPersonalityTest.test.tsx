@@ -30,7 +30,7 @@ describe("Kink Personality Test screen", () => {
     expect(markup).toContain('aria-labelledby="kpt-question-explorer-01 kpt-scale-legend-explorer-01"');
     expect(markup).toContain('id="kpt-question-explorer-01"');
     expect(markup).toContain('id="kpt-scale-legend-explorer-01"');
-    expect(markup).toContain(question.nl.replaceAll("'", "&#x27;"));
+    expect(markup).toContain(question.nl.split("'").join("&#x27;"));
     expect(markup).toContain("Hoe goed past dit bij jou?");
   });
 
