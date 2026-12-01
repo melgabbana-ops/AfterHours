@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, CheckCircle2, RotateCcw, ShieldCheck, Sparkles } from "lucide-react";
 import {
   calculateKinkTestResult,
@@ -35,6 +35,10 @@ export function KinkTestQuestionPanel({
   onAnswerChange,
 }: KinkTestQuestionPanelProps) {
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
+  const questionHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  useEffect(() => {
+    questionHeadingRef.current?.focus();
+  }, [question.id]);
   const questionId = `kpt-question-${question.id}`;
   const legendId = `kpt-scale-legend-${question.id}`;
   const progressText = t(
@@ -45,7 +49,7 @@ export function KinkTestQuestionPanel({
   return (
     <div className="kpt-question" aria-live="polite">
       <span className="kpt-question-index">{t("REFLECTIEVRAAG", "REFLECTION QUESTION")} · {String(step + 1).padStart(2, "0")}</span>
-      <h4 id={questionId} className="kpt-question-text">{language === "nl" ? question.nl : question.en}</h4>
+      <h4 ref={questionHeadingRef} id={questionId} tabIndex={-1} className="kpt-question-text">{language === "nl" ? question.nl : question.en}</h4>
       <fieldset className="kpt-fieldset" aria-labelledby={questionId + " " + legendId}>
         <legend id={legendId} className="kpt-scale-legend">{t("Hoe goed past dit bij jou?", "How well does this fit you?")}</legend>
         <div className="kpt-scale">
