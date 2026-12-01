@@ -336,3 +336,64 @@
 @media(max-width:390px){
  .ah-reference-home .home-shortcuts .tile{min-height:52px!important}
 }
+
+
+/* Home construction notice: quiet, readable status treatment within the cinematic hero. */
+.ah-reference-home .home-construction-notice {
+ position:absolute;
+ top:96px;
+ left:20px;
+ right:20px;
+ z-index:1;
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:6px 9px;
+ width:fit-content;
+ max-width:calc(100% - 40px);
+ padding:9px 12px;
+ border:1px solid rgba(211,174,112,.38);
+ border-radius:4px;
+ background:rgba(7,6,5,.82);
+ box-shadow:inset 0 1px rgba(255,255,255,.035),0 8px 24px rgba(0,0,0,.32);
+ color:#e4d6c1;
+ font-size:9px;
+ line-height:1.45;
+ letter-spacing:.03em;
+ text-align:left;
+ backdrop-filter:blur(8px);
+}
+.ah-reference-home .home-construction-notice strong {
+ color:#e3c18a;
+ font-family:"Cinzel",Georgia,serif;
+ font-size:8px;
+ font-weight:600;
+ letter-spacing:.16em;
+ white-space:nowrap;
+}
+.ah-reference-home .home-construction-notice > span:last-child {
+ color:#c9bba5;
+ font-size:9px;
+}
+.ah-reference-home .home-construction-indicator {
+ width:6px;
+ height:6px;
+ flex:0 0 6px;
+ border-radius:50%;
+ background:#d8b77e;
+ box-shadow:0 0 0 3px rgba(216,183,126,.13);
+}
+@media(max-width:390px) {
+ .ah-reference-home .home-construction-notice {
+  top:92px;
+  left:14px;
+  right:14px;
+  max-width:calc(100% - 28px);
+  padding:8px 10px;
+  gap:5px 8px;
+ }
+ .ah-reference-home .home-construction-notice > span:last-child {
+  flex-basis:100%;
+  padding-left:14px;
+ }
+}
