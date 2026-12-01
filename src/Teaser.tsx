@@ -1,7 +1,7 @@
 import React from "react";
 
 const INTRO_VIDEO = "https://gcdn.picsart.com/editing-temp/a18ef45a-9ae8-4ce4-93b4-68e40401defc.mp4";
-import { ArrowUpRight, LockKeyhole, Sparkles, Gamepad2, Clapperboard, UsersRound, Volume2, VolumeX } from "lucide-react";
+import { ArrowUpRight, LockKeyhole, Sparkles, Gamepad2, Clapperboard, UsersRound, Volume2, VolumeX, Waves, Crown, Layers3, MoonStar } from "lucide-react";
 import { getTeaserVideoMotionSettings, subscribeToReducedMotionPreference, TEASER_REDUCED_MOTION_QUERY } from "./teaserMotion";
 
 export default function Teaser() {
@@ -53,6 +53,10 @@ export default function Teaser() {
     { icon: Clapperboard, title: "The Director's Room", copy: t("Ontwerp je eigen scènes en verhalen", "Design your own scenes and stories") },
     { icon: LockKeyhole, title: "The Black Vault", copy: t("Een privéruimte voor jouw notities", "A private space for your notes") },
     { icon: UsersRound, title: "The Secret Invitation", copy: t("Samen ontdekken, met toestemming", "Explore together, with consent") },
+    { icon: Waves, title: "Sensory Lab", copy: t("Ontdek sfeer, geluid en zintuigen", "Explore atmosphere, sound and the senses") },
+    { icon: Crown, title: "The Dominion", copy: t("Geef vorm aan jullie eigen dynamiek", "Shape a dynamic that is your own") },
+    { icon: Layers3, title: "The Ritual Deck", copy: t("Gesprekskaarten en bewuste rituelen", "Conversation cards and intentional rituals") },
+    { icon: MoonStar, title: "The Midnight Club", copy: t("Een plek voor blijvende verbinding", "A place for lasting connection") },
   ];
   return <main className="teaser-screen moodboard-landing" style={{"--ah-cinematic-background": `url("${import.meta.env.BASE_URL}visuals/reference-home.svg")`} as React.CSSProperties}>
     <div className="teaser-noise" aria-hidden="true"/>
