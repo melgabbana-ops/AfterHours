@@ -74,11 +74,64 @@ describe("pending Experience Engine STOP queue", () => {
     expect(removePendingExperienceStop(storage, "   ", "owner-a")).toBe(false);
   });
 
-  it("handles malformed stored data without throwing", () => {
+  it("does not overwrite the queue when stored data is malformed", () => {
     const storage = createStorage("{not-json");
     expect(getPendingExperienceStops(storage, "owner-a")).toEqual([]);
-    expect(enqueuePendingExperienceStop(storage, "run-a", "owner-a", "now")).toBe(true);
-    removePendingExperienceStop(storage, "run-a", "owner-a");
+    expect(enqueuePendingExperienceStop(storage, "run-a", "owner-a", "now")).toBe(false);
+    expect(getPendingExperienceStops(storage, "owner-a")).toEqual([{
+      runId: "run-a",
+      ownerId: "owner-a",
+      queuedAt: "now",
+    }]);
+    expect(removePendingExperienceStop(createStorage(), "run-a", "owner-a")).toBe(true);
+  });
+
+  it("does not overwrite other owners' markers when storage cannot be read", () => {
+    const existing = JSON.stringify([
+      { runId: "run-existing", ownerId: "owner-existing", queuedAt: "durable" },
+    ]);
+    let stored = existing;
+    const unreadableStorage: PendingExperienceStopStorage = {
+      getItem: () => { throw new Error("storage unavailable"); },
+      setItem: (_key, next) => { stored = next; },
+      removeItem: () => { stored = ""; },
+    };
+
+    expect(enqueuePendingExperienceStop(unreadableStorage, "run-new", "owner-new", "volatile")).toBe(false);
+    expect(stored).toBe(existing);
+    expect(getPendingExperienceStops(createStorage(stored), "owner-existing")).toEqual([{
+      runId: "run-existing",
+      ownerId: "owner-existing",
+      queuedAt: "durable",
+    }]);
+    expect(getPendingExperienceStops(createStorage(stored), "owner-new")).toEqual([{
+      runId: "run-new",
+      ownerId: "owner-new",
+      queuedAt: "volatile",
+    }]);
+    expect(removePendingExperienceStop(createStorage(stored), "run-new", "owner-new")).toBe(true);
+  });
+
+  it("keeps a volatile marker when storage cannot be read during removal", () => {
+    const blockedStorage: PendingExperienceStopStorage = {
+      getItem: () => null,
+      setItem: () => { throw new Error("storage unavailable"); },
+      removeItem: () => undefined,
+    };
+    expect(enqueuePendingExperienceStop(blockedStorage, "run-read-remove", "owner-read-remove", "volatile")).toBe(false);
+
+    const unreadableStorage: PendingExperienceStopStorage = {
+      getItem: () => { throw new Error("storage unavailable"); },
+      setItem: () => undefined,
+      removeItem: () => undefined,
+    };
+    expect(removePendingExperienceStop(unreadableStorage, "run-read-remove", "owner-read-remove")).toBe(false);
+    expect(getPendingExperienceStops(createStorage(), "owner-read-remove")).toEqual([{
+      runId: "run-read-remove",
+      ownerId: "owner-read-remove",
+      queuedAt: "volatile",
+    }]);
+    expect(removePendingExperienceStop(createStorage(), "run-read-remove", "owner-read-remove")).toBe(true);
   });
 
   it("keeps older durable markers and exposes overflow as a volatile safety marker", () => {
