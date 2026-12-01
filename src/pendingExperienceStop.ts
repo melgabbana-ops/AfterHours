@@ -18,12 +18,17 @@ function stopKey(runId: string, ownerId: string): string {
   return ownerId + "\u0000" + runId;
 }
 
-function readAll(storage: PendingExperienceStopStorage): PendingExperienceStop[] {
+type PendingExperienceStopRead = {
+  items: PendingExperienceStop[];
+  reliable: boolean;
+};
+
+function readAll(storage: PendingExperienceStopStorage): PendingExperienceStopRead {
   try {
     const raw = storage.getItem(STORAGE_KEY);
-    if (!raw) return [];
+    if (!raw) return { items: [], reliable: true };
     const parsed: unknown = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
+    if (!Array.isArray(parsed)) return { items: [], reliable: false };
     const normalized = parsed.flatMap((item): PendingExperienceStop[] => {
       if (!item || typeof item !== "object") return [];
       const candidate = item as Partial<PendingExperienceStop>;
@@ -38,9 +43,11 @@ function readAll(storage: PendingExperienceStopStorage): PendingExperienceStop[]
     });
     const unique = new Map<string, PendingExperienceStop>();
     for (const item of normalized) unique.set(stopKey(item.runId, item.ownerId), item);
-    return [...unique.values()];
+    return { items: [...unique.values()], reliable: true };
   } catch {
-    return [];
+    // An unreadable queue is not an empty queue. Callers must not overwrite it
+    // because it may still contain another account's pending STOP marker.
+    return { items: [], reliable: false };
   }
 }
 
@@ -52,7 +59,7 @@ export function getPendingExperienceStops(
   const normalizedOwnerId = ownerId.trim();
   if (!normalizedOwnerId) return [];
   const unique = new Map<string, PendingExperienceStop>();
-  for (const item of readAll(storage)) {
+  for (const item of readAll(storage).items) {
     if (item.ownerId === normalizedOwnerId) unique.set(stopKey(item.runId, item.ownerId), item);
   }
   for (const item of volatileStops.values()) {
@@ -80,15 +87,22 @@ export function enqueuePendingExperienceStop(
   const normalizedOwnerId = ownerId.trim();
   const normalizedQueuedAt = queuedAt.trim();
   if (!normalizedRunId || !normalizedOwnerId || !normalizedQueuedAt) return false;
-  const current = readAll(storage);
   const key = stopKey(normalizedRunId, normalizedOwnerId);
+  const pending = { runId: normalizedRunId, ownerId: normalizedOwnerId, queuedAt: normalizedQueuedAt };
+  const read = readAll(storage);
+  if (!read.reliable) {
+    // Preserve the existing durable queue. A volatile copy is safer than
+    // replacing records we could not read, including other owners' STOPs.
+    volatileStops.set(key, pending);
+    return false;
+  }
+  const current = read.items;
   if (current.some((item) => item.runId === normalizedRunId && item.ownerId === normalizedOwnerId)) {
     // A durable copy already guarantees recovery after reload; discard any
     // stale in-memory copy so it cannot shadow the persisted timestamp.
     volatileStops.delete(key);
     return true;
   }
-  const pending = { runId: normalizedRunId, ownerId: normalizedOwnerId, queuedAt: normalizedQueuedAt };
   if (current.length >= MAX_PENDING_STOPS) {
     volatileStops.set(key, pending);
     return false;
@@ -114,7 +128,13 @@ export function removePendingExperienceStop(
   if (!normalizedRunId || !normalizedOwnerId) return false;
   const key = stopKey(normalizedRunId, normalizedOwnerId);
   const volatileMarker = volatileStops.get(key);
-  const current = readAll(storage);
+  const read = readAll(storage);
+  if (!read.reliable) {
+    // Do not report cleanup as complete while an unreadable durable copy may
+    // still exist. Keep the volatile marker available for a later retry.
+    return false;
+  }
+  const current = read.items;
   const next = current.filter((item) => item.runId !== normalizedRunId || item.ownerId !== normalizedOwnerId);
   if (next.length !== current.length) {
     try {
