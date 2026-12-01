@@ -137,7 +137,7 @@ export function saveDirectorSceneDraft(
   }
 }
 
-/** Clear only the selected account's temporary scene draft and verify removal. */
+/** Clear only the selected account's temporary scene draft after a successful read preflight. */
 export function clearDirectorSceneDraft(
   ownerId: string,
   storage?: DraftStorage,
@@ -147,6 +147,16 @@ export function clearDirectorSceneDraft(
   if (!owner || !target) return false;
 
   const key = getStorageKey(owner);
+  let existingRaw: string | null;
+  try {
+    // Never mutate browser storage when its current value cannot be inspected.
+    existingRaw = target.getItem(key);
+  } catch {
+    return false;
+  }
+
+  if (existingRaw === null) return true;
+
   try {
     target.removeItem(key);
     return target.getItem(key) === null;
