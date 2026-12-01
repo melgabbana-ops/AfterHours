@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
-import KinkPersonalityTest, { KinkTestQuestionPanel } from "./KinkPersonalityTest";
+import KinkPersonalityTest, { KinkTestQuestionPanel, getKinkTestResultSafetyNotice } from "./KinkPersonalityTest";
 import { KINK_TEST_QUESTIONS } from "./kinkTest";
 
 describe("Kink Personality Test screen", () => {
@@ -33,6 +33,13 @@ describe("Kink Personality Test screen", () => {
     expect(markup).toContain('id="kpt-scale-legend-explorer-01"');
     expect(markup).toContain(question.nl.split("'").join("&#x27;"));
     expect(markup).toContain("Hoe goed past dit bij jou?");
+  });
+
+  it("keeps explicit consent separate from the Kink Test result in both languages", () => {
+    expect(getKinkTestResultSafetyNotice("nl")).toContain("geen verzoek, opdracht of toestemming");
+    expect(getKinkTestResultSafetyNotice("nl")).toContain("actuele, expliciete toestemming");
+    expect(getKinkTestResultSafetyNotice("en")).toContain("not a request, instruction or consent");
+    expect(getKinkTestResultSafetyNotice("en")).toContain("current, explicit consent");
   });
 
   it("provides the same age and privacy information in English", () => {
