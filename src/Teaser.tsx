@@ -37,9 +37,10 @@ export default function Teaser() {
     );
     if (!result.saved) {
       setEmergencyStopMessage(t(
-        "STOP kon niet lokaal worden bevestigd. Houd deze pagina open, controleer de browseropslag en open zo nodig het veiligheidsplan.",
-        "Local STOP could not be confirmed. Keep this page open, check browser storage and open the safety plan if needed.",
+        "STOP kon niet lokaal worden bevestigd. Het veiligheidsplan wordt geopend zodat je de sessie opnieuw kunt stoppen.",
+        "Local STOP could not be confirmed. Opening the safety plan so you can retry the stop.",
       ));
+      openSafetyPlan();
       return;
     }
     openSafetyPlan();
