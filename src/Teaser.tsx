@@ -1,13 +1,49 @@
 import React from "react";
 
 const INTRO_VIDEO = "https://gcdn.picsart.com/editing-temp/a18ef45a-9ae8-4ce4-93b4-68e40401defc.mp4";
-import { ArrowUpRight, LockKeyhole, Sparkles, Gamepad2, Clapperboard, UsersRound, Volume2, VolumeX, Waves, Crown, Layers3, MoonStar } from "lucide-react";
+import { ArrowUpRight, LockKeyhole, Sparkles, Gamepad2, Clapperboard, UsersRound, Volume2, VolumeX, Waves, Crown, Layers3, MoonStar, Square, ShieldCheck } from "lucide-react";
 import { getTeaserVideoMotionSettings, subscribeToReducedMotionPreference, TEASER_REDUCED_MOTION_QUERY } from "./teaserMotion";
+import { applyLocalEmergencyStop } from "./emergencyStop";
+import { shouldShowColdOpenEmergencyStop } from "./coldOpenSafety";
+import { clearTimer, loadState, saveState } from "./storage";
 
 export default function Teaser() {
   const [language, setLanguage] = React.useState<"nl"|"en">(() => { try { return localStorage.getItem("afterhours.language") === "en" ? "en" : "nl"; } catch { return "nl"; } });
   React.useEffect(() => { try { localStorage.setItem("afterhours.language", language); document.documentElement.lang = language; } catch { /* Language preference is optional. */ } }, [language]);
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
+  const [emergencyStopVisible, setEmergencyStopVisible] = React.useState(() => {
+    const state = loadState();
+    return shouldShowColdOpenEmergencyStop(state.session.status, state.consent.status === "active");
+  });
+  const [emergencyStopMessage, setEmergencyStopMessage] = React.useState("");
+  React.useEffect(() => {
+    const refreshEmergencyState = () => {
+      const state = loadState();
+      setEmergencyStopVisible(shouldShowColdOpenEmergencyStop(state.session.status, state.consent.status === "active"));
+    };
+    window.addEventListener("storage", refreshEmergencyState);
+    return () => window.removeEventListener("storage", refreshEmergencyState);
+  }, []);
+  const openSafetyPlan = () => {
+    const url = new URL(window.location.href);
+    url.search = "?stop=1";
+    url.hash = "";
+    window.location.assign(url.toString());
+  };
+  const stopNow = () => {
+    const result = applyLocalEmergencyStop(
+      { loadState, saveState, clearTimer },
+      new Date().toISOString(),
+    );
+    if (!result.saved) {
+      setEmergencyStopMessage(t(
+        "STOP kon niet lokaal worden bevestigd. Houd deze pagina open, controleer de browseropslag en open zo nodig het veiligheidsplan.",
+        "Local STOP could not be confirmed. Keep this page open, check browser storage and open the safety plan if needed.",
+      ));
+      return;
+    }
+    openSafetyPlan();
+  };
   const [introVideoUnavailable, setIntroVideoUnavailable] = React.useState(false);
   const [introVideoReady, setIntroVideoReady] = React.useState(false);
   const [introMuted, setIntroMuted] = React.useState(true);
@@ -93,6 +129,11 @@ export default function Teaser() {
         <small>{t("CONSENT FIRST · JOUW REGELS. JOUW TEMPO.","CONSENT FIRST · YOUR RULES. YOUR PACE.")}</small>
       </div>
       <p className="teaser-age-note">{t("AFTER HOURS is uitsluitend bedoeld voor volwassenen van 18 jaar en ouder. De app is nog niet geopend voor bezoekers.","AFTER HOURS is intended for adults aged 18 and over. The app is not yet open to visitors.")}</p>
+      <div className="maintenance-safety-actions" role="group" aria-label={t("Directe veiligheid en STOP", "Immediate safety and STOP")} style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
+        {emergencyStopVisible && <button type="button" className="maintenance-safety-stop" onClick={stopNow}><Square size={16} aria-hidden="true"/>{t("STOP NU", "STOP NOW")}</button>}
+        <button type="button" className="maintenance-safety-open" onClick={openSafetyPlan}><ShieldCheck size={16} aria-hidden="true"/>{t("VEILIGHEIDSPLAN / STOP OPENEN", "OPEN SAFETY PLAN / STOP")}</button>
+      </div>
+      {emergencyStopMessage && <p className="teaser-age-note" role="alert">{emergencyStopMessage}</p>}
     </section>
     <section className="moodboard-feature-grid teaser-feature-grid" aria-label={t("Wat eraan komt","What's coming")}>
       {features.map(({icon: Icon,title,copy})=><article className="moodboard-feature-card" key={title}>
