@@ -67,28 +67,31 @@ function readAll(storage: PendingExperienceStopStorage): PendingExperienceStopRe
 }
 
 /** Read durable and current-lifetime STOP markers for one account only. */
+export type PendingExperienceStopSources = {
+  durable: PendingExperienceStop[];
+  volatile: PendingExperienceStop[];
+};
+
+/** Read durable and current-lifetime markers separately so multiple stores can be reconciled safely. */
+export function getPendingExperienceStopSources(
+  storage: PendingExperienceStopStorage,
+  ownerId: string,
+): PendingExperienceStopSources {
+  const normalizedOwnerId = ownerId.trim();
+  if (!normalizedOwnerId) return { durable: [], volatile: [] };
+  return {
+    durable: readAll(storage).items.filter((item) => item.ownerId === normalizedOwnerId),
+    volatile: [...volatileStops.values()].filter((item) => item.ownerId === normalizedOwnerId),
+  };
+}
+
+/** Read durable and current-lifetime STOP markers for one account only. */
 export function getPendingExperienceStops(
   storage: PendingExperienceStopStorage,
   ownerId: string,
 ): PendingExperienceStop[] {
-  const normalizedOwnerId = ownerId.trim();
-  if (!normalizedOwnerId) return [];
-  const unique = new Map<string, PendingExperienceStop>();
-  for (const item of readAll(storage).items) {
-    if (item.ownerId === normalizedOwnerId) unique.set(stopKey(item.runId, item.ownerId), item);
-  }
-  for (const item of volatileStops.values()) {
-    if (item.ownerId !== normalizedOwnerId) continue;
-    const key = stopKey(item.runId, item.ownerId);
-    if (unique.has(key)) {
-      // Persistent storage is authoritative once the marker is recovered.
-      // Remove the stale volatile copy so it cannot shadow the durable record.
-      volatileStops.delete(key);
-      continue;
-    }
-    unique.set(key, item);
-  }
-  return [...unique.values()];
+  const sources = getPendingExperienceStopSources(storage, ownerId);
+  return mergePendingExperienceStopSources([sources.durable, sources.volatile]);
 }
 
 /** Merge storage views in priority order; an earlier durable source wins duplicate markers. */
