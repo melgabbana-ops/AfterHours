@@ -12,6 +12,12 @@ import "./kink-personality-test.css";
 
 type Language = "nl" | "en";
 
+export function getKinkTestResultSafetyNotice(language: Language): string {
+  return language === "nl"
+    ? "Een profielscore is geen verzoek, opdracht of toestemming. Bespreek grenzen opnieuw en vraag voor iedere ervaring om actuele, expliciete toestemming."
+    : "A profile score is not a request, instruction or consent. Revisit boundaries and obtain current, explicit consent for every experience.";
+}
+
 const SCALE_LABELS = {
   nl: ["Past niet", "Een beetje", "Neutraal", "Goed", "Sterk"],
   en: ["Not at all", "A little", "Neutral", "Well", "Strongly"],
@@ -240,6 +246,8 @@ export default function KinkPersonalityTest({ language }: { language: Language }
             <strong>{result.leadingStyles.map(styleTitle).join(" + ")}</strong>
             <p>{result.leadingStyles.map(styleDescription).join(" ")}</p>
           </div>
+
+          <div className="kpt-notice" role="note">{getKinkTestResultSafetyNotice(language)}</div>
 
           <div className="kpt-result-scores">
             <h5>{t("Jouw vijf dimensies", "Your five dimensions")}</h5>
