@@ -34,6 +34,10 @@ describe("Prompt Library guided-experience access integration", () => {
     expect(effect).toContain("setVoicePaused(true);");
   });
 
+  it("labels Story chapter completion separately from other guided experience completion", () => {
+    expect(promptSource).toContain('sessionMode === "story" ? t("Hoofdstuk afronden","Complete chapter") : t("Ervaring afronden","Complete experience")');
+  });
+
   it("receives the consent and verified-account gate from the app shell", () => {
     expect(mainSource).toContain("getGuidedExperienceBlockReason({");
     expect(mainSource).toContain("experienceStartBlockedReason={experienceStartBlockedReason}");
