@@ -51,6 +51,18 @@ describe("private journal async safety", () => {
     expect(aftercareJournalSource).toContain('placeholder={t("Schrijf vrijuit. Je woorden worden versleuteld voordat ze worden opgeslagen.", "Write freely. Your words are encrypted before they are stored.")} disabled={busy}');
   });
 
+  it("requires confirmation before replacing or closing an unsaved journal draft", () => {
+    const startNew = sourceSection("const startNew = () =>", "const openEntry");
+    const openEntry = sourceSection("const openEntry =", "const save =");
+    const backupImport = sourceSection("const importBackup = async", "return <section");
+
+    expect(startNew).toContain("if (!confirmDiscardDraft()) return;");
+    expect(openEntry).toContain("if (!confirmDiscardDraft()) return;");
+    expect(backupImport).toContain("if (!confirmDiscardDraft())");
+    expect(aftercareJournalSource).toContain("if (!confirmDiscardDraft()) return; lock(); onClose();");
+    expect(aftercareJournalSource).toContain("Deze journalnotitie en eventuele niet-opgeslagen wijzigingen definitief verwijderen?");
+  });
+
   it("keeps the manual lock control available while background work is busy", () => {
     expect(aftercareJournalSource).toContain('<button type="button" onClick={() => lock()}>{t("Vergrendelen","Lock vault")}</button>');
   });
