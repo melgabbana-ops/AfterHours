@@ -8,6 +8,7 @@ describe("Kink Personality Test screen", () => {
   it("explains the 18+ reflection scope and local-only privacy in Dutch", () => {
     const markup = renderToStaticMarkup(<KinkPersonalityTest language="nl" />);
     expect(markup).toContain("KINK TEST");
+    expect(markup).toContain("Jouw zes dimensies");
     expect(markup).toContain("Ik ben 18 jaar of ouder");
     expect(markup).toContain("nooit toestemming voor een handeling");
     expect(markup).toContain("niet opgeslagen of verstuurd");
@@ -71,7 +72,7 @@ describe("Kink Personality Test screen", () => {
       />,
     );
 
-    expect(markup).toContain('aria-labelledby="kpt-question-explorer-01 kpt-scale-legend-explorer-01"');
+    expect(markup).toContain('aria-labelledby="kpt-question-dominant-01 kpt-scale-legend-dominant-01"');
     expect(markup).toContain('id="kpt-question-explorer-01"');
     expect(markup).toContain('tabindex="-1"');
     expect(markup).toContain('id="kpt-scale-legend-explorer-01"');
