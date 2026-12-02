@@ -149,10 +149,12 @@ export function revokeRemoteConsent(sessionId:string,revokedAt:string):Promise<s
  });
 }
 
-export async function completeRemoteSession(sessionId:string,rounds:number):Promise<{error:string|null,xpEarned:number,alreadyCompleted:boolean}>{
+export async function completeRemoteSession(sessionId:string,rounds:number,expectedUserId:string):Promise<{error:string|null,xpEarned:number,alreadyCompleted:boolean}>{
  if(!supabaseConfigured||!supabase)return {error:"Server-opslag is niet beschikbaar. Log in en probeer opnieuw.",xpEarned:0,alreadyCompleted:false};
+ if(!expectedUserId.trim())return {error:"Account-eigenaarschap is niet bevestigd. Sessie is niet afgerond.",xpEarned:0,alreadyCompleted:false};
  const{data:{user},error:userError}=await supabase.auth.getUser();
  if(userError||!user)return {error:userError?.message??"Geen actieve gebruiker.",xpEarned:0,alreadyCompleted:false};
+ if(user.id!==expectedUserId)return {error:"Het actieve account is gewijzigd. Sessie is niet afgerond en er is geen XP toegekend.",xpEarned:0,alreadyCompleted:false};
  const{data,error}=await supabase.rpc("complete_session",{p_session_id:sessionId,p_rounds:rounds});
  if(error)return {error:error.message,xpEarned:0,alreadyCompleted:false};
  return {error:null,xpEarned:Number(data?.xp_earned??120),alreadyCompleted:Boolean(data?.already_completed)};
