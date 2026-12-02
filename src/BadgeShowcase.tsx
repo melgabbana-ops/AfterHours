@@ -15,7 +15,14 @@ export default function BadgeShowcase({ profileId }: { profileId?: string | null
     consent_first: {description: "You confirmed the consent check."},
     first_session: {description: "You completed your first session."},
     three_sessions: {description: "You completed three sessions."},
-    first_prompt: {description: "You marked your first prompt as done."}
+    first_prompt: {description: "You marked your first prompt as done."},
+    story_arrival: {description: "You completed THE ARRIVAL."},
+    story_test: {description: "You completed THE TEST."},
+    story_control: {description: "You completed THE CONTROL."},
+    story_challenge: {description: "You completed THE CHALLENGE."},
+    story_boundary: {description: "You completed THE BOUNDARY."},
+    story_night: {description: "You completed THE NIGHT."},
+    "story_after-hours": {description: "You completed AFTER HOURS."}
   };
   useEffect(() => {
     const refresh = () => setEarned(listEarnedBadges(profileId));
