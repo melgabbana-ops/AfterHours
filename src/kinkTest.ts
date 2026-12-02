@@ -5,7 +5,7 @@
  * Answers and results are intentionally kept in component memory only.
  */
 export const KINK_TEST_REWARD_XP = 120;
-export const KINK_TEST_VERSION = "ah-kink-profile-v1";
+export const KINK_TEST_VERSION = "ah-kink-profile-v2";
 
 /**
  * Namespaces the in-memory Kink Test instance by identity. React remounts the
@@ -21,11 +21,12 @@ export function getKinkTestSessionKey(accountId: string | null | undefined, loca
 
 
 export const KINK_TEST_STYLES = [
-  "explorer",
-  "strategist",
-  "mystery",
-  "social",
-  "solo",
+  "dominant",
+  "submissive",
+  "switch",
+  "sensory",
+  "roleplay",
+  "service",
 ] as const;
 
 export type KinkTestStyle = (typeof KINK_TEST_STYLES)[number];
@@ -39,130 +40,173 @@ export type KinkTestQuestion = {
 
 export const KINK_TEST_STYLE_COPY: Record<
   KinkTestStyle,
-  { titleNL: string; titleEN: string; descriptionNL: string; descriptionEN: string }
+  {
+    titleNL: string;
+    titleEN: string;
+    descriptionNL: string;
+    descriptionEN: string;
+    reflectionPromptNL: string;
+    reflectionPromptEN: string;
+  }
 > = {
-  explorer: {
-    titleNL: "Explorer",
-    titleEN: "Explorer",
-    descriptionNL: "Nieuwsgierig en onderzoekend. Je ontdekt graag nieuwe ideeën in je eigen tempo.",
-    descriptionEN: "Curious and exploratory. You enjoy discovering new ideas at your own pace.",
+  dominant: {
+    titleNL: "Dominant",
+    titleEN: "Dominant",
+    descriptionNL: "Je vindt het interessant om binnen expliciete afspraken initiatief en regie te nemen. Verantwoordelijkheid, check-ins en grenzen horen daar altijd bij.",
+    descriptionEN: "You are interested in taking initiative and leading within explicit agreements. Responsibility, check-ins and boundaries remain part of that role.",
+    reflectionPromptNL: "Welke regie wil je verkennen, welke verantwoordelijkheid hoort daarbij en welke grenzen zijn niet onderhandelbaar?",
+    reflectionPromptEN: "What kind of leadership would you like to explore, what responsibility comes with it, and which boundaries are non-negotiable?",
   },
-  strategist: {
-    titleNL: "Strategist",
-    titleEN: "Strategist",
-    descriptionNL: "Structuur geeft ruimte. Heldere afspraken, rollen en grenzen helpen je ontspannen.",
-    descriptionEN: "Structure creates room. Clear agreements, roles and boundaries help you feel at ease.",
+  submissive: {
+    titleNL: "Submissive",
+    titleEN: "Submissive",
+    descriptionNL: "Je bent nieuwsgierig naar vrijwillige overgave binnen zelfgekozen grenzen. Duidelijke afspraken en de mogelijkheid om direct te pauzeren of stoppen blijven centraal.",
+    descriptionEN: "You are curious about freely chosen surrender within your own boundaries. Clear agreements and the ability to pause or stop immediately remain central.",
+    reflectionPromptNL: "Welke vormen van vrijwillige overgave spreken je aan, en wat blijft absoluut buiten de afspraak?",
+    reflectionPromptEN: "Which forms of freely chosen surrender appeal to you, and what must remain outside the agreement?",
   },
-  mystery: {
-    titleNL: "Mystery",
-    titleEN: "Mystery",
-    descriptionNL: "Sfeer en verbeelding spreken je aan. Ruimte voor verrassing blijft altijd binnen afgesproken kaders.",
-    descriptionEN: "Atmosphere and imagination appeal to you. Room for surprise always stays within agreed boundaries.",
+  switch: {
+    titleNL: "Switch",
+    titleEN: "Switch",
+    descriptionNL: "Je staat open voor zowel leiden als volgen. Welke rol goed voelt, hangt af van de persoon, het moment en opnieuw besproken afspraken.",
+    descriptionEN: "You are open to both leading and following. Which role feels right depends on the person, the moment and agreements revisited together.",
+    reflectionPromptNL: "Wat helpt je bepalen wanneer leiden, volgen of wisselen goed voelt?",
+    reflectionPromptEN: "What helps you decide when leading, following or switching feels right?",
   },
-  social: {
-    titleNL: "Social",
-    titleEN: "Social",
-    descriptionNL: "Samen afstemmen staat centraal. Gesprek, check-ins en reflectie geven richting.",
-    descriptionEN: "Shared alignment matters. Conversation, check-ins and reflection help guide the experience.",
+  sensory: {
+    titleNL: "Sensory play",
+    titleEN: "Sensory play",
+    descriptionNL: "Zintuiglijke prikkels, contrasten en tempo kunnen je aanspreken. Opbouw, afstemming en duidelijke stopregels bepalen wat prettig en veilig voelt.",
+    descriptionEN: "Sensory stimuli, contrast and pacing may appeal to you. Gradual progression, communication and clear stop rules help define what feels comfortable and safe.",
+    reflectionPromptNL: "Welke prikkels zijn welkom, twijfelachtig of uitgesloten, en hoe spreken jullie check-ins af?",
+    reflectionPromptEN: "Which sensations are welcome, uncertain or off-limits, and how will you agree on check-ins?",
   },
-  solo: {
-    titleNL: "Solo",
-    titleEN: "Solo",
-    descriptionNL: "Autonomie en zelfreflectie zijn belangrijk. Jij bepaalt je eigen tempo en wat je deelt.",
-    descriptionEN: "Autonomy and self-reflection matter. You choose your own pace and what you share.",
+  roleplay: {
+    titleNL: "Roleplay",
+    titleEN: "Roleplay",
+    descriptionNL: "Verhalen, personages en afgesproken machtsdynamieken spreken je verbeelding aan. Fantasie blijft duidelijk onderscheiden van wat in het echt is afgesproken.",
+    descriptionEN: "Stories, characters and agreed power dynamics appeal to your imagination. Fantasy stays clearly distinct from what is actually agreed in real life.",
+    reflectionPromptNL: "Welke rollen of thema's blijven fantasie, en wat zouden jullie samen expliciet willen afspreken?",
+    reflectionPromptEN: "Which roles or themes remain fantasy, and what would you both explicitly want to agree on?",
+  },
+  service: {
+    titleNL: "Service & protocol",
+    titleEN: "Service & protocol",
+    descriptionNL: "Je vindt het interessant om aandacht, service of protocol als bewuste dynamiek te verkennen. Wederkerigheid, vrijwilligheid en grenzen blijven helder.",
+    descriptionEN: "You are interested in exploring care, service or protocol as an intentional dynamic. Mutuality, free choice and boundaries remain clear.",
+    reflectionPromptNL: "Welke service of protocollen voelen vrijwillig en wederkerig, en hoe houd je ruimte voor nee en STOP?",
+    reflectionPromptEN: "Which forms of service or protocol feel freely chosen and mutual, and how will you keep room for no and STOP?",
   },
 };
 
 export const KINK_TEST_QUESTIONS: readonly KinkTestQuestion[] = [
   {
-    id: "explorer-01",
-    style: "explorer",
-    nl: "Ik word nieuwsgierig van nieuwe, vooraf besproken ideeën of thema's.",
-    en: "New ideas or themes appeal to me when they are discussed beforehand.",
+    id: "dominant-01",
+    style: "dominant",
+    nl: "Ik vind het interessant om binnen vooraf besproken grenzen de leiding te nemen.",
+    en: "I am interested in taking the lead within boundaries discussed beforehand.",
   },
   {
-    id: "explorer-02",
-    style: "explorer",
-    nl: "Ik ontdek graag verschillende rollen, machtsdynamieken of fantasiethema's zonder dat één rol vaststaat.",
-    en: "I enjoy exploring different roles, power dynamics or fantasy themes without fixing myself to one role.",
+    id: "dominant-02",
+    style: "dominant",
+    nl: "Ik haal voldoening uit het vormgeven van een consensuele scène, inclusief tempo, check-ins en een duidelijk einde.",
+    en: "I enjoy shaping a consensual scene, including its pace, check-ins and a clear ending.",
   },
   {
-    id: "explorer-03",
-    style: "explorer",
-    nl: "Ik vind het prettig om stap voor stap nieuwe vormen van consensuele beleving te verkennen.",
-    en: "I like exploring new forms of consensual experiences one step at a time.",
+    id: "dominant-03",
+    style: "dominant",
+    nl: "Ik wil verantwoordelijkheid dragen voor het bewaken van afgesproken grenzen en signalen.",
+    en: "I want to take responsibility for respecting agreed boundaries and signals.",
   },
   {
-    id: "strategist-01",
-    style: "strategist",
-    nl: "Een helder plan met afspraken, rollen en grenzen helpt mij ontspannen.",
-    en: "A clear plan with agreements, roles and boundaries helps me relax.",
+    id: "submissive-01",
+    style: "submissive",
+    nl: "Vrijwillig de leiding uit handen geven binnen mijn eigen grenzen spreekt mij aan.",
+    en: "Freely giving up the lead within my own boundaries appeals to me.",
   },
   {
-    id: "strategist-02",
-    style: "strategist",
-    nl: "Ik wil vooraf weten welke safewords, signalen en pauzemomenten we gebruiken.",
-    en: "I want to agree on safewords, signals and pause points beforehand.",
+    id: "submissive-02",
+    style: "submissive",
+    nl: "Een afgesproken vorm van gehoorzaamheid of overgave kan mij aanspreken wanneer ik altijd kan pauzeren of stoppen.",
+    en: "An agreed form of obedience or surrender may appeal to me when I can always pause or stop.",
   },
   {
-    id: "strategist-03",
-    style: "strategist",
-    nl: "Ik vind het prettig om achteraf te bespreken wat goed werkte en wat aangepast mag worden.",
-    en: "I like reviewing what worked well and what could be adjusted afterwards.",
+    id: "submissive-03",
+    style: "submissive",
+    nl: "Ik wil vooraf bespreken welke woorden, opdrachten of dynamieken voor mij wel, niet of misschien passen.",
+    en: "I want to discuss beforehand which words, tasks or dynamics are a yes, no or maybe for me.",
   },
   {
-    id: "mystery-01",
-    style: "mystery",
-    nl: "Sfeer, spanning en een beetje onvoorspelbaarheid spreken mij aan binnen duidelijke afspraken.",
-    en: "Atmosphere, anticipation and a little unpredictability appeal to me within clear agreements.",
+    id: "switch-01",
+    style: "switch",
+    nl: "Ik ben nieuwsgierig naar zowel dominante als submissieve rollen.",
+    en: "I am curious about both dominant and submissive roles.",
   },
   {
-    id: "mystery-02",
-    style: "mystery",
-    nl: "Niet elk detail hoeft vooraf vast te liggen, zolang grenzen en stopregels helder zijn.",
-    en: "Not every detail needs to be decided in advance, as long as boundaries and stop rules are clear.",
+    id: "switch-02",
+    style: "switch",
+    nl: "Ik vind het prettig als rollen per persoon, moment of ervaring kunnen verschillen.",
+    en: "I like the possibility that roles can differ by person, moment or experience.",
   },
   {
-    id: "mystery-03",
-    style: "mystery",
-    nl: "Een gekozen thema, ritueel of sfeer kan voor mij belangrijker zijn dan een vast draaiboek.",
-    en: "A chosen theme, ritual or atmosphere can matter more to me than a fixed script.",
+    id: "switch-03",
+    style: "switch",
+    nl: "Ik wil vooraf kunnen afspreken hoe we een rolwisseling aangeven en pauzeren.",
+    en: "I want to agree beforehand on how we signal a role change and pause.",
   },
   {
-    id: "social-01",
-    style: "social",
-    nl: "Ik ontdek voorkeuren graag samen via open gesprekken en wederzijdse afstemming.",
-    en: "I enjoy discovering preferences together through open conversation and mutual alignment.",
+    id: "sensory-01",
+    style: "sensory",
+    nl: "Zintuiglijk spel zoals blinddoeken, texturen, temperatuur of geluid maakt me nieuwsgierig.",
+    en: "Sensory play such as blindfolds, textures, temperature or sound makes me curious.",
   },
   {
-    id: "social-02",
-    style: "social",
-    nl: "Regelmatige check-ins tijdens een ervaring helpen mij betrokken en comfortabel te blijven.",
-    en: "Regular check-ins during an experience help me stay connected and comfortable.",
+    id: "sensory-02",
+    style: "sensory",
+    nl: "Ik vind het interessant om met intensiteit en tempo te experimenteren, met duidelijke check-ins.",
+    en: "I am interested in exploring intensity and pacing with clear check-ins.",
   },
   {
-    id: "social-03",
-    style: "social",
-    nl: "Samen nabespreken helpt mij begrijpen wat voor mij werkt.",
-    en: "Reflecting together afterwards helps me understand what works for me.",
+    id: "sensory-03",
+    style: "sensory",
+    nl: "Ik wil zelf kunnen aangeven welke prikkels welkom, twijfelachtig of uitgesloten zijn.",
+    en: "I want to decide which sensations are welcome, uncertain or off-limits.",
   },
   {
-    id: "solo-01",
-    style: "solo",
-    nl: "Ik verken mijn voorkeuren graag eerst zelfstandig en in mijn eigen tempo.",
-    en: "I prefer exploring my preferences independently and at my own pace first.",
+    id: "roleplay-01",
+    style: "roleplay",
+    nl: "Rollenspel, personages of afgesproken scenario's spreken mijn verbeelding aan.",
+    en: "Roleplay, characters or agreed scenarios appeal to my imagination.",
   },
   {
-    id: "solo-02",
-    style: "solo",
-    nl: "Ik wil zelf bepalen wanneer ik iets deel, bespreek of uitprobeer.",
-    en: "I want to decide for myself when I share, discuss or try something.",
+    id: "roleplay-02",
+    style: "roleplay",
+    nl: "Een gekozen thema, outfit of setting kan een ervaring betekenisvoller maken.",
+    en: "A chosen theme, outfit or setting can make an experience more meaningful.",
   },
   {
-    id: "solo-03",
-    style: "solo",
-    nl: "Schrijven of rustig reflecteren helpt mij mijn interesses en grenzen te verhelderen.",
-    en: "Writing or quiet reflection helps me clarify my interests and boundaries.",
+    id: "roleplay-03",
+    style: "roleplay",
+    nl: "Ik vind het prettig als fantasie en echte grenzen vooraf duidelijk van elkaar worden onderscheiden.",
+    en: "I like fantasy and real-life boundaries to be clearly distinguished beforehand.",
+  },
+  {
+    id: "service-01",
+    style: "service",
+    nl: "Een vrijwillige service- of verzorgende rol kan mij aanspreken.",
+    en: "A freely chosen service or caring role may appeal to me.",
+  },
+  {
+    id: "service-02",
+    style: "service",
+    nl: "Ik vind het interessant om duidelijke protocollen of rituelen samen af te spreken.",
+    en: "I am interested in agreeing on clear protocols or rituals together.",
+  },
+  {
+    id: "service-03",
+    style: "service",
+    nl: "Ik wil bespreken hoe wederkerigheid, waardering en de mogelijkheid om te stoppen behouden blijven.",
+    en: "I want to discuss how mutuality, appreciation and the ability to stop are preserved.",
   },
 ] as const;
 
