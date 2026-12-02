@@ -93,4 +93,13 @@ export function recordAchievement(event: AchievementEvent, options: { date?: str
   writeEarned(next, options.profileId);
 }
 
+/** Distinguish a completed library prompt from a completed Story Mode chapter. */
+export function recordExperienceCompletionAchievement(chapterId?: string | null, profileId?: string | null): void {
+  if (typeof chapterId === "string" && chapterId.length > 0) {
+    recordAchievement("story_chapter_complete", { profileId, chapterId });
+    return;
+  }
+  recordAchievement("prompt_complete", { profileId });
+}
+
 export function achievementEventName() { return EVENT_NAME; }
