@@ -12,7 +12,7 @@ function extract(start, end) {
   return source.slice(startIndex, endIndex);
 }
 
-const ownerEffect = extract("useLayoutEffect(() => {\n    worldOwnerGenerationRef.current += 1;", "\n  const runMutationRef");
+const ownerEffect = extract("useLayoutEffect(() => {\n    // Clear account-scoped data before the next owner's first browser paint.", "\n  const runMutationRef");
 const mediaVaultSource = readFileSync(
   new URL("../src/MediaVault.tsx", import.meta.url),
   "utf8",
