@@ -312,6 +312,7 @@ export default function KinkPersonalityTest({
                   <span style={{ width: score.percent + "%" }} />
                 </div>
                 <p className="kpt-score-description">{styleDescription(score.style)}</p>
+                <p className="kpt-score-prompt"><strong>{t("Reflectieopdracht", "Reflection exercise")}:</strong> {language === "nl" ? KINK_TEST_STYLE_COPY[score.style].reflectionPromptNL : KINK_TEST_STYLE_COPY[score.style].reflectionPromptEN}</p>
               </div>
             ))}
           </div>
