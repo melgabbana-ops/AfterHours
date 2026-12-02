@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeCharacterLook } from "./CharacterStudio";
+import { CHARACTER_PERSONAS, getCharacterPersonaLabel, normalizeCharacterLook } from "./CharacterStudio";
 
 describe("Character Studio appearance", () => {
   it("returns an independent default look for malformed stored values", () => {
@@ -7,11 +7,13 @@ describe("Character Studio appearance", () => {
     first.skin = "#000000";
     expect(normalizeCharacterLook([]).skin).not.toBe("#000000");
     expect(normalizeCharacterLook("{").gender).toBe("female");
+    expect(normalizeCharacterLook("{").persona).toBe("switch");
   });
 
   it("keeps valid appearance choices", () => {
     expect(normalizeCharacterLook({
       gender: "male",
+      persona: "dominant",
       skin: "#784833",
       hair: "#793B2B",
       hairStyle: "short",
@@ -22,6 +24,7 @@ describe("Character Studio appearance", () => {
       accessory: "sigil",
     })).toEqual({
       gender: "male",
+      persona: "dominant",
       skin: "#784833",
       hair: "#793B2B",
       hairStyle: "short",
@@ -33,9 +36,22 @@ describe("Character Studio appearance", () => {
     });
   });
 
+  it("offers a BDSM-inspired persona name for every profile, independent of avatar gender", () => {
+    expect(CHARACTER_PERSONAS.map((persona) => persona.id)).toEqual([
+      "dominant", "submissive", "switch", "brat", "devotee", "ritualist", "sensualist",
+    ]);
+    for (const persona of CHARACTER_PERSONAS) {
+      expect(getCharacterPersonaLabel(persona.id, "nl")).toBe(persona.nl);
+      expect(getCharacterPersonaLabel(persona.id, "en")).toBe(persona.en);
+      expect(normalizeCharacterLook({ gender: "female", persona: persona.id }).persona).toBe(persona.id);
+      expect(normalizeCharacterLook({ gender: "male", persona: persona.id }).persona).toBe(persona.id);
+    }
+  });
+
   it("rejects unknown colours and option values instead of persisting invalid CSS values", () => {
     expect(normalizeCharacterLook({
       gender: "unknown",
+      persona: "not-a-persona",
       skin: "url(javascript:alert(1))",
       hair: "#badbad",
       hairStyle: "unknown",
@@ -45,6 +61,7 @@ describe("Character Studio appearance", () => {
       accessory: "unknown",
     })).toEqual({
       gender: "female",
+      persona: "switch",
       skin: "#B97855",
       hair: "#21151B",
       hairStyle: "waves",
@@ -75,7 +92,7 @@ describe("Character Studio appearance", () => {
 
     expect(normalized).not.toHaveProperty("unexpected");
     expect(Object.keys(normalized).sort()).toEqual([
-      "accessory", "gender", "hair", "hairStyle", "mask", "neckDetail", "outfit", "skin", "tattoos",
+      "accessory", "gender", "hair", "hairStyle", "mask", "neckDetail", "outfit", "persona", "skin", "tattoos",
     ]);
   });
 });
