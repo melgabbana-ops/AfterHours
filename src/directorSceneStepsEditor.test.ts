@@ -47,7 +47,8 @@ describe("Director's Room structured step editor accessibility", () => {
 
   it("announces phase additions, moves, and removals to screen readers", () => {
     expect(editorSource).toContain('role="status" aria-live="polite" aria-atomic="true"');
-    expect(editorSource).toContain('Nieuwe fase toegevoegd.');
+    expect(editorSource).toContain('Nieuwe fase toegevoegd. Totaal: ${stepCount + 1}.');
+    expect(editorSource).toContain('New step added. Total: ${stepCount + 1}.');
     expect(editorSource).toContain('moved up one position.');
     expect(editorSource).toContain('moved down one position.');
     expect(editorSource).toContain('Step " + (index + 1) + " removed.');
