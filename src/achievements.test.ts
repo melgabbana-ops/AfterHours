@@ -58,6 +58,30 @@ describe("account-scoped achievements", () => {
     expect(listEarnedBadges("bob")).toEqual([]);
   });
 
+  it("awards the three-session badge only when the third session is confirmed", () => {
+    const values = installStorage();
+    recordAchievement("session_complete", { profileId: "alice", completedSessions: 1 });
+    recordAchievement("session_complete", { profileId: "alice", completedSessions: 2 });
+    expect(listEarnedBadges("alice").map((badge) => badge.id)).toEqual(["first_session"]);
+
+    recordAchievement("session_complete", { profileId: "alice", completedSessions: 3 });
+    expect(listEarnedBadges("alice").map((badge) => badge.id)).toEqual(["first_session", "three_sessions"]);
+    expect(values.has("afterhours.achievements.v1")).toBe(false);
+  });
+
+  it("records the daily horoscope badge once per date without duplicating it", () => {
+    const values = installStorage();
+    recordAchievement("horoscope", { profileId: "alice", date: "2026-12-02" });
+    recordAchievement("horoscope", { profileId: "alice", date: "2026-12-02" });
+    expect(listEarnedBadges("alice").filter((badge) => badge.id === "daily_orbit")).toHaveLength(1);
+
+    recordAchievement("horoscope", { profileId: "alice", date: "2026-12-03" });
+    const dailyBadges = listEarnedBadges("alice").filter((badge) => badge.id === "daily_orbit");
+    expect(dailyBadges).toHaveLength(2);
+    expect(dailyBadges.map((badge) => badge.eventKey)).toEqual(["horoscope:2026-12-02", "horoscope:2026-12-03"]);
+    expect(values.has("afterhours.achievements.v1")).toBe(false);
+  });
+
   it("writes achievement events to the selected account bucket", () => {
     const values = installStorage();
     recordAchievement("tarot", { profileId: "alice" });
