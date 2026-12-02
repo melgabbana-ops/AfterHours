@@ -799,5 +799,6 @@
   .cw-role-suggestions__option{transition:none}
 }
 
+/* Keep counters quiet until a field approaches its existing limit. */
 .cw-field-count{display:block;margin-top:-6px;color:#a99b86;font-size:9px;line-height:1.5;text-align:right}
 .cw-field-count[data-near-limit="true"],.cw-step-count[data-near-limit="true"]{color:#e5c58e;font-weight:600}
