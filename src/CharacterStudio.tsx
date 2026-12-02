@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Check, ChevronDown, Sparkles } from "lucide-react";
 import { rankProgressFromXp } from "./progression";
 import "./CharacterRankEvolution.css";
@@ -80,6 +80,15 @@ function loadLook(profileId: string): CharacterLook {
     return normalizeCharacterLook(JSON.parse(raw));
   } catch { return { ...DEFAULT_LOOK }; }
 }
+export function resolveCharacterLookForProfile(
+  currentProfileId: string,
+  currentLook: CharacterLook,
+  activeProfileId: string,
+  loadProfileLook: (profileId: string) => CharacterLook = loadLook,
+): CharacterLook {
+  return currentProfileId === activeProfileId ? currentLook : loadProfileLook(activeProfileId);
+}
+
 function AvatarArt({ look }: { look: CharacterLook }) {
   const masculine = look.gender === "male";
   const longHair = look.hairStyle === "waves" || look.hairStyle === "curls";
@@ -129,16 +138,24 @@ function AvatarArt({ look }: { look: CharacterLook }) {
 }
 
 export default function CharacterStudio({ profileId, language = "nl", xp = 0 }: { profileId: string; language?: Language; xp?: number }) {
-  const [look, setLook] = useState<CharacterLook>(() => loadLook(profileId));
+  const [profileLook, setProfileLook] = useState(() => ({ profileId, look: loadLook(profileId) }));
+  const look = useMemo(
+    () => resolveCharacterLookForProfile(profileLook.profileId, profileLook.look, profileId),
+    [profileLook, profileId],
+  );
   const [expanded, setExpanded] = useState(true);
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
   const rank = rankProgressFromXp(xp);
   const nextRankMessage = rank.isMaxRank ? t("Hoogste rang bereikt", "Highest rank reached") : t(`Nog ${rank.xpToNext} XP tot ${rank.nextRankName}`, `${rank.xpToNext} XP to ${rank.nextRankName}`);
   const personaLabel = getCharacterPersonaLabel(look.persona, language);
-  useEffect(() => { setLook(loadLook(profileId)); }, [profileId]);
+  useEffect(() => {
+    if (profileLook.profileId !== profileId) {
+      setProfileLook({ profileId, look: loadLook(profileId) });
+    }
+  }, [profileId, profileLook.profileId]);
   const update = (patch: Partial<CharacterLook>) => {
     const next = { ...look, ...patch };
-    setLook(next);
+    setProfileLook({ profileId, look: next });
     try { localStorage.setItem(KEY + ":" + profileId, JSON.stringify(next)); } catch { /* local-only fallback */ }
   };
   return <section className="character-studio">
