@@ -519,7 +519,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
   try{
    const completedAt=new Date().toISOString();
    const completedSessionId=state.session.id;
-   const remoteResult=await completeRemoteSession(completedSessionId,rounds.length);
+   const remoteResult=await completeRemoteSession(completedSessionId,rounds.length,expectedUserId);
    if(remoteResult.error){setAftercareMessage(t("Sessie kon niet veilig worden afgerond: ","The session could not be finished safely: ")+remoteResult.error);return;}
    if(remoteResult.alreadyCompleted){
     const remote=await loadRemoteState(completedSessionId,expectedUserId);
