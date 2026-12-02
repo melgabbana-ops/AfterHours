@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { bindVaultAutoLock, type VaultAutoLockReason } from "./vaultAutoLock";
+import { hasUnsavedPrivateJournalDraft } from "./privateJournalDraft";
 import { canContinuePrivateJournalUnlock } from "./privateJournalUnlock";
 import { ArrowLeft, BookOpen, LockKeyhole, LockOpen, Plus, Save, Trash2 } from "lucide-react";
 import {
@@ -39,6 +40,13 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
   const lockGeneration = useRef(0);
   const ownerIdRef = useRef(ownerId);
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
+  const confirmDiscardDraft = () => {
+    if (!hasUnsavedPrivateJournalDraft({ activeId, title, body, entries })) return true;
+    return window.confirm(t(
+      "Je hebt niet-opgeslagen wijzigingen. Als je doorgaat, worden deze wijzigingen weggegooid. Wil je doorgaan?",
+      "You have unsaved changes. Continuing will discard them. Do you want to continue?",
+    ));
+  };
 
   const lock = useCallback((reason?: VaultAutoLockReason) => {
     lockGeneration.current += 1;
@@ -128,7 +136,7 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
     }
   };
 
-  const startNew = () => {
+  const clearDraft = () => {
     setActiveId(null);
     activeRevision.current = null;
     setTitle("");
@@ -136,7 +144,13 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
     setMessage("");
     setError("");
   };
+  const startNew = () => {
+    if (!confirmDiscardDraft()) return;
+    clearDraft();
+  };
   const openEntry = (entry: PrivateJournalEntry) => {
+    if (entry.id === activeId) return;
+    if (!confirmDiscardDraft()) return;
     setActiveId(entry.id);
     activeRevision.current = entry.revision ?? null;
     setTitle(entry.title);
@@ -187,7 +201,7 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
     }
   };
   const remove = async () => {
-    if (!activeId || !key || !window.confirm(t("Deze journalnotitie definitief verwijderen?", "Permanently delete this journal entry?"))) return;
+    if (!activeId || !key || !window.confirm(t("Deze journalnotitie en eventuele niet-opgeslagen wijzigingen definitief verwijderen?", "Permanently delete this journal entry and any unsaved changes?"))) return;
     const generation = lockGeneration.current;
     setBusy(true);
     setError("");
@@ -205,7 +219,7 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
         return;
       }
       setEntries(current => current.filter(entry => entry.id !== activeId));
-      startNew();
+      clearDraft();
       setMessage(t("Notitie verwijderd.", "Entry deleted."));
     } catch (reason) {
       if (generation === lockGeneration.current) {
@@ -246,6 +260,10 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
     const input = event.currentTarget;
     const file = input.files?.[0];
     if (!file || !key) return;
+    if (!confirmDiscardDraft()) {
+      input.value = "";
+      return;
+    }
     const generation = lockGeneration.current;
     setBusy(true);
     setError("");
@@ -283,7 +301,7 @@ export default function AftercareJournal({ ownerId, language, onClose }: { owner
   return <section className="ah-private-journal" aria-labelledby="ah-private-journal-title" aria-busy={busy}>
     <header className="ah-private-journal-head">
       <div className="ah-private-journal-brand"><LockKeyhole aria-hidden="true"/><span className="eyebrow">AFTER HOURS · PRIVATE JOURNAL</span></div>
-      <button type="button" className="ah-journal-close" onClick={() => { lock(); onClose(); }}><ArrowLeft size={15}/>{t("Terug","Back")}</button>
+      <button type="button" className="ah-journal-close" onClick={() => { if (!confirmDiscardDraft()) return; lock(); onClose(); }}><ArrowLeft size={15}/>{t("Terug","Back")}</button>
     </header>
     <div className="ah-private-journal-intro">
       <span className="ah-journal-mark"><BookOpen aria-hidden="true"/></span>

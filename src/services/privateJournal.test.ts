@@ -40,7 +40,7 @@ describe("encrypted private journal vault", () => {
     expect(journalSource).toContain('"Journal automatisch vergrendeld na 5 minuten inactiviteit.');
     expect(journalSource).toContain('"Journal automatically locked after 5 minutes of inactivity.');
     expect(journalSource).toContain('"Journal automatisch vergrendeld toen de app naar de achtergrond ging.');
-    expect(journalSource).toContain('onClick={() => { lock(); onClose(); }}');
+    expect(journalSource).toContain('if (!confirmDiscardDraft()) return; lock(); onClose();');
     expect(journalSource).toContain('setKey(null)');
     expect(journalSource).toContain('setPassphrase("")');
     expect(journalSource).toContain('setEntries([])');
