@@ -7,22 +7,22 @@ export default function BadgeShowcase({ profileId }: { profileId?: string | null
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
   const [earned, setEarned] = useState(() => listEarnedBadges(profileId));
   const badgeCopy: Record<string, {description: string}> = {
-first_login: {description: "Your first secure sign-in."}
-sky_watcher: {description: "You explored your astrology reflection."}
-tarot_reader: {description: "You drew your first Kinky Tarot card."}
-oracle_seeker: {description: "You opened your first Oracle message."}
-daily_orbit: {description: "You opened today's star reflection."}
-consent_first: {description: "You confirmed the consent check."}
-first_session: {description: "You completed your first session."}
-three_sessions: {description: "You completed three sessions."}
-first_prompt: {description: "You marked your first prompt as done."}
-story_arrival: {description: "You completed THE ARRIVAL."}
-story_test: {description: "You completed THE TEST."}
-story_control: {description: "You completed THE CONTROL."}
-story_challenge: {description: "You completed THE CHALLENGE."}
-story_boundary: {description: "You completed THE BOUNDARY."}
-story_night: {description: "You completed THE NIGHT."}
-"story_after-hours": {description: "You completed AFTER HOURS."}
+first_login: {description: "Your first secure sign-in."},
+sky_watcher: {description: "You explored your astrology reflection."},
+tarot_reader: {description: "You drew your first Kinky Tarot card."},
+oracle_seeker: {description: "You opened your first Oracle message."},
+daily_orbit: {description: "You opened today's star reflection."},
+consent_first: {description: "You confirmed the consent check."},
+first_session: {description: "You completed your first session."},
+three_sessions: {description: "You completed three sessions."},
+first_prompt: {description: "You marked your first prompt as done."},
+story_arrival: {description: "You completed THE ARRIVAL."},
+story_test: {description: "You completed THE TEST."},
+story_control: {description: "You completed THE CONTROL."},
+story_challenge: {description: "You completed THE CHALLENGE."},
+story_boundary: {description: "You completed THE BOUNDARY."},
+story_night: {description: "You completed THE NIGHT."},
+"story_after-hours": {description: "You completed AFTER HOURS."},
   };
   useEffect(() => {
     const refresh = () => setEarned(listEarnedBadges(profileId));
