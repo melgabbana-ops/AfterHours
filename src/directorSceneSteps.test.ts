@@ -44,11 +44,23 @@ describe("Director's Room structured scene steps", () => {
     expect(removeDirectorSceneStepLine("Only step", 0)).toBe("");
   });
 
-  it("adds a blank editable step while respecting step and character limits", () => {
+  it("adds a blank editable step while respecting actual non-empty phase and character limits", () => {
     expect(addDirectorSceneStepLine("Arrival")).toBe("Arrival\n");
     expect(addDirectorSceneStepLine("")).toBe("\n");
-    const fortyRows = Array.from({ length: DIRECTOR_SCENE_LIMITS.steps }, (_, index) => "Step " + (index + 1)).join("\n");
-    expect(addDirectorSceneStepLine(fortyRows)).toBe(fortyRows);
+
+    const thirtyNineStepsWithBlankLines = Array.from(
+      { length: DIRECTOR_SCENE_LIMITS.steps - 1 },
+      (_, index) => "Step " + (index + 1),
+    ).join("\n\n");
+    expect(addDirectorSceneStepLine(thirtyNineStepsWithBlankLines))
+      .toBe(thirtyNineStepsWithBlankLines + "\n");
+
+    const fortyStepsWithBlankLines = Array.from(
+      { length: DIRECTOR_SCENE_LIMITS.steps },
+      (_, index) => "Step " + (index + 1),
+    ).join("\n\n");
+    expect(addDirectorSceneStepLine(fortyStepsWithBlankLines)).toBe(fortyStepsWithBlankLines);
+
     const fullDraft = "x".repeat(DIRECTOR_SCENE_LIMITS.stepsText);
     expect(addDirectorSceneStepLine(fullDraft)).toBe(fullDraft);
   });
