@@ -35,6 +35,22 @@ describe("maintenance screen safety controls", () => {
     expect(markup).not.toContain(">PAUSE</button>");
   });
 
+  it("shows STOP when consent is active even without a guided timer session", () => {
+    const markup = renderToStaticMarkup(
+      <UnderConstruction
+        language="nl"
+        sessionStatus="ready"
+        consentActive
+        onStopNow={() => undefined}
+        onOpenSafety={() => undefined}
+      />,
+    );
+
+    expect(markup).toContain("STOP NU");
+    expect(markup).toContain("Veiligheidsplan openen");
+    expect(markup).not.toContain("PAUZE");
+  });
+
   it("does not show active-session controls when no session is running", () => {
     const markup = renderToStaticMarkup(<UnderConstruction language="nl" sessionStatus="ready" />);
     expect(markup).not.toContain("STOP NU");
