@@ -1,7 +1,36 @@
-import { describe, expect, it } from "vitest";
-import { CHARACTER_PERSONAS, getCharacterPersonaLabel, normalizeCharacterLook } from "./CharacterStudio";
+import { describe, expect, it, vi } from "vitest";
+import { CHARACTER_PERSONAS, getCharacterPersonaLabel, normalizeCharacterLook, resolveCharacterLookForProfile } from "./CharacterStudio";
 
 describe("Character Studio appearance", () => {
+  it("uses the active profile look immediately instead of rendering the previous profile after a switch", () => {
+    const previousProfileLook = normalizeCharacterLook({ persona: "dominant", mask: true });
+    const activeProfileLook = normalizeCharacterLook({ persona: "submissive", skin: "#784833" });
+    const loadProfileLook = vi.fn((profileId: string) =>
+      profileId === "profile-b" ? activeProfileLook : normalizeCharacterLook(null)
+    );
+
+    expect(resolveCharacterLookForProfile(
+      "profile-a",
+      previousProfileLook,
+      "profile-b",
+      loadProfileLook,
+    )).toBe(activeProfileLook);
+    expect(loadProfileLook).toHaveBeenCalledWith("profile-b");
+  });
+
+  it("keeps in-progress edits for the active profile without reloading them", () => {
+    const activeProfileLook = normalizeCharacterLook({ persona: "brat", tattoos: false });
+    const loadProfileLook = vi.fn(() => normalizeCharacterLook(null));
+
+    expect(resolveCharacterLookForProfile(
+      "profile-b",
+      activeProfileLook,
+      "profile-b",
+      loadProfileLook,
+    )).toBe(activeProfileLook);
+    expect(loadProfileLook).not.toHaveBeenCalled();
+  });
+
   it("returns an independent default look for malformed stored values", () => {
     const first = normalizeCharacterLook(null);
     first.skin = "#000000";
