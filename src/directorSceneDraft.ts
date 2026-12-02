@@ -26,6 +26,7 @@ export type DirectorSceneDraftMetrics = {
   stepCount: number;
 };
 
+/** Live counts used by the Director's Room field-limit guidance. */
 export function getDirectorSceneDraftMetrics(input: DirectorSceneDraftInput): DirectorSceneDraftMetrics {
   return {
     titleCharacters: input.title.length,
