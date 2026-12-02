@@ -163,3 +163,32 @@ describe("safety plan deletion confirmation", () => {
     expect(clearHandler).toContain("getSafetyPlanClearConfirmation(language)");
   });
 });
+
+
+describe("safety plan profile switching", () => {
+  it("loads the selected profile before exposing any previous profile values", () => {
+    expect(safetyPlanSource).toContain("const [loadedProfileId, setLoadedProfileId] = useState(profileId);");
+    expect(safetyPlanSource).toContain("const isCurrentProfile = loadedProfileId === profileId;");
+    expect(safetyPlanSource).toContain("const currentPlan = isCurrentProfile ? plan : createEmptySafetyPlan();");
+    expect(safetyPlanSource).toContain("setPrivateFieldsHidden(true);");
+    expect(safetyPlanSource).toContain("setPlan(readSafetyPlan(profileId));");
+    expect(safetyPlanSource).toContain("setLoadedProfileId(profileId);");
+    expect(safetyPlanSource).toContain("}, [loadedProfileId, profileId]);");
+    expect(safetyPlanSource).toContain("(!isCurrentProfile || privateFieldsHidden) ? (");
+    expect(safetyPlanSource).toContain("value={currentPlan.safeword}");
+    expect(safetyPlanSource).toContain("value={currentPlan.amberSignal}");
+    expect(safetyPlanSource).toContain("value={currentPlan.boundaries}");
+    expect(safetyPlanSource).toContain("checked={currentPlan.readiness.consentDiscussed}");
+    expect(safetyPlanSource).toContain("checked={currentPlan.readiness.signalsDiscussed}");
+    expect(safetyPlanSource).toContain("checked={currentPlan.readiness.aftercareDiscussed}");
+  });
+
+  it("keeps direct STOP controls available outside the profile privacy guard", () => {
+    const emergencyControls = safetyPlanSource.indexOf('className="safety-emergency-controls"');
+    const profilePrivacyGuard = safetyPlanSource.indexOf("(!isCurrentProfile || privateFieldsHidden) ? (");
+    expect(emergencyControls).toBeGreaterThanOrEqual(0);
+    expect(profilePrivacyGuard).toBeGreaterThan(emergencyControls);
+    expect(safetyPlanSource).toContain("onClick={onStopNow}");
+    expect(safetyPlanSource).not.toContain("if (!isCurrentProfile) return null;");
+  });
+});
