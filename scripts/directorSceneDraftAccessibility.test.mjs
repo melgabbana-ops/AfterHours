@@ -12,3 +12,22 @@ describe("Director's Room scene step count accessibility", () => {
     expect(world).toContain('aria-describedby="director-scene-step-count"');
   });
 });
+
+
+describe("Director's Room field counter accessibility", () => {
+  it("associates each live character counter with its matching editor field", () => {
+    const fields = [
+      ["director-scene-title", "director-scene-title-count"],
+      ["director-scene-description", "director-scene-description-count"],
+      ["director-scene-steps", "director-scene-step-count"],
+    ];
+
+    for (const [fieldId, counterId] of fields) {
+      expect(world).toContain(`id="${fieldId}" aria-describedby="${counterId}"`);
+      const counter = world.match(new RegExp(`<small id="${counterId}"([^>]*)>`));
+      expect(counter).not.toBeNull();
+      expect(counter?.[1]).toContain('aria-live="polite"');
+      expect(counter?.[1]).toContain('aria-atomic="true"');
+    }
+  });
+});
