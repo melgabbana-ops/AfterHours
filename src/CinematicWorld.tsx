@@ -15,6 +15,7 @@ import { createDirectorSceneDraftMemorySnapshot, restoreDirectorSceneDraftAfterL
 import { isWorldOwnerAttemptCurrent, runWorldOwnerDeletionSequence, type WorldOwnerAttempt } from "./worldOwnerAttempt";
 import { isDominionProfileVisible } from "./dominionProfileAccess";
 import DominionRoleSuggestions from "./DominionRoleSuggestions";
+import DirectorSceneStepsEditor from "./DirectorSceneStepsEditor";
 import { isRitualDeckVisible, shouldRevealRitualDraw } from "./ritualDeckAccess";
 import { getRitualCustomCards, getRitualDrawHistory } from "./ritualDeckHistory";
 import { isInvitationOwnerAttemptCurrent } from "./invitationOwnerAttempt";
@@ -2576,7 +2577,7 @@ export default function CinematicWorld({
             <small id="director-scene-description-count" className="cw-field-count" aria-live="polite" aria-atomic="true" data-near-limit={sceneDraftMetrics.descriptionCharacters >= Math.ceil(DIRECTOR_SCENE_LIMITS.description * 0.9)}>
               {sceneDraftMetrics.descriptionCharacters} / {DIRECTOR_SCENE_LIMITS.description} {t("tekens", "characters")}
             </small>
-            <label>{t("Scènefases, één per regel (max. 40)", "Scene steps, one per line (max. 40)")}<textarea id="director-scene-steps" aria-describedby="director-scene-step-count" value={sceneSteps} onChange={(event) => setSceneSteps(event.target.value)} rows={7} maxLength={DIRECTOR_SCENE_LIMITS.stepsText} /></label>
+            <DirectorSceneStepsEditor value={sceneSteps} onChange={setSceneSteps} language={language} />
             <small id="director-scene-step-count" aria-live="polite" aria-atomic="true" className="cw-step-count" data-over-limit={sceneDraftMetrics.stepCount > DIRECTOR_SCENE_LIMITS.steps} data-near-limit={sceneDraftMetrics.stepsTextCharacters >= Math.ceil(DIRECTOR_SCENE_LIMITS.stepsText * 0.9)}>
               {sceneDraftMetrics.stepCount} / {DIRECTOR_SCENE_LIMITS.steps} {t("fases ingevuld", "steps entered")} · {sceneDraftMetrics.stepsTextCharacters} / {DIRECTOR_SCENE_LIMITS.stepsText} {t("tekens", "characters")}
             </small>
