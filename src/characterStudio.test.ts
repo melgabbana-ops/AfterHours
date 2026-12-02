@@ -79,3 +79,14 @@ describe("Character Studio appearance", () => {
     ]);
   });
 });
+
+
+// Keep both selectable character identities inside the approved BDSM naming direction.
+import characterStudioSource from "./CharacterStudio.tsx?raw";
+
+describe("Character Studio identity names", () => {
+  it("uses BDSM-themed names for both character presentations in Dutch and English", () => {
+    expect(characterStudioSource).toContain('t("The Velvet Mistress", "The Velvet Mistress")');
+    expect(characterStudioSource).toContain('t("The Leather Master", "The Leather Master")');
+  });
+});
