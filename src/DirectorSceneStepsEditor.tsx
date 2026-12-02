@@ -1,6 +1,6 @@
 import React from "react";
 import { ArrowDown, ArrowUp, Plus, Trash2 } from "lucide-react";
-import { DIRECTOR_SCENE_LIMITS } from "./directorSceneDraft";
+import { DIRECTOR_SCENE_LIMITS, getDirectorSceneDraftMetrics } from "./directorSceneDraft";
 import {
   addDirectorSceneStepLine,
   getDirectorSceneStepLines,
@@ -22,7 +22,8 @@ export default function DirectorSceneStepsEditor({
 }: DirectorSceneStepsEditorProps) {
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
   const lines = getDirectorSceneStepLines(value);
-  const canAdd = lines.length < DIRECTOR_SCENE_LIMITS.steps && value.length < DIRECTOR_SCENE_LIMITS.stepsText;
+  const stepCount = getDirectorSceneDraftMetrics({ title: "", description: "", stepsText: value }).stepCount;
+  const canAdd = stepCount < DIRECTOR_SCENE_LIMITS.steps && value.length < DIRECTOR_SCENE_LIMITS.stepsText;
 
   return (
     <section className="cw-scene-steps-editor" role="group" aria-labelledby="director-scene-steps-heading">
