@@ -43,6 +43,15 @@ Local storage is an offline prototype layer only. Offline sessions are not a tru
 
 The PWA service worker caches same-origin application resources using a network-first strategy. Fresh resources are preferred whenever the network is available; cached resources are used as the fallback when a request fails. Third-party origins are not intercepted by the service worker.
 
+## Director's Room scene editor
+
+- Scene phases can be edited individually, added, reordered and removed without changing the existing save flow.
+- Drafts keep the established newline-delimited storage format; no database migration or schema change is required.
+- Current limits are 80 characters for the title, 500 for the description, 40 non-empty phases, and 5,000 characters across all phase text.
+- A trailing empty row is reused as the next editable phase. The add control stays disabled while that row is blank, preventing repeated clicks from creating piles of empty rows.
+- The editor uses the existing Dutch-first language setting, with English available, and provides keyboard focus styling and touch targets of at least 44 pixels.
+- Editing remains a draft until the existing save action is used. A scene choice or personality-test result never grants consent.
+
 ## Supabase setup
 
 Copy `.env.example` to your local environment and configure:
