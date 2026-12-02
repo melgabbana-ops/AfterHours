@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { validateDirectorSceneDraft } from "./directorSceneDraft";
+import { getDirectorSceneDraftMetrics, validateDirectorSceneDraft } from "./directorSceneDraft";
 
 describe("Director's Room scene draft validation", () => {
   it("trims the title, description and steps while supporting Windows line endings", () => {
@@ -40,5 +40,31 @@ describe("Director's Room scene draft validation", () => {
     [{ title: "Scene", description: "", stepsText: "  \n  \r\n " }, "steps-required"]
   ] as const)("rejects invalid scene draft input", (input, reason) => {
     expect(validateDirectorSceneDraft(input)).toEqual({ ok: false, reason });
+  });
+});
+
+
+describe("Director's Room live field metrics", () => {
+  it("counts title, description and raw step text against the editor limits", () => {
+    const input = {
+      title: "The Golden Hour",
+      description: "A shared scene.",
+      stepsText: "Arrive together\r\n  \r\nConfirm boundaries",
+    };
+
+    expect(getDirectorSceneDraftMetrics(input)).toEqual({
+      titleCharacters: input.title.length,
+      descriptionCharacters: input.description.length,
+      stepsTextCharacters: input.stepsText.length,
+      stepCount: 2,
+    });
+  });
+
+  it("counts only non-empty trimmed lines as scene steps", () => {
+    expect(getDirectorSceneDraftMetrics({
+      title: "",
+      description: "",
+      stepsText: "  \n\r\n   \nFinal step  ",
+    }).stepCount).toBe(1);
   });
 });

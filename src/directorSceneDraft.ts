@@ -19,6 +19,26 @@ export type DirectorSceneDraftInput = {
   stepsText: string;
 };
 
+export type DirectorSceneDraftMetrics = {
+  titleCharacters: number;
+  descriptionCharacters: number;
+  stepsTextCharacters: number;
+  stepCount: number;
+};
+
+/** Live counts used by the Director's Room field-limit guidance. */
+export function getDirectorSceneDraftMetrics(input: DirectorSceneDraftInput): DirectorSceneDraftMetrics {
+  return {
+    titleCharacters: input.title.length,
+    descriptionCharacters: input.description.length,
+    stepsTextCharacters: input.stepsText.length,
+    stepCount: input.stepsText
+      .split(/\r\n?|\n/)
+      .map((step) => step.trim())
+      .filter(Boolean).length,
+  };
+}
+
 export type DirectorSceneDraftValidation =
   | { ok: true; value: { title: string; description: string; steps: string[] } }
   | { ok: false; reason: DirectorSceneDraftIssue };
