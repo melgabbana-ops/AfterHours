@@ -22,6 +22,15 @@ export default function DirectorSceneStepsEditor({
 }: DirectorSceneStepsEditorProps) {
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
   const lines = getDirectorSceneStepLines(value);
+  const textareaRefs = React.useRef<Array<HTMLTextAreaElement | null>>([]);
+  const pendingFocusIndex = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    const index = pendingFocusIndex.current;
+    if (index === null) return;
+    textareaRefs.current[index]?.focus();
+    pendingFocusIndex.current = null;
+  }, [value]);
   const stepCount = getDirectorSceneDraftMetrics({ title: "", description: "", stepsText: value }).stepCount;
   const canAdd = Boolean(lines[lines.length - 1]?.trim())
     && stepCount < DIRECTOR_SCENE_LIMITS.steps
@@ -37,7 +46,7 @@ export default function DirectorSceneStepsEditor({
         <button
           type="button"
           className="cw-scene-steps-add"
-          onClick={() => onChange(addDirectorSceneStepLine(value))}
+          onClick={() => { pendingFocusIndex.current = lines.length; onChange(addDirectorSceneStepLine(value)); }}
           disabled={!canAdd}
           aria-label={t("Fase toevoegen", "Add step")}
         >
@@ -57,6 +66,7 @@ export default function DirectorSceneStepsEditor({
                 <span className="cw-scene-step-sr-only">{t("Fase " + (index + 1), "Step " + (index + 1))}</span>
                 <textarea
                   rows={2}
+                  ref={(element) => { textareaRefs.current[index] = element; }}
                   value={line}
                   maxLength={Math.max(line.length, inputLimit)}
                   aria-describedby="director-scene-step-count"
@@ -66,7 +76,7 @@ export default function DirectorSceneStepsEditor({
               <div className="cw-scene-step-actions">
                 <button
                   type="button"
-                  onClick={() => onChange(moveDirectorSceneStepLine(value, index, -1))}
+                  onClick={() => { pendingFocusIndex.current = index - 1; onChange(moveDirectorSceneStepLine(value, index, -1)); }}
                   disabled={index === 0}
                   aria-label={t("Fase " + (index + 1) + " omhoog", "Move step " + (index + 1) + " up")}
                 >
@@ -74,7 +84,7 @@ export default function DirectorSceneStepsEditor({
                 </button>
                 <button
                   type="button"
-                  onClick={() => onChange(moveDirectorSceneStepLine(value, index, 1))}
+                  onClick={() => { pendingFocusIndex.current = index + 1; onChange(moveDirectorSceneStepLine(value, index, 1)); }}
                   disabled={index === lines.length - 1}
                   aria-label={t("Fase " + (index + 1) + " omlaag", "Move step " + (index + 1) + " down")}
                 >
@@ -83,7 +93,7 @@ export default function DirectorSceneStepsEditor({
                 <button
                   type="button"
                   className="cw-scene-step-remove"
-                  onClick={() => onChange(removeDirectorSceneStepLine(value, index))}
+                  onClick={() => { pendingFocusIndex.current = Math.min(index, Math.max(0, lines.length - 2)); onChange(removeDirectorSceneStepLine(value, index)); }}
                   disabled={lines.length === 1 && !line.trim()}
                   aria-label={t("Fase " + (index + 1) + " verwijderen", "Remove step " + (index + 1))}
                 >
