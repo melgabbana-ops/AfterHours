@@ -35,6 +35,7 @@ export default function SafetyPlan({
   onStopNow,
 }: SafetyPlanProps) {
   const [plan, setPlan] = useState<SafetyPlanData>(() => readSafetyPlan(profileId));
+  const [loadedProfileId, setLoadedProfileId] = useState(profileId);
   const [legacyPlanDetected, setLegacyPlanDetected] = useState(() => hasUnscopedSafetyPlan());
   const [saved, setSaved] = useState(false);
   const [message, setMessage] = useState("");
@@ -56,10 +57,25 @@ export default function SafetyPlan({
     hidePrivateFields,
     () => flushSync(hidePrivateFields),
   ), [hidePrivateFields]);
+  useLayoutEffect(() => {
+    if (loadedProfileId === profileId) return;
+
+    setPrivateFieldsHidden(true);
+    setShowSafeword(false);
+    setShowAmberSignal(false);
+    setSaved(false);
+    setMessage("");
+    setPlan(readSafetyPlan(profileId));
+    setLegacyPlanDetected(hasUnscopedSafetyPlan());
+    setLoadedProfileId(profileId);
+  }, [loadedProfileId, profileId]);
+
+  const isCurrentProfile = loadedProfileId === profileId;
+  const currentPlan = isCurrentProfile ? plan : createEmptySafetyPlan();
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
   const isSessionActive = sessionStatus === "active" || sessionStatus === "paused";
   const showEmergencyStop = shouldShowSafetyPlanEmergencyStop(sessionStatus, consentActive);
-  const readinessCount = Object.values(plan.readiness).filter(Boolean).length;
+  const readinessCount = Object.values(currentPlan.readiness).filter(Boolean).length;
   const statusLabel = ({
     ready: t("Gereed", "Ready"),
     active: t("Sessie loopt", "Session active"),
@@ -144,7 +160,7 @@ export default function SafetyPlan({
       </div>
       <div className="safety-readiness-list">
         <label className="safety-readiness-item">
-          <input type="checkbox" checked={plan.readiness.consentDiscussed} onChange={(event) => updateReadiness("consentDiscussed", event.target.checked)}/>
+          <input type="checkbox" checked={currentPlan.readiness.consentDiscussed} onChange={(event) => updateReadiness("consentDiscussed", event.target.checked)}/>
           <span><strong>{t("Vrijwillige toestemming is besproken", "Willing consent has been discussed")}</strong><small>{t("Iedereen mag van gedachten veranderen.", "Anyone can change their mind.")}</small></span>
           <i aria-hidden="true">{plan.readiness.consentDiscussed ? <Check/> : null}</i>
         </label>
@@ -168,14 +184,14 @@ export default function SafetyPlan({
 
     </section>
 
-    {privateFieldsHidden ? (
+    {(!isCurrentProfile || privateFieldsHidden) ? (
       <div className="safety-plan-private-locked" role="status" aria-live="polite">
         <LockKeyhole aria-hidden="true"/>
         <div className="safety-plan-private-copy">
           <strong>{t("Privéafspraken verborgen", "Private agreements hidden")}</strong>
-          <p>{t("Stopwoord, pauzesignaal en persoonlijke grenzen zijn verborgen omdat de app naar de achtergrond ging. Je gegevens zijn behouden.", "Safeword, pause signal and personal boundaries were hidden when the app moved to the background. Your details have been kept.")}</p>
+          <p>{t("Stopwoord, pauzesignaal en persoonlijke grenzen zijn verborgen. Toon ze alleen wanneer je privacy hebt. Je gegevens zijn behouden.", "Safeword, pause signal and personal boundaries are hidden. Reveal them only when you have privacy. Your details have been kept.")}</p>
         </div>
-        <button type="button" className="safety-private-reveal" onClick={() => setPrivateFieldsHidden(false)}>{t("Toon privéafspraken", "Show private agreements")}</button>
+        {isCurrentProfile && <button type="button" className="safety-private-reveal" onClick={() => setPrivateFieldsHidden(false)}>{t("Toon privéafspraken", "Show private agreements")}</button>}
       </div>
     ) : (
       <div className="safety-plan-private-fields">
@@ -185,21 +201,21 @@ export default function SafetyPlan({
         </div>
         <label htmlFor="ah-safeword">{t("Stopwoord", "Safeword")} <span>{t("Volledig stoppen", "Stop completely")}</span></label>
         <div className="safety-signal-field">
-          <input id="ah-safeword" type={showSafeword ? "text" : "password"} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-describedby="safety-signals-help" maxLength={80} value={plan.safeword} onChange={(event) => update("safeword", event.target.value)} placeholder={t("Bijvoorbeeld: ROOD", "For example: RED")}/>
+          <input id="ah-safeword" type={showSafeword ? "text" : "password"} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-describedby="safety-signals-help" maxLength={80} value={currentPlan.safeword} onChange={(event) => update("safeword", event.target.value)} placeholder={t("Bijvoorbeeld: ROOD", "For example: RED")}/>
           <button type="button" className="safety-signal-visibility" aria-label={showSafeword ? t("Verberg stopwoord", "Hide safeword") : t("Toon stopwoord", "Show safeword")} aria-pressed={showSafeword} onClick={() => setShowSafeword((visible) => !visible)}>
             {showSafeword ? <EyeOff aria-hidden="true"/> : <Eye aria-hidden="true"/>}
           </button>
         </div>
         <label htmlFor="ah-amber-signal">{t("Pauze- of bijstuurwoord", "Pause or slow-down signal")} <span>{t("Even vertragen en afstemmen", "Slow down and check in")}</span></label>
         <div className="safety-signal-field">
-          <input id="ah-amber-signal" type={showAmberSignal ? "text" : "password"} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-describedby="safety-signals-help" maxLength={80} value={plan.amberSignal} onChange={(event) => update("amberSignal", event.target.value)} placeholder={t("Bijvoorbeeld: ORANJE", "For example: AMBER")}/>
+          <input id="ah-amber-signal" type={showAmberSignal ? "text" : "password"} autoComplete="off" autoCapitalize="none" spellCheck={false} aria-describedby="safety-signals-help" maxLength={80} value={currentPlan.amberSignal} onChange={(event) => update("amberSignal", event.target.value)} placeholder={t("Bijvoorbeeld: ORANJE", "For example: AMBER")}/>
           <button type="button" className="safety-signal-visibility" aria-label={showAmberSignal ? t("Verberg pauzesignaal", "Hide pause signal") : t("Toon pauzesignaal", "Show pause signal")} aria-pressed={showAmberSignal} onClick={() => setShowAmberSignal((visible) => !visible)}>
             {showAmberSignal ? <EyeOff aria-hidden="true"/> : <Eye aria-hidden="true"/>}
           </button>
         </div>
         <p className="safety-plan-footnote" id="safety-signals-help">{t("De signalen zijn standaard verborgen op het scherm. Toon ze alleen wanneer je privacy hebt. Wanneer je vrijwillig spraakbediening start, worden deze lokale signalen gebruikt voor STOP en PAUZE. Ze worden niet naar de server gestuurd.", "Signals are hidden on screen by default. Reveal them only when you have privacy. When you voluntarily start voice control, these local signals are used for STOP and PAUSE. They are not sent to the server.")}</p>
         <label htmlFor="ah-boundaries">{t("Grenzen en afspraken", "Boundaries and agreements")} <span>{t("Bewaar alleen wat veilig voelt op dit apparaat.", "Only save what feels safe to keep on this device.")}</span></label>
-        <textarea id="ah-boundaries" maxLength={1000} rows={3} value={plan.boundaries} onChange={(event) => update("boundaries", event.target.value)} placeholder={t("Wat is niet welkom? Wat vraagt eerst een check-in? Wat helpt bij aftercare?", "What is not welcome? What needs a check-in first? What helps with aftercare?")}/>
+        <textarea id="ah-boundaries" maxLength={1000} rows={3} value={currentPlan.boundaries} onChange={(event) => update("boundaries", event.target.value)} placeholder={t("Wat is niet welkom? Wat vraagt eerst een check-in? Wat helpt bij aftercare?", "What is not welcome? What needs a check-in first? What helps with aftercare?")}/>
         <div className="safety-plan-actions"><button className="gold" type="button" onClick={save}><Save/>{saved ? " " + t("Opgeslagen", "Saved") : " " + t("Afspraken opslaan", "Save agreements")}</button><button type="button" onClick={clear}><Trash2/> {t("Wissen", "Clear")}</button></div>
       </div>
     )}
