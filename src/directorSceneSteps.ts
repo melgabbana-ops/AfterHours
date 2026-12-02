@@ -37,6 +37,10 @@ export function removeDirectorSceneStepLine(value: string, index: number): strin
 }
 
 export function addDirectorSceneStepLine(value: string): string {
+  const lines = getDirectorSceneStepLines(value);
+  // An empty final row is already available for editing; do not stack blank rows.
+  if (!lines[lines.length - 1]?.trim()) return value;
+
   const stepCount = getDirectorSceneDraftMetrics({
     title: "",
     description: "",
@@ -44,6 +48,6 @@ export function addDirectorSceneStepLine(value: string): string {
   }).stepCount;
   if (stepCount >= DIRECTOR_SCENE_LIMITS.steps || value.length >= DIRECTOR_SCENE_LIMITS.stepsText) return value;
 
-  const nextValue = value.length > 0 ? value + "\n" : "\n";
+  const nextValue = value + "\n";
   return nextValue.length <= DIRECTOR_SCENE_LIMITS.stepsText ? nextValue : value;
 }

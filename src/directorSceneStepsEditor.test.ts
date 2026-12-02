@@ -1,8 +1,5 @@
-import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import editorSource from "./DirectorSceneStepsEditor.tsx?raw";
-
-const editorStyles = readFileSync(new URL("./cinematic-experience.css", import.meta.url), "utf8");
 
 describe("Director's Room structured step editor accessibility", () => {
   it("labels the editor and every phase input", () => {
@@ -24,12 +21,7 @@ describe("Director's Room structured step editor accessibility", () => {
     expect(editorSource).toContain("DIRECTOR_SCENE_LIMITS.steps");
     expect(editorSource).toContain("DIRECTOR_SCENE_LIMITS.stepsText");
     expect(editorSource).toContain("maxLength={Math.max(line.length, inputLimit)}");
-  });
-
-  it("keeps touch targets and focus treatment usable on narrow screens", () => {
-    expect(editorStyles).toContain("min-height:44px");
-    expect(editorStyles).toContain("@media(max-width:520px)");
-    expect(editorStyles).toContain("outline:2px solid #dfbd83");
+    expect(editorSource).toContain("Boolean(lines[lines.length - 1]?.trim())");
   });
 
   it("uses the same Dutch-first language switch as the rest of the world", () => {

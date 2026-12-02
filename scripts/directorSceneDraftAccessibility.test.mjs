@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 const world = readFileSync(new URL("../src/CinematicWorld.tsx", import.meta.url), "utf8");
 const editor = readFileSync(new URL("../src/DirectorSceneStepsEditor.tsx", import.meta.url), "utf8");
+const editorStyles = readFileSync(new URL("../src/cinematic-experience.css", import.meta.url), "utf8");
 
 describe("Director's Room scene step count accessibility", () => {
   it("announces step-count changes politely to assistive technology", () => {
@@ -30,5 +31,13 @@ describe("Director's Room field counter accessibility", () => {
     }
 
     expect(world).toContain("<DirectorSceneStepsEditor value={sceneSteps} onChange={setSceneSteps} language={language} />");
+  });
+});
+
+describe("Director's Room editor responsive accessibility", () => {
+  it("keeps touch targets, focus treatment and narrow-screen layout in the stylesheet", () => {
+    expect(editorStyles).toContain("min-height:44px");
+    expect(editorStyles).toContain("@media(max-width:520px)");
+    expect(editorStyles).toContain("outline:2px solid #dfbd83");
   });
 });

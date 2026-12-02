@@ -23,7 +23,9 @@ export default function DirectorSceneStepsEditor({
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
   const lines = getDirectorSceneStepLines(value);
   const stepCount = getDirectorSceneDraftMetrics({ title: "", description: "", stepsText: value }).stepCount;
-  const canAdd = stepCount < DIRECTOR_SCENE_LIMITS.steps && value.length < DIRECTOR_SCENE_LIMITS.stepsText;
+  const canAdd = Boolean(lines[lines.length - 1]?.trim())
+    && stepCount < DIRECTOR_SCENE_LIMITS.steps
+    && value.length < DIRECTOR_SCENE_LIMITS.stepsText;
 
   return (
     <section className="cw-scene-steps-editor" role="group" aria-labelledby="director-scene-steps-heading">

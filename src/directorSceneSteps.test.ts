@@ -46,7 +46,8 @@ describe("Director's Room structured scene steps", () => {
 
   it("adds a blank editable step while respecting actual non-empty phase and character limits", () => {
     expect(addDirectorSceneStepLine("Arrival")).toBe("Arrival\n");
-    expect(addDirectorSceneStepLine("")).toBe("\n");
+    expect(addDirectorSceneStepLine("")).toBe("");
+    expect(addDirectorSceneStepLine("Arrival\n")).toBe("Arrival\n");
 
     const thirtyNineStepsWithBlankLines = Array.from(
       { length: DIRECTOR_SCENE_LIMITS.steps - 1 },
