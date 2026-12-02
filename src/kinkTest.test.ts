@@ -70,14 +70,23 @@ describe("Kink Test reflection model", () => {
     const dutch = getKinkTestReflectionLens(["sensory", "dominant", "sensory"], "nl");
     expect(dutch).toEqual({
       title: "Jouw reflectielens",
-      styleLabels: ["Dominant", "Sensory play"],
+      styleLabels: ["De Dominant", "De Sensory Sadist"],
       note: "Gebruik dit als vrijwillige gespreksstarter. Het kiest geen scène, rol of opdracht en vervangt nooit actuele, expliciete toestemming.",
     });
 
     const english = getKinkTestReflectionLens(["switch"], "en");
     expect(english?.title).toBe("Your reflection lens");
-    expect(english?.styleLabels).toEqual(["Switch"]);
+    expect(english?.styleLabels).toEqual(["The Switch"]);
     expect(english?.note).toContain("never replaces current, explicit consent");
+  });
+
+  it("gives every profile a distinct BDSM identity name in Dutch and English", () => {
+    expect(KINK_TEST_STYLES.map((style) => KINK_TEST_STYLE_COPY[style].titleNL)).toEqual([
+      "De Dominant", "De Submissive", "De Switch", "De Sensory Sadist", "De Scene Shifter", "De Protocol Sub",
+    ]);
+    expect(KINK_TEST_STYLES.map((style) => KINK_TEST_STYLE_COPY[style].titleEN)).toEqual([
+      "The Dominant", "The Submissive", "The Switch", "The Sensory Sadist", "The Scene Shifter", "The Protocol Sub",
+    ]);
   });
 
   it("provides a bilingual, consent-aware reflection exercise for every kink dimension", () => {
