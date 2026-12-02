@@ -8,7 +8,7 @@ import { isExperiencePauseAttemptCurrent } from "./experiencePauseAttempt";
 import { isExperienceResumeAttemptCurrent } from "./experienceResumeAttempt";
 import { validateExperienceRunSnapshot } from "./experienceRunSnapshot";
 import { getExperienceStartBlockReason, shouldAutoStopRecoverableExperienceRun, shouldShowExperienceEmergencyDock } from "./experienceAccess";
-import { validateDirectorSceneDraft } from "./directorSceneDraft";
+import { DIRECTOR_SCENE_LIMITS, getDirectorSceneDraftMetrics, validateDirectorSceneDraft } from "./directorSceneDraft";
 import { getDirectorSceneStarterSteps, hasUnsavedDirectorSceneChanges } from "./directorSceneDraftState";
 import { clearDirectorSceneDraft, loadDirectorSceneDraft, saveDirectorSceneDraft, type DirectorSceneDraftStorageStatus } from "./directorSceneDraftStorage";
 import { createDirectorSceneDraftMemorySnapshot, restoreDirectorSceneDraftAfterLanguageChange, type DirectorSceneDraftMemorySnapshot } from "./directorSceneDraftMemory";
@@ -529,6 +529,11 @@ export default function CinematicWorld({
       : null,
     editingSceneKey !== null
   );
+  const sceneDraftMetrics = getDirectorSceneDraftMetrics({
+    title: sceneTitle,
+    description: sceneDescription,
+    stepsText: sceneSteps,
+  });
 
   async function refreshData(userId = remoteProfileId, isCurrent?: () => boolean) {
     if (!userId) return;
@@ -2563,11 +2568,17 @@ export default function CinematicWorld({
             {sceneDraftDirty && sceneDraftStorageState === "restored" && <p className="cw-inline-message" role="status">{t("Onvoltooid concept hersteld uit deze browsersessie.", "Unfinished draft restored from this browser session.")}</p>}
             {sceneDraftDirty && sceneDraftStorageState === "unavailable" && <p className="cw-inline-message" role="alert">{t("Het concept kon niet tijdelijk worden bewaard. Sla de scène op voordat je deze ruimte verlaat.", "The draft could not be saved temporarily. Save the scene before leaving this space.")}</p>}
             {sceneDraftStorageState === "invalid" && <p className="cw-inline-message" role="alert">{t("Een eerder concept kon niet veilig worden gelezen en is niet overschreven. Sla je scène op of kies bewust voor een nieuw concept.", "A previous draft could not be read safely and has not been overwritten. Save your scene or deliberately choose a new draft.")}</p>}
-            <label>{t("Naam van de scène", "Scene title")}<input value={sceneTitle} onChange={(event) => setSceneTitle(event.target.value)} maxLength={80} placeholder={t("Bijvoorbeeld: The Golden Hour", "For example: The Golden Hour")} /></label>
-            <label>{t("Sfeer en intentie", "Atmosphere and intention")}<textarea value={sceneDescription} onChange={(event) => setSceneDescription(event.target.value)} rows={3} maxLength={500} /></label>
-            <label>{t("Scènefases, één per regel (max. 40)", "Scene steps, one per line (max. 40)")}<textarea id="director-scene-steps" aria-describedby="director-scene-step-count" value={sceneSteps} onChange={(event) => setSceneSteps(event.target.value)} rows={7} maxLength={5000} /></label>
-            <small id="director-scene-step-count" aria-live="polite" aria-atomic="true" className="cw-step-count" data-over-limit={sceneSteps.split(/\r\n?|\n/).map((step) => step.trim()).filter(Boolean).length > 40}>
-              {sceneSteps.split(/\r\n?|\n/).map((step) => step.trim()).filter(Boolean).length} / 40 {t("fases ingevuld", "steps entered")}
+            <label>{t("Naam van de scène", "Scene title")}<input id="director-scene-title" aria-describedby="director-scene-title-count" value={sceneTitle} onChange={(event) => setSceneTitle(event.target.value)} maxLength={DIRECTOR_SCENE_LIMITS.title} placeholder={t("Bijvoorbeeld: The Golden Hour", "For example: The Golden Hour")} /></label>
+            <small id="director-scene-title-count" className="cw-field-count" aria-live="polite" aria-atomic="true" data-near-limit={sceneDraftMetrics.titleCharacters >= Math.ceil(DIRECTOR_SCENE_LIMITS.title * 0.9)}>
+              {sceneDraftMetrics.titleCharacters} / {DIRECTOR_SCENE_LIMITS.title} {t("tekens", "characters")}
+            </small>
+            <label>{t("Sfeer en intentie", "Atmosphere and intention")}<textarea id="director-scene-description" aria-describedby="director-scene-description-count" value={sceneDescription} onChange={(event) => setSceneDescription(event.target.value)} rows={3} maxLength={DIRECTOR_SCENE_LIMITS.description} /></label>
+            <small id="director-scene-description-count" className="cw-field-count" aria-live="polite" aria-atomic="true" data-near-limit={sceneDraftMetrics.descriptionCharacters >= Math.ceil(DIRECTOR_SCENE_LIMITS.description * 0.9)}>
+              {sceneDraftMetrics.descriptionCharacters} / {DIRECTOR_SCENE_LIMITS.description} {t("tekens", "characters")}
+            </small>
+            <label>{t("Scènefases, één per regel (max. 40)", "Scene steps, one per line (max. 40)")}<textarea id="director-scene-steps" aria-describedby="director-scene-step-count" value={sceneSteps} onChange={(event) => setSceneSteps(event.target.value)} rows={7} maxLength={DIRECTOR_SCENE_LIMITS.stepsText} /></label>
+            <small id="director-scene-step-count" aria-live="polite" aria-atomic="true" className="cw-step-count" data-over-limit={sceneDraftMetrics.stepCount > DIRECTOR_SCENE_LIMITS.steps} data-near-limit={sceneDraftMetrics.stepsTextCharacters >= Math.ceil(DIRECTOR_SCENE_LIMITS.stepsText * 0.9)}>
+              {sceneDraftMetrics.stepCount} / {DIRECTOR_SCENE_LIMITS.steps} {t("fases ingevuld", "steps entered")} · {sceneDraftMetrics.stepsTextCharacters} / {DIRECTOR_SCENE_LIMITS.stepsText} {t("tekens", "characters")}
             </small>
             <div className="cw-card-actions"><button type="button" className="cw-primary" onClick={() => void saveDirectorScene()} disabled={busy || !remoteProfileId || deletingSceneKey !== null}><Save size={15} />{editingSceneKey ? t("Wijzigingen opslaan", "Save changes") : t("Scène opslaan", "Save scene")}</button><button type="button" onClick={startNewScene} disabled={deletingSceneKey !== null}>{t("Nieuwe scène", "New scene")}</button></div>
           </div>
