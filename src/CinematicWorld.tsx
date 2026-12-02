@@ -13,6 +13,7 @@ import { DIRECTOR_SCENE_STARTER_STEPS, hasUnsavedDirectorSceneChanges } from "./
 import { clearDirectorSceneDraft, loadDirectorSceneDraft, saveDirectorSceneDraft, type DirectorSceneDraftStorageStatus } from "./directorSceneDraftStorage";
 import { isWorldOwnerAttemptCurrent, runWorldOwnerDeletionSequence, type WorldOwnerAttempt } from "./worldOwnerAttempt";
 import { isDominionProfileVisible } from "./dominionProfileAccess";
+import DominionRoleSuggestions from "./DominionRoleSuggestions";
 import { isRitualDeckVisible, shouldRevealRitualDraw } from "./ritualDeckAccess";
 import { getRitualCustomCards, getRitualDrawHistory } from "./ritualDeckHistory";
 import { isInvitationOwnerAttemptCurrent } from "./invitationOwnerAttempt";
@@ -2610,6 +2611,7 @@ export default function CinematicWorld({
             <>
               <div className="cw-form-panel">
                 <label>{t("Voorkeursrol of dynamiek", "Preferred role or dynamic")}<input value={domRole} onChange={(event) => setDomRole(event.target.value)} maxLength={100} /></label>
+                <DominionRoleSuggestions language={language} value={domRole} onChange={setDomRole} />
                 <label>{t("Aanspreekvorm of titel", "Preferred form of address or title")}<input value={domAddress} onChange={(event) => setDomAddress(event.target.value)} maxLength={100} /></label>
                 <label>{t("Harde grenzen · niet onderhandelbaar", "Hard limits · non-negotiable")}<textarea rows={3} value={domHardLimits} onChange={(event) => setDomHardLimits(event.target.value)} maxLength={2500} /></label>
                 <label>{t("Zachte grenzen · eerst bespreken", "Soft limits · discuss first")}<textarea rows={3} value={domSoftLimits} onChange={(event) => setDomSoftLimits(event.target.value)} maxLength={2500} /></label>

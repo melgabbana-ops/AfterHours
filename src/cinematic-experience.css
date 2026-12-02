@@ -697,3 +697,63 @@
 @media (max-width: 390px) {
   .cw-reflection-lens { padding: 14px; }
 }
+
+
+/* Dominion role suggestions: optional prompts, never a role assignment or consent. */
+.cw-world[data-tab="dominion"] .cw-role-suggestions{
+  grid-column:1/-1;
+  min-width:0;
+  margin:0;
+  padding:14px 0 16px;
+  border:0;
+  border-bottom:1px solid rgba(201,161,106,.2);
+}
+.cw-role-suggestions legend{
+  padding:0;
+  color:#e5d8c4;
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.12em;
+  text-transform:uppercase;
+}
+.cw-role-suggestions__hint{
+  margin:7px 0 12px;
+  color:#b6a995;
+  font-size:11px;
+  line-height:1.6;
+}
+.cw-role-suggestions__options{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.cw-role-suggestions__option{
+  min-height:44px;
+  padding:9px 14px;
+  border:1px solid rgba(201,161,106,.35);
+  border-radius:999px;
+  background:#0b0a08;
+  color:#d8cbb7;
+  font:inherit;
+  font-size:11px;
+  cursor:pointer;
+  transition:border-color .16s ease,background-color .16s ease,color .16s ease;
+}
+.cw-role-suggestions__option[aria-pressed="true"]{
+  border-color:#dfbd83;
+  background:rgba(201,161,106,.16);
+  color:#fff5e5;
+}
+.cw-role-suggestions__option:focus-visible{
+  outline:2px solid #dfbd83;
+  outline-offset:3px;
+}
+@media(hover:hover){
+  .cw-role-suggestions__option:hover{
+    border-color:#dfbd83;
+    color:#fff5e5;
+  }
+}
+@media(prefers-reduced-motion:reduce){
+  .cw-role-suggestions__option{transition:none}
+}
