@@ -54,6 +54,7 @@ describe("consent revocation ordering", () => {
       data: { user: { id: "user-123" } },
       error: null,
     });
+    mocks.rpc.mockResolvedValue({ error: null });
     mocks.from.mockImplementation(() => ({
       upsert: vi.fn().mockResolvedValue({ error: null }),
       select: vi.fn().mockReturnThis(),
