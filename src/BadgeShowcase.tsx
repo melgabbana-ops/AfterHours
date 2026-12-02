@@ -6,7 +6,7 @@ export default function BadgeShowcase({ profileId }: { profileId?: string | null
   const language = (() => { try { return localStorage.getItem("afterhours.language") === "en" ? "en" : "nl"; } catch { return "nl"; } })();
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
   const [earned, setEarned] = useState(() => listEarnedBadges(profileId));
-  const badgeCopy: Record<string, {description: string}> = {
+  const badgeCopy = {
 first_login: {description: "Your first secure sign-in."},
 sky_watcher: {description: "You explored your astrology reflection."},
 tarot_reader: {description: "You drew your first Kinky Tarot card."},
@@ -23,7 +23,7 @@ story_challenge: {description: "You completed THE CHALLENGE."},
 story_boundary: {description: "You completed THE BOUNDARY."},
 story_night: {description: "You completed THE NIGHT."},
 "story_after-hours": {description: "You completed AFTER HOURS."},
-  };
+  } satisfies Record<(typeof badgeCatalog)[number]["id"], {description: string}>;
   useEffect(() => {
     const refresh = () => setEarned(listEarnedBadges(profileId));
     window.addEventListener(achievementEventName(), refresh);
