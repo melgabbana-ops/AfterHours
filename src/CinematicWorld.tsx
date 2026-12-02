@@ -11,6 +11,7 @@ import { getExperienceStartBlockReason, shouldAutoStopRecoverableExperienceRun, 
 import { validateDirectorSceneDraft } from "./directorSceneDraft";
 import { getDirectorSceneStarterSteps, hasUnsavedDirectorSceneChanges } from "./directorSceneDraftState";
 import { clearDirectorSceneDraft, loadDirectorSceneDraft, saveDirectorSceneDraft, type DirectorSceneDraftStorageStatus } from "./directorSceneDraftStorage";
+import { createDirectorSceneDraftMemorySnapshot, restoreDirectorSceneDraftAfterLanguageChange, type DirectorSceneDraftMemorySnapshot } from "./directorSceneDraftMemory";
 import { isWorldOwnerAttemptCurrent, runWorldOwnerDeletionSequence, type WorldOwnerAttempt } from "./worldOwnerAttempt";
 import { isDominionProfileVisible } from "./dominionProfileAccess";
 import DominionRoleSuggestions from "./DominionRoleSuggestions";
@@ -366,6 +367,21 @@ export default function CinematicWorld({
   const [sceneSteps, setSceneSteps] = useState("");
   const [sceneDraftStorageState, setSceneDraftStorageState] = useState<DirectorSceneDraftStorageStatus>("unavailable");
   const [sceneDraftReadyFor, setSceneDraftReadyFor] = useState<string | null>(null);
+  const sceneDraftMemoryRef = useRef<DirectorSceneDraftMemorySnapshot | null>(null);
+  const previousSceneDraftContextRef = useRef({ ownerId: remoteProfileId, language });
+  useLayoutEffect(() => {
+    const previousContext = previousSceneDraftContextRef.current;
+    const previousOwnerKey = previousContext.ownerId
+      ? `${previousContext.ownerId}:${previousContext.language}`
+      : null;
+    if (!remoteProfileId || previousContext.ownerId !== remoteProfileId || sceneDraftReadyFor !== previousOwnerKey) return;
+    sceneDraftMemoryRef.current = createDirectorSceneDraftMemorySnapshot(remoteProfileId, previousContext.language, {
+      title: sceneTitle,
+      description: sceneDescription,
+      stepsText: sceneSteps,
+      editingSceneKey,
+    });
+  }, [remoteProfileId, language, sceneDraftReadyFor, sceneTitle, sceneDescription, sceneSteps, editingSceneKey]);
   const [vaultPassphrase, setVaultPassphrase] = useState("");
   const [vaultTitle, setVaultTitle] = useState("");
   const [vaultDraft, setVaultDraft] = useState("");
@@ -491,13 +507,33 @@ export default function CinematicWorld({
 
   useEffect(() => {
     let active = true;
+    const previousSceneDraftContext = previousSceneDraftContextRef.current;
+    const memoryDraft = remoteProfileId && previousSceneDraftContext.ownerId === remoteProfileId
+      ? restoreDirectorSceneDraftAfterLanguageChange(
+        sceneDraftMemoryRef.current,
+        remoteProfileId,
+        previousSceneDraftContext.language,
+        language,
+      )
+      : null;
+    if (!remoteProfileId || previousSceneDraftContext.ownerId !== remoteProfileId) {
+      // Never carry an in-memory draft across account changes.
+      sceneDraftMemoryRef.current = null;
+    }
+    previousSceneDraftContextRef.current = { ownerId: remoteProfileId, language };
     setLoading(true);
     setError("");
     setSceneDraftReadyFor(null);
     const sceneDraftLoad = remoteProfileId
       ? loadDirectorSceneDraft(remoteProfileId)
       : { status: "unavailable" as const };
-    setSceneDraftStorageState(sceneDraftLoad.status);
+    const draftToRestore = memoryDraft
+      ?? (sceneDraftLoad.status === "restored" ? sceneDraftLoad.draft : null);
+    const draftStorageStatus: DirectorSceneDraftStorageStatus =
+      memoryDraft && (sceneDraftLoad.status === "invalid" || sceneDraftLoad.status === "unavailable")
+        ? "unavailable"
+        : sceneDraftLoad.status;
+    setSceneDraftStorageState(draftStorageStatus);
     setSceneDraftReadyFor(sceneDraftOwnerKey);
     setRecords(EMPTY_RECORDS);
     setRitualDeckLoadedFor(null);
@@ -526,22 +562,27 @@ export default function CinematicWorld({
     setActiveRunId(null);
     setActiveScene(null);
     setRunStatus(null);
-    setEditingSceneKey(sceneDraftLoad.status === "restored" ? sceneDraftLoad.draft.editingSceneKey : null);
+    setEditingSceneKey(draftToRestore?.editingSceneKey ?? null);
     setDeletingSceneKey(null);
-    setSceneTitle(sceneDraftLoad.status === "restored" ? sceneDraftLoad.draft.title : "");
-    setSceneDescription(sceneDraftLoad.status === "restored" ? sceneDraftLoad.draft.description : "");
-    setSceneSteps(sceneDraftLoad.status === "restored" ? sceneDraftLoad.draft.stepsText : getDirectorSceneStarterSteps(language));
+    setSceneTitle(draftToRestore?.title ?? "");
+    setSceneDescription(draftToRestore?.description ?? "");
+    setSceneSteps(draftToRestore?.stepsText ?? getDirectorSceneStarterSteps(language));
     setInviteTitle(t("Een uitnodiging na middernacht", "A Midnight Invitation"));
     setInviteMessage(t("Ik nodig je uit om samen iets nieuws te verkennen. Alleen als dit voor jou goed voelt. We bespreken vooraf grenzen, signalen en aftercare.", "I invite you to explore something new together. Only if it feels right to you. We will discuss boundaries, signals and aftercare first."));
     setCustomCardTitle("");
     setCustomCardText("");
     setCurrentCard(null);
     setVaultMessage("");
-    setMessage(sceneDraftLoad.status === "restored"
-      ? t("Je onvoltooide scèneconcept is hersteld uit deze browsersessie.", "Your unfinished scene draft was restored from this browser session.")
-      : sceneDraftLoad.status === "invalid"
-        ? t("Een eerder scèneconcept kon niet veilig worden gelezen. Het is bewaard en niet overschreven. Sla je scène op of kies bewust voor een nieuw concept.", "A previous scene draft could not be read safely. It has been preserved and not overwritten. Save your scene or deliberately choose a new draft.")
-        : "");
+    setMessage(memoryDraft && (sceneDraftLoad.status === "invalid" || sceneDraftLoad.status === "unavailable")
+      ? t(
+        "Je scèneconcept is tijdens het wisselen van taal in deze app-sessie behouden. Tijdelijke browseropslag is niet beschikbaar.",
+        "Your scene draft was preserved in this app session while changing language. Temporary browser storage is unavailable."
+      )
+      : draftToRestore
+        ? t("Je onvoltooide scèneconcept is hersteld uit deze browsersessie.", "Your unfinished scene draft was restored from this browser session.")
+        : sceneDraftLoad.status === "invalid"
+          ? t("Een eerder scèneconcept kon niet veilig worden gelezen. Het is bewaard en niet overschreven. Sla je scène op of kies bewust voor een nieuw concept.", "A previous scene draft could not be read safely. It has been preserved and not overwritten. Save your scene or deliberately choose a new draft.")
+          : "");
     sensoryAudioGuardRef.current.invalidate();
     const previousAudioContext = audioContext.current;
     audioContext.current = null;
