@@ -259,10 +259,46 @@ export default function CinematicWorld({
   const startContextRef = useRef({ remoteProfileId, consentActive, canStartExperience });
   startContextRef.current = { remoteProfileId, consentActive, canStartExperience };
   useLayoutEffect(() => {
+    // Clear account-scoped data before the next owner's first browser paint.
     worldOwnerGenerationRef.current += 1;
     vaultSessionGenerationRef.current += 1;
+    setRecords(EMPTY_RECORDS);
+    setRuns([]);
+    setExperienceInvites([]);
+    setInvitePreview(null);
+    setInvitePreviewLoading(false);
+    setInviteLink("");
+    setSelectedInviteRunId("");
+    setVaultPassphrase("");
+    setVaultPlain(null);
+    setVaultTitle("");
+    setVaultDraft("");
+    setVaultMessage("");
+    setDomRole("");
+    setDomAddress("");
+    setDomHardLimits("");
+    setDomSoftLimits("");
+    setDomAftercare("");
+    setDominionLoadedFor(null);
+    setSceneDraftReadyFor(null);
+    setSceneDraftStorageState("unavailable");
+    setEditingSceneKey(null);
+    setSceneTitle("");
+    setSceneDescription("");
+    setSceneSteps(getDirectorSceneStarterSteps(language));
+    sceneDraftMemoryRef.current = null;
+    setInviteTitle(t("Een uitnodiging na middernacht", "A Midnight Invitation"));
+    setInviteMessage(t(
+      "Ik nodig je uit om samen iets nieuws te verkennen. Alleen als dit voor jou goed voelt. We bespreken vooraf grenzen, signalen en aftercare.",
+      "I invite you to explore something new together. Only if it feels right to you. We will discuss boundaries, signals and aftercare first."
+    ));
+    setSensoryTheme("ambient");
+    setSensoryVolume(0.035);
+    setSoundOn(false);
     setRitualDeckLoadedFor(null);
     setBusy(false);
+    setError("");
+    setMessage("");
     const ownerHasPendingStop = Boolean(remoteProfileId && getPendingExperienceStopsForOwner(remoteProfileId).length);
     stopPendingRef.current = ownerHasPendingStop;
     setStopPending(ownerHasPendingStop);
@@ -320,6 +356,21 @@ export default function CinematicWorld({
         setMessage(notice);
         if (!queued) setError(notice);
         onSafetyStop(notice);
+      } else {
+        // Completed or otherwise inactive scene UI must not cross account boundaries.
+        activeRunOwnerRef.current = null;
+        setActiveRunId(null);
+        setActiveScene(null);
+        setRunStatus(null);
+        setStepIndex(0);
+        setRunConsent(false);
+        setResumePrepared(false);
+        setSelectedSceneKey(null);
+        setStopSignal("");
+        setCheckIn("unset");
+        setPathChoice("unset");
+        setLastPathChoice("unset");
+        setInteractionLog([]);
       }
     }
     previousRemoteOwnerRef.current = remoteProfileId;
