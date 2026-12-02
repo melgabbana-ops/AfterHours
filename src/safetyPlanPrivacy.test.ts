@@ -181,6 +181,8 @@ describe("safety plan profile switching", () => {
     expect(safetyPlanSource).toContain("checked={currentPlan.readiness.consentDiscussed}");
     expect(safetyPlanSource).toContain("checked={currentPlan.readiness.signalsDiscussed}");
     expect(safetyPlanSource).toContain("checked={currentPlan.readiness.aftercareDiscussed}");
+    const renderSource = safetyPlanSource.slice(safetyPlanSource.indexOf("  return <section"));
+    expect(renderSource).not.toContain("plan.readiness.");
   });
 
   it("keeps direct STOP controls available outside the profile privacy guard", () => {
