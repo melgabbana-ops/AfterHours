@@ -26,8 +26,16 @@ describe("safety signal privacy controls", () => {
   });
 
   it("re-hides both signals after a successful save or clear", () => {
-    expect(safetyPlanSource.match(/setShowSafeword\(false\)/g)).toHaveLength(3);
-    expect(safetyPlanSource.match(/setShowAmberSignal\(false\)/g)).toHaveLength(3);
+    const saveStart = safetyPlanSource.indexOf("const save = () => {");
+    const clearStart = safetyPlanSource.indexOf("const clear = () => {");
+    const clearEnd = safetyPlanSource.indexOf("\n  return <section", clearStart);
+    const saveHandler = safetyPlanSource.slice(saveStart, clearStart);
+    const clearHandler = safetyPlanSource.slice(clearStart, clearEnd);
+
+    expect(saveHandler).toContain("setShowSafeword(false);");
+    expect(saveHandler).toContain("setShowAmberSignal(false);");
+    expect(clearHandler).toContain("setShowSafeword(false);");
+    expect(clearHandler).toContain("setShowAmberSignal(false);");
   });
 
   it("explains that signals are hidden on screen but remain local to the device", () => {
@@ -130,7 +138,7 @@ describe("safety plan page lifecycle privacy", () => {
 describe("safety plan private field presentation", () => {
   it("keeps immediate STOP controls outside the collapsible private fields", () => {
     const emergencyControls = safetyPlanSource.indexOf('className="safety-emergency-controls"');
-    const privateFields = safetyPlanSource.indexOf("privateFieldsHidden ? (");
+    const privateFields = safetyPlanSource.indexOf("(!isCurrentProfile || privateFieldsHidden) ? (");
     expect(emergencyControls).toBeGreaterThanOrEqual(0);
     expect(privateFields).toBeGreaterThan(emergencyControls);
   });
@@ -145,7 +153,7 @@ describe("safety plan private field presentation", () => {
     expect(hideCallback).toContain("setShowAmberSignal(false);");
     expect(hideCallback).not.toContain("setPlan(");
     expect(safetyPlanSource).toContain('onClick={() => setPrivateFieldsHidden(false)}');
-    expect(safetyPlanSource).toContain("value={plan.boundaries}");
+    expect(safetyPlanSource).toContain("value={currentPlan.boundaries}");
   });
 });
 
