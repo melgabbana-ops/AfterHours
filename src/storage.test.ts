@@ -191,8 +191,85 @@ describe("local persistence", () => {
 
     for (const snapshot of invalidSnapshots) {
       localStorageMock.setItem(key, JSON.stringify(snapshot));
-      expect(loadTimer("profile-a", 0, 60)).toBe(60);
+      expect(loadTimer("profile-a", 0, 60)).toBe(0);
     }
+  });
+
+  it("fails closed when the active timer snapshot cannot be parsed", () => {
+    localStorageMock.setItem("afterhours.timer.v1:profile-a", "{broken");
+
+    expect(loadTimer("profile-a", 0, 60)).toBe(0);
+  });
+
+  it("fails closed when a profile-scoped timer key contains another profile's snapshot", () => {
+    localStorageMock.setItem("afterhours.timer.v1:profile-a", JSON.stringify({
+      profileId: "profile-b", round: 0, seconds: 30, savedAt: Date.now(), running: false,
+    }));
+
+    expect(loadTimer("profile-a", 0, 60)).toBe(0);
+  });
+
+  it("uses a fresh timer only when no snapshot exists or a valid snapshot belongs to another round", () => {
+    expect(loadTimer("profile-a", 0, 60)).toBe(60);
+    localStorageMock.setItem("afterhours.timer.v1:profile-a", JSON.stringify({
+      profileId: "profile-a", round: 1, seconds: 20, savedAt: Date.now(), running: false,
+    }));
+
+    expect(loadTimer("profile-a", 0, 60)).toBe(60);
+  });
+
+  it("fails closed when timer storage cannot be read", () => {
+    vi.stubGlobal("localStorage", {
+      getItem: () => { throw new Error("storage unavailable"); },
+    });
+
+    expect(loadTimer("profile-a", 0, 60)).toBe(0);
+  });
+
+  it("rejects invalid timer writes without overwriting the previous valid snapshot", () => {
+    expect(saveTimer("profile-a", 0, 40, false)).toBe(true);
+    const key = "afterhours.timer.v1:profile-a";
+    const original = localStorageMock.getItem(key);
+
+    expect(saveTimer("profile-a", -1, 20)).toBe(false);
+    expect(saveTimer("profile-a", 3, 20)).toBe(false);
+    expect(saveTimer("profile-a", 0, -1)).toBe(false);
+    expect(saveTimer("profile-a", 0, 2.5)).toBe(false);
+    expect(saveTimer("   ", 0, 20)).toBe(false);
+    expect(saveTimer("profile-a", 0, 20, "yes" as unknown as boolean)).toBe(false);
+    expect(localStorageMock.getItem(key)).toBe(original);
+  });
+
+  it("does not report success when timer storage silently drops a write", () => {
+    const silentStorage = {
+      getItem: () => null,
+      setItem: () => undefined,
+      removeItem: () => undefined,
+    };
+    vi.stubGlobal("localStorage", silentStorage);
+
+    expect(saveTimer("profile-a", 0, 30, true)).toBe(false);
+  });
+
+  it("restores the previous valid snapshot when a write cannot be verified", () => {
+    const key = "afterhours.timer.v1:profile-a";
+    const previous = JSON.stringify({
+      profileId: "profile-a", round: 0, seconds: 40, savedAt: Date.now(), running: false,
+    });
+    let stored: string | null = previous;
+    let writes = 0;
+    const flakyStorage = {
+      getItem: (_key: string) => stored,
+      setItem: (_key: string, value: string) => {
+        writes += 1;
+        stored = writes === 1 ? "{corrupt" : value;
+      },
+      removeItem: (_key: string) => { stored = null; },
+    };
+    vi.stubGlobal("localStorage", flakyStorage);
+
+    expect(saveTimer("profile-a", 0, 20, false)).toBe(false);
+    expect(stored).toBe(previous);
   });
 
   it("fails closed when the device clock moves behind an active timer snapshot", () => {
