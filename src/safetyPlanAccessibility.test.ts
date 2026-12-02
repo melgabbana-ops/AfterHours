@@ -17,9 +17,9 @@ describe("safety readiness accessibility", () => {
   });
 
   it("keeps the readiness meter tied to the three existing preparation checks", () => {
-    expect(safetyPlanSource).toContain("const readinessCount = Object.values(plan.readiness).filter(Boolean).length;");
-    expect(safetyPlanSource).toContain("plan.readiness.consentDiscussed");
-    expect(safetyPlanSource).toContain("plan.readiness.signalsDiscussed");
-    expect(safetyPlanSource).toContain("plan.readiness.aftercareDiscussed");
+    expect(safetyPlanSource).toContain("const readinessCount = Object.values(currentPlan.readiness).filter(Boolean).length;");
+    expect(safetyPlanSource).toContain("currentPlan.readiness.consentDiscussed");
+    expect(safetyPlanSource).toContain("currentPlan.readiness.signalsDiscussed");
+    expect(safetyPlanSource).toContain("currentPlan.readiness.aftercareDiscussed");
   });
 });
