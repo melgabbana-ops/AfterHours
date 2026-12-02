@@ -157,7 +157,14 @@ export async function completeRemoteSession(sessionId:string,rounds:number,expec
  if(user.id!==expectedUserId)return {error:"Het actieve account is gewijzigd. Sessie is niet afgerond en er is geen XP toegekend.",xpEarned:0,alreadyCompleted:false};
  const{data,error}=await supabase.rpc("complete_session",{p_session_id:sessionId,p_rounds:rounds});
  if(error)return {error:error.message,xpEarned:0,alreadyCompleted:false};
- return {error:null,xpEarned:Number(data?.xp_earned??120),alreadyCompleted:Boolean(data?.already_completed)};
+ if (!data || typeof data !== "object" || Array.isArray(data)) {
+  return {error:"De server gaf geen geldige sessiebevestiging terug. Er is lokaal geen XP toegekend.",xpEarned:0,alreadyCompleted:false};
+ }
+ const result = data as { xp_earned?: unknown; already_completed?: unknown };
+ if (typeof result.xp_earned !== "number" || !Number.isSafeInteger(result.xp_earned) || result.xp_earned < 0 || typeof result.already_completed !== "boolean") {
+  return {error:"De serverbevestiging voor XP is ongeldig. Er is lokaal geen XP toegekend.",xpEarned:0,alreadyCompleted:false};
+ }
+ return {error:null,xpEarned:result.xp_earned,alreadyCompleted:result.already_completed};
 }
 
 export function syncRemoteState(state:AfterHoursState,expectedUserId:string):Promise<string|null>{
