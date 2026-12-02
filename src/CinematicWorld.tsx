@@ -9,7 +9,7 @@ import { isExperienceResumeAttemptCurrent } from "./experienceResumeAttempt";
 import { validateExperienceRunSnapshot } from "./experienceRunSnapshot";
 import { getExperienceStartBlockReason, shouldAutoStopRecoverableExperienceRun, shouldShowExperienceEmergencyDock } from "./experienceAccess";
 import { validateDirectorSceneDraft } from "./directorSceneDraft";
-import { DIRECTOR_SCENE_STARTER_STEPS, hasUnsavedDirectorSceneChanges } from "./directorSceneDraftState";
+import { getDirectorSceneStarterSteps, hasUnsavedDirectorSceneChanges } from "./directorSceneDraftState";
 import { clearDirectorSceneDraft, loadDirectorSceneDraft, saveDirectorSceneDraft, type DirectorSceneDraftStorageStatus } from "./directorSceneDraftStorage";
 import { isWorldOwnerAttemptCurrent, runWorldOwnerDeletionSequence, type WorldOwnerAttempt } from "./worldOwnerAttempt";
 import { isDominionProfileVisible } from "./dominionProfileAccess";
@@ -530,7 +530,7 @@ export default function CinematicWorld({
     setDeletingSceneKey(null);
     setSceneTitle(sceneDraftLoad.status === "restored" ? sceneDraftLoad.draft.title : "");
     setSceneDescription(sceneDraftLoad.status === "restored" ? sceneDraftLoad.draft.description : "");
-    setSceneSteps(sceneDraftLoad.status === "restored" ? sceneDraftLoad.draft.stepsText : DIRECTOR_SCENE_STARTER_STEPS);
+    setSceneSteps(sceneDraftLoad.status === "restored" ? sceneDraftLoad.draft.stepsText : getDirectorSceneStarterSteps(language));
     setInviteTitle(t("Een uitnodiging na middernacht", "A Midnight Invitation"));
     setInviteMessage(t("Ik nodig je uit om samen iets nieuws te verkennen. Alleen als dit voor jou goed voelt. We bespreken vooraf grenzen, signalen en aftercare.", "I invite you to explore something new together. Only if it feels right to you. We will discuss boundaries, signals and aftercare first."));
     setCustomCardTitle("");

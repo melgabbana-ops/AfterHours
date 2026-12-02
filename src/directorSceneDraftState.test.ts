@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import {
   DIRECTOR_SCENE_STARTER_STEPS,
+  DIRECTOR_SCENE_STARTER_STEPS_EN,
+  getDirectorSceneStarterSteps,
   hasUnsavedDirectorSceneChanges
 } from "./directorSceneDraftState";
 
@@ -21,6 +23,26 @@ describe("Director's Room unsaved scene draft protection", () => {
       description: "",
       stepsText: DIRECTOR_SCENE_STARTER_STEPS
     })).toBe(false);
+  });
+
+
+  it("keeps the Dutch starter outline as the default", () => {
+    expect(getDirectorSceneStarterSteps()).toBe(DIRECTOR_SCENE_STARTER_STEPS);
+    expect(getDirectorSceneStarterSteps("nl")).toBe(DIRECTOR_SCENE_STARTER_STEPS);
+  });
+
+  it("provides a fully localized English starter outline", () => {
+    expect(getDirectorSceneStarterSteps("en")).toBe(DIRECTOR_SCENE_STARTER_STEPS_EN);
+    expect(DIRECTOR_SCENE_STARTER_STEPS_EN).toContain("Arrive and check in");
+    expect(DIRECTOR_SCENE_STARTER_STEPS_EN).toContain("Confirm boundaries and signals");
+    expect(DIRECTOR_SCENE_STARTER_STEPS_EN).toContain("Aftercare and reflection");
+  });
+
+  it.each([
+    ["Dutch", DIRECTOR_SCENE_STARTER_STEPS],
+    ["English", DIRECTOR_SCENE_STARTER_STEPS_EN]
+  ])("treats the untouched %s starter outline as clean", (_language, stepsText) => {
+    expect(hasUnsavedDirectorSceneChanges({ title: "", description: "", stepsText })).toBe(false);
   });
 
   it("detects content in a new scene draft", () => {
