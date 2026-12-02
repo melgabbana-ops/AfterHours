@@ -416,6 +416,17 @@
   font-size: .8rem;
 }
 
+.kpt-score-prompt {
+  margin: 0;
+  color: #e0d1b6;
+  font-size: .82rem;
+  line-height: 1.55;
+}
+
+.kpt-score-prompt strong {
+  color: #d8bd8a;
+}
+
 @media (max-width: 620px) {
   .kpt-shell {
     margin: 18px auto;

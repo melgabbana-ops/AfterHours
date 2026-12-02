@@ -294,7 +294,7 @@ export default function KinkPersonalityTest({
           <div className="kpt-notice" role="note">{getKinkTestResultSafetyNotice(language)}</div>
 
           <div className="kpt-result-scores">
-            <h5>{t("Jouw vijf dimensies", "Your five dimensions")}</h5>
+            <h5>{t("Jouw zes dimensies", "Your six dimensions")}</h5>
             {result.scores.map((score) => (
               <div className="kpt-score-row" key={score.style}>
                 <div className="kpt-score-heading">
@@ -312,6 +312,7 @@ export default function KinkPersonalityTest({
                   <span style={{ width: score.percent + "%" }} />
                 </div>
                 <p className="kpt-score-description">{styleDescription(score.style)}</p>
+                <p className="kpt-score-prompt"><strong>{t("Reflectieopdracht", "Reflection exercise")}:</strong> {language === "nl" ? KINK_TEST_STYLE_COPY[score.style].reflectionPromptNL : KINK_TEST_STYLE_COPY[score.style].reflectionPromptEN}</p>
               </div>
             ))}
           </div>

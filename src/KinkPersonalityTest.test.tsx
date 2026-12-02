@@ -19,7 +19,7 @@ describe("Kink Personality Test screen", () => {
   it("restores an in-memory result when returning to the profile during the same app session", () => {
     const answers = Object.fromEntries(KINK_TEST_QUESTIONS.map((question) => [
       question.id,
-      question.style === "explorer" ? 5 : 1,
+      question.style === "dominant" ? 5 : 1,
     ]));
     const initialResult = calculateKinkTestResult(answers);
     const markup = renderToStaticMarkup(
@@ -27,9 +27,27 @@ describe("Kink Personality Test screen", () => {
     );
 
     expect(markup).toContain("Jouw sterkste speelstijl");
-    expect(markup).toContain("Explorer");
+    expect(markup).toContain("Jouw zes dimensies");
+    expect(markup).toContain("Dominant");
     expect(markup).toContain("geen verzoek, opdracht of toestemming");
     expect(markup).toContain("niet bewaard of gedeeld");
+    expect(markup).toContain("Reflectieopdracht");
+    expect(markup).toContain("Welke regie wil je verkennen");
+  });
+
+  it("shows a bilingual reflection exercise with an in-memory result", () => {
+    const answers = Object.fromEntries(KINK_TEST_QUESTIONS.map((question) => [
+      question.id,
+      question.style === "switch" ? 5 : 1,
+    ]));
+    const markup = renderToStaticMarkup(
+      <KinkPersonalityTest language="en" initialResult={calculateKinkTestResult(answers)} />,
+    );
+
+    expect(markup).toContain("Switch");
+    expect(markup).toContain("Reflection exercise");
+    expect(markup).toContain("What helps you decide when leading, following or switching feels right?");
+    expect(markup).toContain("A profile score is not a request, instruction or consent");
   });
 
   it("moves focus to the result heading only after a newly completed test", () => {
@@ -54,10 +72,10 @@ describe("Kink Personality Test screen", () => {
       />,
     );
 
-    expect(markup).toContain('aria-labelledby="kpt-question-explorer-01 kpt-scale-legend-explorer-01"');
-    expect(markup).toContain('id="kpt-question-explorer-01"');
+    expect(markup).toContain('aria-labelledby="kpt-question-dominant-01 kpt-scale-legend-dominant-01"');
+    expect(markup).toContain('id="kpt-question-dominant-01"');
     expect(markup).toContain('tabindex="-1"');
-    expect(markup).toContain('id="kpt-scale-legend-explorer-01"');
+    expect(markup).toContain('id="kpt-scale-legend-dominant-01"');
     expect(markup).toContain(question.nl.split("'").join("&#x27;"));
     expect(markup).toContain("Hoe goed past dit bij jou?");
   });
