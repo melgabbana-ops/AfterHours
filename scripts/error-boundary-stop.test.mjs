@@ -57,7 +57,7 @@ describe("crash-recovery emergency STOP", () => {
     expect(authGateEnd).toBeGreaterThan(authGateStart);
     expect(authGate).toContain('className="safety-stop-action"');
     expect(authGate).toContain('onClick={()=>handleCheckIn("stop")}');
-    expect(authGate).toContain('state.session.status==="active"||state.session.status==="paused"');
+    expect(authGate).toContain('shouldShowColdOpenEmergencyStop(state.session.status,state.consent.status==="active")');
     expect(authGate).toContain('onClick={()=>setScreen("safety")}');
     expect(authGate).toContain('aria-live="assertive"');
     expect(styles).toContain(".gate-card .gate-safety-link:focus-visible");
