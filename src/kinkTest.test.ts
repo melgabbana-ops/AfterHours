@@ -70,7 +70,7 @@ describe("Kink Test reflection model", () => {
     const dutch = getKinkTestReflectionLens(["sensory", "dominant", "sensory"], "nl");
     expect(dutch).toEqual({
       title: "Jouw reflectielens",
-      styleLabels: ["Dominant", "Sensory"],
+      styleLabels: ["Dominant", "Sensory play"],
       note: "Gebruik dit als vrijwillige gespreksstarter. Het kiest geen scène, rol of opdracht en vervangt nooit actuele, expliciete toestemming.",
     });
 
