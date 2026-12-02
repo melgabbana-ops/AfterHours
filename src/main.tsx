@@ -49,6 +49,7 @@ import{notificationEvents}from"./services/notifications";
 import { createEmergencyStoppedState, getEmergencyStopStatusMessage } from "./emergencyStop";
 import{canStartSessionWithVerifiedState,getPendingStopTimestamp,getSessionSafetyAnnouncement,getTaskChoiceFeedback,isTaskPassed,PASS_TASK_SELECTION,shouldResumeSession,shouldResumeSessionBeforeHydration}from"./services/sessionSafety";
 import { shouldShowSafetyPlanEmergencyStop } from "./safetyPlanEmergency";
+import { shouldShowColdOpenEmergencyStop } from "./coldOpenSafety";
 import {getMaintenanceStatus,formatMaintenanceDate,type MaintenanceConfig} from "./maintenance";
 import { getGuidedExperienceBlockReason } from "./experienceAccess";
 import { getKinkTestSessionKey, type KinkTestResult } from "./kinkTest";
@@ -683,6 +684,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
   config={maintenanceConfig}
   language={language}
   sessionStatus={state.session.status}
+  consentActive={state.consent.status==="active"}
   onPause={()=>handleCheckIn("pause")}
   onStopNow={()=>handleCheckIn("stop")}
   onOpenSafety={()=>setScreen("safety")}
@@ -692,13 +694,13 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
   <img className="gate-logo" src={`${import.meta.env.BASE_URL}after-hours-brand-logo-transparent.svg`} alt="AFTER HOURS" />
   <h1>{t("Sessie herstellen…","Restoring session…")}</h1>
   <p>{t("Beveiligde toegang wordt gecontroleerd.","Checking secure access.")}</p>
-  {(state.session.status==="active"||state.session.status==="paused")&&<button type="button" className="safety-stop-action" aria-label={t("STOP: sessie onmiddellijk stoppen","STOP: stop session immediately")} onClick={()=>handleCheckIn("stop")}>{t("STOP NU","STOP NOW")}</button>}
+  {shouldShowColdOpenEmergencyStop(state.session.status,state.consent.status==="active")&&<button type="button" className="safety-stop-action" aria-label={t("STOP: sessie onmiddellijk stoppen","STOP: stop session immediately")} onClick={()=>handleCheckIn("stop")}>{t("STOP NU","STOP NOW")}</button>}
   <button type="button" className="gate-safety-link" onClick={()=>setScreen("safety")}>{t("Open veiligheidsplan","Open safety plan")}</button>
   <div className="ah-sr-only" role="alert" aria-live="assertive" aria-atomic="true">{safetyAnnouncement.priority==="assertive"?safetyAnnouncement.message:""}</div>
   {safetySyncMessage&&<p role="alert">{safetySyncMessage}</p>}
  </div></div>;
  if(showColdIntro)return <ColdOpenIntro language={language} ageConfirmed={state.ageConfirmed} sessionStatus={state.session.status} consentActive={state.consent.status==="active"} onEnter={()=>{if(!state.ageConfirmed)setState(s=>({...s,ageConfirmed:true,ageConfirmedFor:syncUserId??"local"}));setShowColdIntro(false)}} onPause={()=>{setShowColdIntro(false);handleCheckIn("pause")}} onOpenSafety={()=>{setShowColdIntro(false);setScreen("safety")}} onStopNow={()=>{setShowColdIntro(false);handleCheckIn("stop")}} />;
- if(!state.ageConfirmed)return <div className="gate"><img className="gate-logo" src={`${import.meta.env.BASE_URL}after-hours-brand-logo-transparent.svg`} alt="AFTER HOURS" /><span className="eyebrow">PRIVATE EXPERIENCE · 18+</span><h1>AFTER<br/><i>HOURS</i></h1><p>{t("Een premium interactieve ervaring voor volwassenen. Bewust. Afgesproken. Veilig.","A premium interactive experience for adults. Mindful. Agreed. Safe.")}</p><button onClick={()=>setState(s=>({...s,ageConfirmed:true,ageConfirmedFor:syncUserId??"local"}))}>{t("Ik ben 18+","I am 18+")} <ChevronRight/></button><small>{t("Dit is een zelfverklaring, geen officiële leeftijdsverificatie. Consent wordt afzonderlijk gevraagd.","This is a self-declaration, not formal age verification. Consent is requested separately.")}</small><div className="gate-legal-links"><button type="button" onClick={()=>setScreen("legal")}>{t("Juridische informatie / Privacy","Legal information / Privacy")}</button></div></div>;
+ if(!state.ageConfirmed)return <div className="gate"><img className="gate-logo" src={`${import.meta.env.BASE_URL}after-hours-brand-logo-transparent.svg`} alt="AFTER HOURS" /><span className="eyebrow">PRIVATE EXPERIENCE · 18+</span><h1>AFTER<br/><i>HOURS</i></h1><p>{t("Een premium interactieve ervaring voor volwassenen. Bewust. Afgesproken. Veilig.","A premium interactive experience for adults. Mindful. Agreed. Safe.")}</p>{shouldShowColdOpenEmergencyStop(state.session.status,state.consent.status==="active")&&<button type="button" className="safety-stop-action" aria-label={t("STOP: toestemming onmiddellijk intrekken en sessie stoppen","STOP: immediately revoke consent and stop the session")} onClick={()=>handleCheckIn("stop")}>{t("STOP NU","STOP NOW")}</button>}<button onClick={()=>setState(s=>({...s,ageConfirmed:true,ageConfirmedFor:syncUserId??"local"}))}>{t("Ik ben 18+","I am 18+")} <ChevronRight/></button><small>{t("Dit is een zelfverklaring, geen officiële leeftijdsverificatie. Consent wordt afzonderlijk gevraagd.","This is a self-declaration, not formal age verification. Consent is requested separately.")}</small><div className="gate-legal-links"><button type="button" onClick={()=>setScreen("legal")}>{t("Juridische informatie / Privacy","Legal information / Privacy")}</button></div></div>;
 
 
  return <div className={`app ${privacyMode?"privacy-mode":""}`}>

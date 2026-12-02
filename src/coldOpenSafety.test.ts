@@ -31,6 +31,23 @@ describe("cold-open emergency STOP visibility", () => {
     expect(mainSource).toContain("stopWorldRuns=true");
   });
 
+  it("keeps STOP visible during authentication recovery when consent is active", () => {
+    const authGate = mainSource.slice(mainSource.indexOf("if(!authReady)return"), mainSource.indexOf("if(showColdIntro)return"));
+    expect(authGate).toContain("shouldShowColdOpenEmergencyStop(state.session.status,state.consent.status===\"active\")");
+    expect(authGate).toContain("onClick={()=>handleCheckIn(\"stop\")}");
+  });
+
+  it("keeps STOP visible on the age-confirmation gate when consent is active", () => {
+    const ageGate = mainSource.slice(mainSource.indexOf("if(!state.ageConfirmed)return"), mainSource.indexOf("return <div className={`app"));
+    expect(ageGate).toContain("shouldShowColdOpenEmergencyStop(state.session.status,state.consent.status===\"active\")");
+    expect(ageGate).toContain("onClick={()=>handleCheckIn(\"stop\")}");
+  });
+
+  it("passes consent state into the maintenance screen safety controls", () => {
+    const maintenanceGate = mainSource.slice(mainSource.indexOf("if(maintenanceStatus.active)return"), mainSource.indexOf("if(screen===\"legal\")return"));
+    expect(maintenanceGate).toContain("consentActive={state.consent.status===\"active\"}");
+  });
+
   it("shows pending STOP recovery status on the direct safety screen", () => {
     const safetyRoute = mainSource.indexOf('if(screen==="safety")return');
     const safetyRouteContent = mainSource.slice(safetyRoute, mainSource.indexOf("if(maintenanceStatus.active)return", safetyRoute));
