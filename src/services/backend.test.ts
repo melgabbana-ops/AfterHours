@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   select: vi.fn(),
   eq: vi.fn(),
   maybeSingle: vi.fn(),
+  rpc: vi.fn(),
 }));
 
 vi.mock("./supabase", () => ({
@@ -13,10 +14,11 @@ vi.mock("./supabase", () => ({
   supabase: {
     auth: { getUser: mocks.getUser },
     from: mocks.from,
+    rpc: mocks.rpc,
   },
 }));
 
-import { loadRemoteState } from "./backend";
+import { completeRemoteSession, loadRemoteState } from "./backend";
 
 describe("loadRemoteState error handling", () => {
   beforeEach(() => {
@@ -58,5 +60,51 @@ describe("loadRemoteState error handling", () => {
     mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
 
     await expect(loadRemoteState(undefined, "user-123")).resolves.toBeNull();
+  });
+});
+
+describe("completeRemoteSession account ownership", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.getUser.mockResolvedValue({
+      data: { user: { id: "user-123" } },
+      error: null,
+    });
+    mocks.rpc.mockResolvedValue({
+      data: { xp_earned: 120, already_completed: false },
+      error: null,
+    });
+  });
+
+  it("fails closed when the expected account is missing", async () => {
+    await expect(completeRemoteSession("session-1", 3, "")).resolves.toMatchObject({
+      error: "Account-eigenaarschap is niet bevestigd. Sessie is niet afgerond.",
+      xpEarned: 0,
+      alreadyCompleted: false,
+    });
+    expect(mocks.getUser).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it("does not award XP or call the completion RPC after an account switch", async () => {
+    await expect(completeRemoteSession("session-1", 3, "different-user")).resolves.toMatchObject({
+      error: "Het actieve account is gewijzigd. Sessie is niet afgerond en er is geen XP toegekend.",
+      xpEarned: 0,
+      alreadyCompleted: false,
+    });
+    expect(mocks.getUser).toHaveBeenCalledOnce();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it("completes the session only for the expected authenticated account", async () => {
+    await expect(completeRemoteSession("session-1", 3, "user-123")).resolves.toEqual({
+      error: null,
+      xpEarned: 120,
+      alreadyCompleted: false,
+    });
+    expect(mocks.rpc).toHaveBeenCalledWith("complete_session", {
+      p_session_id: "session-1",
+      p_rounds: 3,
+    });
   });
 });
