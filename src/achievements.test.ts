@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { listEarnedBadges, recordAchievement } from "./achievements";
+import { listEarnedBadges, recordAchievement, recordExperienceCompletionAchievement } from "./achievements";
 
 function installStorage(initial: Record<string, string> = {}) {
   const values = new Map(Object.entries(initial));
@@ -80,6 +80,19 @@ describe("account-scoped achievements", () => {
     expect(dailyBadges).toHaveLength(2);
     expect(dailyBadges.map((badge) => badge.eventKey)).toEqual(["horoscope:2026-12-02", "horoscope:2026-12-03"]);
     expect(values.has("afterhours.achievements.v1")).toBe(false);
+  });
+
+  it("awards a prompt badge for a completed library prompt", () => {
+    installStorage();
+    recordExperienceCompletionAchievement(undefined, "alice");
+    expect(listEarnedBadges("alice").map((badge) => badge.id)).toEqual(["first_prompt"]);
+  });
+
+  it("awards only the chapter badge for a completed Story Mode chapter", () => {
+    installStorage();
+    recordExperienceCompletionAchievement("arrival", "alice");
+    expect(listEarnedBadges("alice").map((badge) => badge.id)).toEqual(["story_arrival"]);
+    expect(listEarnedBadges("alice").some((badge) => badge.id === "first_prompt")).toBe(false);
   });
 
   it("writes achievement events to the selected account bucket", () => {
