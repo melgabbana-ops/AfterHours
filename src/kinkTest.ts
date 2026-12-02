@@ -223,9 +223,16 @@ export type KinkTestResult = {
   leadingStyles: KinkTestStyle[];
 };
 
+export type KinkTestReflectionPrompt = {
+  style: KinkTestStyle;
+  styleLabel: string;
+  prompt: string;
+};
+
 export type KinkTestReflectionLens = {
   title: string;
   styleLabels: string[];
+  reflectionPrompts: KinkTestReflectionPrompt[];
   note: string;
 };
 
@@ -242,6 +249,13 @@ export function getKinkTestReflectionLens(
     styleLabels: leadingStyles.map((style) =>
       language === "nl" ? KINK_TEST_STYLE_COPY[style].titleNL : KINK_TEST_STYLE_COPY[style].titleEN
     ),
+    reflectionPrompts: leadingStyles.map((style) => ({
+      style,
+      styleLabel: language === "nl" ? KINK_TEST_STYLE_COPY[style].titleNL : KINK_TEST_STYLE_COPY[style].titleEN,
+      prompt: language === "nl"
+        ? KINK_TEST_STYLE_COPY[style].reflectionPromptNL
+        : KINK_TEST_STYLE_COPY[style].reflectionPromptEN,
+    })),
     note: language === "nl"
       ? "Gebruik dit als vrijwillige gespreksstarter. Het kiest geen scène, rol of opdracht en vervangt nooit actuele, expliciete toestemming."
       : "Use this as an optional conversation starter. It does not choose a scene, role or task, and never replaces current, explicit consent.",

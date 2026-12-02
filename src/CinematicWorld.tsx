@@ -2409,13 +2409,24 @@ export default function CinematicWorld({
           <div className="cw-section-heading"><span className="cw-kicker">THE HEART OF AFTER HOURS</span><h2><Sparkles /> The Experience Engine</h2><p>{t("Kies een bestaande scène of speel je eigen ontwerp uit The Director's Room. Elke stap wordt bewaard, elke hervatting vraagt opnieuw om consent.", "Choose a built-in scene or run your own creation from The Director's Room. Every step is saved, and every resume requires fresh consent.")}</p></div>
 
           {reflectionLens && (
-            <aside className="cw-reflection-lens" role="note" aria-labelledby="cw-reflection-lens-title">
+            <aside className="cw-reflection-lens" aria-labelledby="cw-reflection-lens-title">
               <span className="cw-kicker">{t("VRIJWILLIGE REFLECTIE", "OPTIONAL REFLECTION")}</span>
               <h3 id="cw-reflection-lens-title">{reflectionLens.title}</h3>
               <div className="cw-reflection-lens-styles">
                 {reflectionLens.styleLabels.map((label) => <span key={label}>{label}</span>)}
               </div>
               <p>{reflectionLens.note}</p>
+              <details className="cw-reflection-lens-details">
+                <summary>{t("Open reflectievragen", "Open reflection prompts")} · {reflectionLens.reflectionPrompts.length}</summary>
+                <ol className="cw-reflection-lens-prompts">
+                  {reflectionLens.reflectionPrompts.map((item) => (
+                    <li key={item.style}>
+                      <strong>{item.styleLabel}</strong>
+                      <p>{item.prompt}</p>
+                    </li>
+                  ))}
+                </ol>
+              </details>
             </aside>
           )}
 
