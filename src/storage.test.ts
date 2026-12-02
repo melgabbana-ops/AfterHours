@@ -46,6 +46,7 @@ describe("local persistence", () => {
     const state = loadState();
 
     expect(state.profile.username).toBe("nightwalker");
+    expect(state.profile.displayName).toBe("The Kink Explorer");
     expect(state.session.status).toBe("ready");
     expect(state.consent.status).toBe("pending");
     expect(state.ageConfirmed).toBe(false);
