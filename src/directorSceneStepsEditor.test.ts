@@ -29,4 +29,19 @@ describe("Director's Room structured step editor accessibility", () => {
     expect(editorSource).toContain("Bewerk iedere fase afzonderlijk.");
     expect(editorSource).toContain("Edit each step individually.");
   });
+
+  it("preserves keyboard focus on the logical phase after add, move, or remove", () => {
+    expect(editorSource).toContain("const textareaRefs = React.useRef<Array<HTMLTextAreaElement | null>>([])");
+    expect(editorSource).toContain("const pendingFocusIndex = React.useRef<number | null>(null)");
+    expect(editorSource).toContain("textareaRefs.current[index]?.focus()");
+    expect(editorSource).toContain("pendingFocusIndex.current = index - 1");
+    expect(editorSource).toContain("pendingFocusIndex.current = index + 1");
+    expect(editorSource).toContain("Math.min(index, Math.max(0, lines.length - 2))");
+  });
+
+  it("moves focus to the newly added phase", () => {
+    expect(editorSource).toContain("pendingFocusIndex.current = lines.length");
+    expect(editorSource).toContain("ref={(element) => { textareaRefs.current[index] = element; }}");
+  });
+
 });
