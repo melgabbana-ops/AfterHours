@@ -82,11 +82,11 @@ describe("consent revocation ordering", () => {
     const { syncRemoteState, revokeRemoteConsent } = await import("./backend");
     const state = activeSessionState();
 
-    const inFlightSync = syncRemoteState(state);
+    const inFlightSync = syncRemoteState(state,"user-123");
     await activeStarted.promise;
 
     // This older snapshot is waiting behind the in-flight sync when STOP occurs.
-    const queuedStaleSync = syncRemoteState(state);
+    const queuedStaleSync = syncRemoteState(state,"user-123");
     const revocation = revokeRemoteConsent(SESSION_ID, "2026-11-19T08:01:00.000Z");
 
     await Promise.resolve();
@@ -105,6 +105,57 @@ describe("consent revocation ordering", () => {
       { name: "set_consent_state", status: "revoked" },
     ]);
   });
+
+  it("rejects a stale snapshot when the authenticated account changes before sync", async () => {
+    mocks.getUser.mockResolvedValue({
+      data: { user: { id: "user-456" } },
+      error: null,
+    });
+
+    const { syncRemoteState } = await import("./backend");
+    const result = await syncRemoteState(activeSessionState(), "user-123");
+
+    expect(result).toContain("Het aangemelde account is gewijzigd");
+    expect(mocks.from).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it("rejects a profile snapshot owned by another account even when the expected account is active", async () => {
+    mocks.getUser.mockResolvedValue({
+      data: { user: { id: "user-456" } },
+      error: null,
+    });
+
+    const { syncRemoteState } = await import("./backend");
+    const result = await syncRemoteState(activeSessionState(), "user-456");
+
+    expect(result).toContain("profielstatus hoort bij een ander account");
+    expect(mocks.from).not.toHaveBeenCalled();
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it("allows a device-local starter profile to be attached to the explicitly authenticated account", async () => {
+    const state = activeSessionState();
+    state.profile.id = "local-profile";
+    state.session.profileId = "local-profile";
+
+    const { syncRemoteState } = await import("./backend");
+    await expect(syncRemoteState(state, "user-123")).resolves.toBeNull();
+    expect(mocks.from).toHaveBeenCalled();
+  });
+
+  it("does not load remote profile data after the authenticated account changes", async () => {
+    mocks.getUser.mockResolvedValue({
+      data: { user: { id: "user-456" } },
+      error: null,
+    });
+
+    const { loadRemoteState } = await import("./backend");
+    await expect(loadRemoteState(SESSION_ID, "user-123"))
+      .rejects.toThrow("Het aangemelde account is gewijzigd");
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+
 });
 
 
