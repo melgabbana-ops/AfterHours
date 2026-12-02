@@ -51,7 +51,7 @@ export default function DirectorSceneStepsEditor({
             <li className="cw-scene-step-row" key={index}>
               <span className="cw-scene-step-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               <label className="cw-scene-step-input">
-                <span className="sr-only">{t("Fase " + (index + 1), "Step " + (index + 1))}</span>
+                <span className="cw-scene-step-sr-only">{t("Fase " + (index + 1), "Step " + (index + 1))}</span>
                 <textarea
                   rows={2}
                   value={line}
