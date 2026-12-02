@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import cinematicWorldSource from "./CinematicWorld.tsx?raw";
 import {
   calculateKinkTestResult,
   isKinkTestAnswersComplete,
@@ -71,13 +72,37 @@ describe("Kink Test reflection model", () => {
     expect(dutch).toEqual({
       title: "Jouw reflectielens",
       styleLabels: ["Dominant", "Sensory play"],
+      reflectionPrompts: [
+        {
+          style: "dominant",
+          styleLabel: "Dominant",
+          prompt: KINK_TEST_STYLE_COPY.dominant.reflectionPromptNL,
+        },
+        {
+          style: "sensory",
+          styleLabel: "Sensory play",
+          prompt: KINK_TEST_STYLE_COPY.sensory.reflectionPromptNL,
+        },
+      ],
       note: "Gebruik dit als vrijwillige gespreksstarter. Het kiest geen scène, rol of opdracht en vervangt nooit actuele, expliciete toestemming.",
     });
 
     const english = getKinkTestReflectionLens(["switch"], "en");
     expect(english?.title).toBe("Your reflection lens");
     expect(english?.styleLabels).toEqual(["Switch"]);
+    expect(english?.reflectionPrompts).toEqual([{
+      style: "switch",
+      styleLabel: KINK_TEST_STYLE_COPY.switch.titleEN,
+      prompt: KINK_TEST_STYLE_COPY.switch.reflectionPromptEN,
+    }]);
     expect(english?.note).toContain("never replaces current, explicit consent");
+  });
+
+  it("renders the leading styles' optional reflection prompts in the Experience Engine", () => {
+    expect(cinematicWorldSource).toContain('<details className="cw-reflection-lens-details">');
+    expect(cinematicWorldSource).toContain("reflectionLens.reflectionPrompts.map");
+    expect(cinematicWorldSource).toContain('t("Open reflectievragen", "Open reflection prompts")');
+    expect(cinematicWorldSource).toContain("getKinkTestReflectionLens(reflectionStyles, language)");
   });
 
   it("provides a bilingual, consent-aware reflection exercise for every kink dimension", () => {
