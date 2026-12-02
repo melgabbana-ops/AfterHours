@@ -369,7 +369,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
    let remote:AfterHoursState|null=null;
    let remoteLoadFailed=false;
    try{
-    remote=await loadRemoteState(localState.session.id);
+    remote=await loadRemoteState(localState.session.id,user.id);
    }catch{
     remoteLoadFailed=true;
     setProfileMessage(t("Online sessiegegevens zijn tijdelijk niet bereikbaar. Je lokale gegevens blijven behouden, maar de sessie wordt uit veiligheid niet hervat. Controleer je verbinding en laad opnieuw voordat je verdergaat.","Online session data is temporarily unavailable. Your local data is preserved, but the session is not resumed for safety. Check your connection and reload before continuing."));
@@ -458,7 +458,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
   return()=>{active=false;window.removeEventListener("online",handleOnline);sub?.data.subscription.unsubscribe()};
  },[]);
 
- useEffect(()=>{try{saveState(state)}catch{setProfileMessage(t("Lokale opslag is niet beschikbaar. Gebruik een ingelogd account om sessiegegevens server-side op te slaan.","Local storage is unavailable. Sign in to save session data on the server."))}if(!supabaseConfigured||syncUserId){void syncRemoteState(state).then(message=>{if(message){setProfileMessage(message);if(supabaseConfigured&&syncUserId)setRemoteStateVerified(false)}else if(supabaseConfigured&&syncUserId)setRemoteStateVerified(true)}).catch(()=>{if(supabaseConfigured&&syncUserId)setRemoteStateVerified(false);setProfileMessage(t("Synchronisatie is tijdelijk niet beschikbaar. Controleer je verbinding voordat je verdergaat.","Sync is temporarily unavailable. Check your connection before continuing."))})}if(!syncUserId)return;},[state,syncUserId]);
+ useEffect(()=>{try{saveState(state)}catch{setProfileMessage(t("Lokale opslag is niet beschikbaar. Gebruik een ingelogd account om sessiegegevens server-side op te slaan.","Local storage is unavailable. Sign in to save session data on the server."))}if(!supabaseConfigured||syncUserId){void syncRemoteState(state,syncUserId??"").then(message=>{if(message){setProfileMessage(message);if(supabaseConfigured&&syncUserId)setRemoteStateVerified(false)}else if(supabaseConfigured&&syncUserId)setRemoteStateVerified(true)}).catch(()=>{if(supabaseConfigured&&syncUserId)setRemoteStateVerified(false);setProfileMessage(t("Synchronisatie is tijdelijk niet beschikbaar. Controleer je verbinding voordat je verdergaat.","Sync is temporarily unavailable. Check your connection before continuing."))})}if(!syncUserId)return;},[state,syncUserId]);
  useEffect(()=>{if(!running)return;const profileId=state.profile.id;const roundIndex=state.session.round;const initialSeconds=rounds[roundIndex]?.time??rounds[0].time;const id=setInterval(()=>setSeconds(loadTimer(profileId,roundIndex,initialSeconds)),1000);return()=>clearInterval(id)},[running,state.session.round,state.profile.id,rounds]);
  useEffect(()=>{if(seconds!==0||state.session.status!=="active")return;clearTimer(state.profile.id);setRunning(false);setSafetyAnnouncement(getSessionSafetyAnnouncement("timer-paused",language));saveTimer(state.profile.id,state.session.round,0,false);void playNotificationSound("checkin");setState(s=>({...s,notifications:[notificationEvents.checkIn(t("De tijd van deze ronde is voorbij. De sessie staat op pauze en kan veilig worden hervat.","Time is up for this round. The session is paused and can be safely resumed.")),...s.notifications].slice(0,20),session:{...s.session,status:"paused",updatedAt:new Date().toISOString()}}))},[seconds,state.session.status,rounds,language]);
 
@@ -513,6 +513,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
   if(finishingSession.current||!aftercareChoice)return;
   if(aftercareNoteStatus==="pending"){setAftercareMessage(t("Sla je notitie op of kies overslaan voordat je afrondt.","Save your note or choose skip before finishing."));return;}
   if(!syncUserId){setAftercareMessage(t("Log in om deze sessie veilig af te ronden en XP op te slaan. Je sessie blijft bewaard totdat je bent ingelogd.","Sign in to finish this session safely and save XP. Your session remains saved until you sign in."));return;}
+  const expectedUserId=syncUserId;
   finishingSession.current=true;
   setFinishing(true);
   try{
@@ -521,7 +522,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
    const remoteResult=await completeRemoteSession(completedSessionId,rounds.length);
    if(remoteResult.error){setAftercareMessage(t("Sessie kon niet veilig worden afgerond: ","The session could not be finished safely: ")+remoteResult.error);return;}
    if(remoteResult.alreadyCompleted){
-    const remote=await loadRemoteState(completedSessionId);
+    const remote=await loadRemoteState(completedSessionId,expectedUserId);
     if(remote)setState(current=>({...remote,ageConfirmed:current.ageConfirmed,ageConfirmedFor:current.ageConfirmedFor,safety:current.safety,consent:{status:"pending",confirmedAt:null,revokedAt:null}}));
     else setState(current=>({...current,consent:{status:"pending",confirmedAt:null,revokedAt:null},session:{...current.session,round:0,status:"completed",startedAt:null,updatedAt:completedAt}}));
     setRunning(false);
