@@ -82,10 +82,10 @@ describe("Kink Test reflection model", () => {
 
   it("gives every profile a distinct BDSM identity name in Dutch and English", () => {
     expect(KINK_TEST_STYLES.map((style) => KINK_TEST_STYLE_COPY[style].titleNL)).toEqual([
-      "De Dominant", "De Submissive", "De Switch", "De Sensory Sadist", "De Scene Shifter", "De Protocol Sub",
+      "De Dominant", "De Submissive", "De Switch", "De Sensory Tease", "De Scene Architect", "De Protocol Keeper",
     ]);
     expect(KINK_TEST_STYLES.map((style) => KINK_TEST_STYLE_COPY[style].titleEN)).toEqual([
-      "The Dominant", "The Submissive", "The Switch", "The Sensory Sadist", "The Scene Shifter", "The Protocol Sub",
+      "The Dominant", "The Submissive", "The Switch", "The Sensory Tease", "The Scene Architect", "The Protocol Keeper",
     ]);
   });
 
