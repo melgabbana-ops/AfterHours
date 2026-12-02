@@ -58,32 +58,34 @@ export async function loadRemoteRounds(language:"nl"|"en"="nl"):Promise<RemoteRo
  return data.filter(row=>Number.isInteger(row.duration_seconds)&&row.duration_seconds>0).map(row=>({slug:row.slug,title:language==="en"?row.title_en:row.title_nl,body:language==="en"?row.body_en:row.body_nl,durationSeconds:row.duration_seconds})).filter(row=>typeof row.title==="string"&&row.title.length>0&&typeof row.body==="string"&&row.body.length>0);
 }
 
-export async function loadRemoteState(preferredSessionId?:string):Promise<AfterHoursState|null>{
+export async function loadRemoteState(preferredSessionId:string|undefined,expectedUserId:string):Promise<AfterHoursState|null>{
  if(!supabaseConfigured||!supabase)return null;
+ if(!expectedUserId.trim())throw new Error("Account-eigenaarschap is niet bevestigd. Accountgegevens zijn niet geladen.");
  const{data:{user},error:userError}=await supabase.auth.getUser();
  if(userError)throw new Error("Accountstatus kon niet worden gecontroleerd: "+userError.message);
  if(!user)return null;
+ if(user.id!==expectedUserId)throw new Error("Het aangemelde account is gewijzigd. De oude accountgegevens zijn niet geladen.");
 
- const{data:profile,error:profileError}=await supabase.from("profiles").select("*").eq("id",user.id).maybeSingle();
+ const{data:profile,error:profileError}=await supabase.from("profiles").select("*").eq("id",expectedUserId).maybeSingle();
  if(profileError)throw new Error("Profiel kon niet worden geladen: "+profileError.message);
  if(!profile)return null;
 
  const legacyLocalSession=!preferredSessionId||preferredSessionId==="local-session";
  let sessionQuery=legacyLocalSession
-  ?supabase.from("sessions").select("*").eq("profile_id",user.id).order("updated_at",{ascending:false}).order("id",{ascending:false}).limit(1).maybeSingle()
-  :supabase.from("sessions").select("*").eq("profile_id",user.id).eq("id",preferredSessionId).maybeSingle();
+  ?supabase.from("sessions").select("*").eq("profile_id",expectedUserId).order("updated_at",{ascending:false}).order("id",{ascending:false}).limit(1).maybeSingle()
+  :supabase.from("sessions").select("*").eq("profile_id",expectedUserId).eq("id",preferredSessionId).maybeSingle();
  let{data:session,error:sessionError}=await sessionQuery;
  if(sessionError)throw new Error("Sessie kon niet worden geladen: "+sessionError.message);
  // A device-local session ID may not exist on this account. Recover the latest
  // server-owned session before deciding that no remote session is available.
  if(!session&&!legacyLocalSession){
-  const fallback=await supabase.from("sessions").select("*").eq("profile_id",user.id).order("updated_at",{ascending:false}).order("id",{ascending:false}).limit(1).maybeSingle();
+  const fallback=await supabase.from("sessions").select("*").eq("profile_id",expectedUserId).order("updated_at",{ascending:false}).order("id",{ascending:false}).limit(1).maybeSingle();
   if(fallback.error)throw new Error("Herstel van de laatste sessie is mislukt: "+fallback.error.message);
   session=fallback.data;
  }
  const effectiveSession=session??{
   id:crypto.randomUUID(),
-  profile_id:user.id,
+  profile_id:expectedUserId,
   status:"ready",
   round:0,
   started_at:null,
@@ -94,8 +96,10 @@ export async function loadRemoteState(preferredSessionId?:string):Promise<AfterH
   ?await supabase.from("consent_records").select("status,confirmed_at,revoked_at").eq("session_id",effectiveSession.id).order("created_at",{ascending:false}).order("id",{ascending:false}).limit(1).maybeSingle()
   :{data:null,error:null};
  if(consentError)throw new Error("Toestemmingsstatus kon niet worden geladen: "+consentError.message);
- const{data:history,error:historyError}=await supabase.from("session_history").select("id,completed_at,xp_earned,rounds").eq("profile_id",user.id).order("completed_at",{ascending:false}).limit(12);
+ const{data:history,error:historyError}=await supabase.from("session_history").select("id,completed_at,xp_earned,rounds").eq("profile_id",expectedUserId).order("completed_at",{ascending:false}).limit(12);
  if(historyError)throw new Error("Sessiegeschiedenis kon niet worden geladen: "+historyError.message);
+ const{data:{user:verifiedUser},error:verificationError}=await supabase.auth.getUser();
+ if(verificationError||!verifiedUser||verifiedUser.id!==expectedUserId)throw new Error("Het aangemelde account is gewijzigd. De oude accountgegevens zijn niet weergegeven.");
 
  return{
   ageConfirmed:false,
@@ -154,22 +158,27 @@ export async function completeRemoteSession(sessionId:string,rounds:number):Prom
  return {error:null,xpEarned:Number(data?.xp_earned??120),alreadyCompleted:Boolean(data?.already_completed)};
 }
 
-export function syncRemoteState(state:AfterHoursState):Promise<string|null>{
+export function syncRemoteState(state:AfterHoursState,expectedUserId:string):Promise<string|null>{
+ if(!supabaseConfigured||!supabase)return Promise.resolve(null);
+ if(!expectedUserId.trim())return Promise.resolve("Account-sync niet uitgevoerd: account-eigenaarschap is niet bevestigd.");
  const generation=++syncGeneration;
  return enqueueRemoteMutation(()=>{
   if(generation!==syncGeneration)return Promise.resolve(null);
-  return syncRemoteStateNow(state);
+  return syncRemoteStateNow(state,expectedUserId);
  });
 }
 
-async function syncRemoteStateNow(state:AfterHoursState):Promise<string|null>{
+async function syncRemoteStateNow(state:AfterHoursState,expectedUserId:string):Promise<string|null>{
  if(!supabaseConfigured||!supabase)return null;
  if(state.session.status==="completed")return null;
  const{data:{user},error:userError}=await supabase.auth.getUser();
  if(userError||!user)return userError?.message??"Geen actieve gebruiker voor sessie-sync.";
+ if(user.id!==expectedUserId)return "Het aangemelde account is gewijzigd. De oude sessiegegevens zijn niet gesynchroniseerd.";
+ if(state.profile.id!=="local-profile"&&state.profile.id!==expectedUserId)return "De lokale profielstatus hoort bij een ander account. De gegevens zijn niet gesynchroniseerd.";
+ if(typeof state.session.profileId==="string"&&state.session.profileId!=="local-profile"&&state.session.profileId!==expectedUserId)return "De lokale sessie hoort bij een ander account. De gegevens zijn niet gesynchroniseerd.";
 
  const{error:profileError}=await supabase.from("profiles").upsert({
-  id:user.id,
+  id:expectedUserId,
   display_name:state.profile.displayName,
   username:state.profile.username,
   avatar_style:state.profile.avatarStyle??"sigil"
@@ -179,7 +188,7 @@ async function syncRemoteStateNow(state:AfterHoursState):Promise<string|null>{
  let sessionId=isUuid(state.session.id)?state.session.id:null;
  let remoteSessionExists=false;
  if(sessionId){
-  const{data:owned,error:ownershipError}=await supabase.from("sessions").select("id").eq("id",sessionId).eq("profile_id",user.id).maybeSingle();
+  const{data:owned,error:ownershipError}=await supabase.from("sessions").select("id").eq("id",sessionId).eq("profile_id",expectedUserId).maybeSingle();
   if(ownershipError)return "Sessie-eigenaarschap kon niet worden gecontroleerd. Je sessie is niet gewijzigd. "+ownershipError.message;
   remoteSessionExists=Boolean(owned);
  }
@@ -192,7 +201,7 @@ async function syncRemoteStateNow(state:AfterHoursState):Promise<string|null>{
 
  const sessionPayload={
   id:sessionId,
-  profile_id:user.id,
+  profile_id:expectedUserId,
   status:"ready" as const,
   round:0,
   started_at:null,
