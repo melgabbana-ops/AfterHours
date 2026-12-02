@@ -116,18 +116,22 @@ describe("completeRemoteSession account ownership", () => {
     });
   });
 
-  it.each([
-    [{ xp_earned: -1, already_completed: false }, "negative XP"],
-    [{ xp_earned: 1.5, already_completed: false }, "fractional XP"],
-    [{ xp_earned: 120 }, "missing idempotency flag"],
-  ])("rejects $1 from the completion RPC", async (payload) => {
-    mocks.rpc.mockResolvedValue({ data: payload, error: null });
+  it("rejects negative XP, fractional XP, and missing idempotency flags", async () => {
+    const invalidResponses = [
+      { xp_earned: -1, already_completed: false },
+      { xp_earned: 1.5, already_completed: false },
+      { xp_earned: 120 },
+    ];
 
-    await expect(completeRemoteSession("session-1", 3, "user-123")).resolves.toMatchObject({
-      error: "De serverbevestiging voor XP is ongeldig. Er is lokaal geen XP toegekend.",
-      xpEarned: 0,
-      alreadyCompleted: false,
-    });
+    for (const payload of invalidResponses) {
+      mocks.rpc.mockResolvedValue({ data: payload, error: null });
+
+      await expect(completeRemoteSession("session-1", 3, "user-123")).resolves.toMatchObject({
+        error: "De serverbevestiging voor XP is ongeldig. Er is lokaal geen XP toegekend.",
+        xpEarned: 0,
+        alreadyCompleted: false,
+      });
+    }
   });
 
   it("accepts the server's idempotent already-completed response without awarding XP", async () => {
