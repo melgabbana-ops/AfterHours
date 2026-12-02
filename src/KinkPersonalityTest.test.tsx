@@ -50,6 +50,25 @@ describe("Kink Personality Test screen", () => {
     expect(markup).toContain("A profile score is not a request, instruction or consent");
   });
 
+
+  it("shows a BDSM identity name for every one of the six profile dimensions", () => {
+    const answers = Object.fromEntries(KINK_TEST_QUESTIONS.map((question) => [question.id, 4]));
+    const result = calculateKinkTestResult(answers);
+    const dutch = renderToStaticMarkup(
+      <KinkPersonalityTest language="nl" initialResult={result} />,
+    );
+    const english = renderToStaticMarkup(
+      <KinkPersonalityTest language="en" initialResult={result} />,
+    );
+
+    for (const label of ["De Dominant", "De Submissive", "De Switch", "De Sensory Tease", "De Scene Architect", "De Protocol Keeper"]) {
+      expect(dutch).toContain(label);
+    }
+    for (const label of ["The Dominant", "The Submissive", "The Switch", "The Sensory Tease", "The Scene Architect", "The Protocol Keeper"]) {
+      expect(english).toContain(label);
+    }
+  });
+
   it("moves focus to the result heading only after a newly completed test", () => {
     expect(kinkPersonalityTestSource).toContain("const shouldFocusResultRef = useRef(false);");
     expect(kinkPersonalityTestSource).toContain("shouldFocusResultRef.current = true;");
