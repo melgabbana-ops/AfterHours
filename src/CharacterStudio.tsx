@@ -5,8 +5,19 @@ import "./CharacterRankEvolution.css";
 
 type Language = "nl" | "en";
 type Gender = "female" | "male";
+export const CHARACTER_PERSONAS = [
+  { id: "dominant", nl: "De Dominant", en: "The Dominant" },
+  { id: "submissive", nl: "De Submissive", en: "The Submissive" },
+  { id: "switch", nl: "De Switch", en: "The Switch" },
+  { id: "brat", nl: "De Brat", en: "The Brat" },
+  { id: "devotee", nl: "De Devotee", en: "The Devotee" },
+  { id: "ritualist", nl: "De Ritualist", en: "The Ritualist" },
+  { id: "sensualist", nl: "De Sensualist", en: "The Sensualist" },
+] as const;
+export type CharacterPersona = typeof CHARACTER_PERSONAS[number]["id"];
 type CharacterLook = {
   gender: Gender;
+  persona: CharacterPersona;
   skin: string;
   hair: string;
   hairStyle: string;
@@ -17,7 +28,7 @@ type CharacterLook = {
   accessory: string;
 };
 const DEFAULT_LOOK: CharacterLook = {
-  gender: "female", skin: "#B97855", hair: "#21151B", hairStyle: "waves",
+  gender: "female", persona: "switch", skin: "#B97855", hair: "#21151B", hairStyle: "waves",
   outfit: "#100e0a", mask: false, tattoos: true, neckDetail: "collar", accessory: "crescent",
 };
 const SKINS = [
@@ -45,6 +56,7 @@ export function normalizeCharacterLook(value: unknown): CharacterLook {
   const candidate = value as Partial<CharacterLook>;
   return {
     gender: candidate.gender === "male" ? "male" : "female",
+    persona: CHARACTER_PERSONAS.some((item) => item.id === candidate.persona) ? candidate.persona! : DEFAULT_LOOK.persona,
     skin: SKINS.some((item) => item.color === candidate.skin) ? candidate.skin! : DEFAULT_LOOK.skin,
     hair: HAIRS.some((item) => item.color === candidate.hair) ? candidate.hair! : DEFAULT_LOOK.hair,
     hairStyle: HAIR_STYLES.some((item) => item.id === candidate.hairStyle) ? candidate.hairStyle! : DEFAULT_LOOK.hairStyle,
@@ -54,6 +66,11 @@ export function normalizeCharacterLook(value: unknown): CharacterLook {
     neckDetail: ["collar", "chain", "none"].includes(candidate.neckDetail || "") ? candidate.neckDetail! : DEFAULT_LOOK.neckDetail,
     accessory: ["crescent", "earring", "sigil"].includes(candidate.accessory || "") ? candidate.accessory! : DEFAULT_LOOK.accessory,
   };
+}
+
+export function getCharacterPersonaLabel(persona: CharacterPersona, language: Language): string {
+  const selected = CHARACTER_PERSONAS.find((item) => item.id === persona) ?? CHARACTER_PERSONAS[2];
+  return selected[language];
 }
 
 function loadLook(profileId: string): CharacterLook {
@@ -117,6 +134,7 @@ export default function CharacterStudio({ profileId, language = "nl", xp = 0 }: 
   const t = (nl: string, en: string) => language === "nl" ? nl : en;
   const rank = rankProgressFromXp(xp);
   const nextRankMessage = rank.isMaxRank ? t("Hoogste rang bereikt", "Highest rank reached") : t(`Nog ${rank.xpToNext} XP tot ${rank.nextRankName}`, `${rank.xpToNext} XP to ${rank.nextRankName}`);
+  const personaLabel = getCharacterPersonaLabel(look.persona, language);
   useEffect(() => { setLook(loadLook(profileId)); }, [profileId]);
   const update = (patch: Partial<CharacterLook>) => {
     const next = { ...look, ...patch };
@@ -134,7 +152,7 @@ export default function CharacterStudio({ profileId, language = "nl", xp = 0 }: 
           <AvatarArt look={look}/>
         </div>
         <div className="character-preview-details">
-          <div className="character-preview-caption"><span className="eyebrow">AFTER HOURS IDENTITY</span><strong>{look.gender === "female" ? t("The Femme", "The Femme") : t("The Sovereign", "The Sovereign")}</strong><small>{t("Cosmetische identiteit · altijd aanpasbaar", "Cosmetic identity · always customizable")}</small></div>
+          <div className="character-preview-caption"><span className="eyebrow">AFTER HOURS IDENTITY</span><strong>{personaLabel}</strong><small>{t("BDSM-profielnaam · geen roltoewijzing of toestemming", "BDSM profile name · not a role assignment or consent")}</small></div>
           <div className="character-rank-panel">
             <div className="character-rank-heading">
               <span className="eyebrow">{t("RANG-EVOLUTIE", "RANK EVOLUTION")}</span>
@@ -152,6 +170,23 @@ export default function CharacterStudio({ profileId, language = "nl", xp = 0 }: 
           <button className={look.gender === "female" ? "selected" : ""} aria-pressed={look.gender === "female"} onClick={() => update({ gender: "female" })}>{t("Vrouwelijk", "Feminine")}{look.gender === "female" && <Check size={14}/>}</button>
           <button className={look.gender === "male" ? "selected" : ""} aria-pressed={look.gender === "male"} onClick={() => update({ gender: "male" })}>{t("Mannelijk", "Masculine")}{look.gender === "male" && <Check size={14}/>}</button>
         </div></div>
+        <div className="character-field">
+          <span className="eyebrow">{t("KIES JE BDSM-PROFIELNAAM", "CHOOSE YOUR BDSM PROFILE NAME")}</span>
+          <div className="character-segment" role="group" aria-label={t("BDSM-profielnaam", "BDSM profile name")}>
+            {CHARACTER_PERSONAS.map((persona) => (
+              <button
+                type="button"
+                key={persona.id}
+                className={look.persona === persona.id ? "selected" : ""}
+                aria-pressed={look.persona === persona.id}
+                onClick={() => update({ persona: persona.id })}
+              >
+                {persona[language]}
+              </button>
+            ))}
+          </div>
+          <small className="character-save-note">{t("Deze naam beschrijft je gekozen persona. Rollen, grenzen en toestemming spreek je steeds apart af.", "This name describes your chosen persona. Roles, boundaries and consent are always agreed separately.")}</small>
+        </div>
         <div className="character-field"><span className="eyebrow">{t("HUIDTINT", "SKIN TONE")}</span><div className="character-swatches">{SKINS.map((item) => <button key={item.color} className={look.skin === item.color ? "selected" : ""} aria-pressed={look.skin === item.color} onClick={() => update({ skin: item.color })} aria-label={item.label} title={item.label} style={{ background: item.color }}>{look.skin === item.color && <Check size={13}/>}</button>)}</div></div>
         <div className="character-field"><span className="eyebrow">{t("HAARKLEUR", "HAIR COLOUR")}</span><div className="character-swatches">{HAIRS.map((item) => <button key={item.color} className={look.hair === item.color ? "selected" : ""} aria-pressed={look.hair === item.color} onClick={() => update({ hair: item.color })} aria-label={item.label} title={item.label} style={{ background: item.color }}>{look.hair === item.color && <Check size={13}/>}</button>)}</div></div>
         <div className="character-field"><span className="eyebrow">{t("HAARSTIJL", "HAIR STYLE")}</span><div className="character-segment wrap">{HAIR_STYLES.map((item) => <button key={item.id} className={look.hairStyle === item.id ? "selected" : ""} aria-pressed={look.hairStyle === item.id} onClick={() => update({ hairStyle: item.id })}>{t(item.nl, item.en)}</button>)}</div></div>
