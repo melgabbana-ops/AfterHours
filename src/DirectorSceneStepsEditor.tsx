@@ -47,7 +47,7 @@ export default function DirectorSceneStepsEditor({
         <button
           type="button"
           className="cw-scene-steps-add"
-          onClick={() => { pendingFocusIndex.current = lines.length; setAnnouncement(t("Nieuwe fase toegevoegd.", "New step added.")); onChange(addDirectorSceneStepLine(value)); }}
+          onClick={() => { pendingFocusIndex.current = lines.length; setAnnouncement(t(`Nieuwe fase toegevoegd. Totaal: ${stepCount + 1}.`, `New step added. Total: ${stepCount + 1}.`)); onChange(addDirectorSceneStepLine(value)); }}
           disabled={!canAdd}
           aria-label={t("Fase toevoegen", "Add step")}
         >
