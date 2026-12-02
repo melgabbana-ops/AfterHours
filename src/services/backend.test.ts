@@ -96,6 +96,36 @@ describe("completeRemoteSession account ownership", () => {
     expect(mocks.rpc).not.toHaveBeenCalled();
   });
 
+  it("does not invent the default XP award when the RPC returns no data", async () => {
+    mocks.rpc.mockResolvedValue({ data: null, error: null });
+
+    await expect(completeRemoteSession("session-1", 3, "user-123")).resolves.toMatchObject({
+      error: "De server gaf geen geldige sessiebevestiging terug. Er is lokaal geen XP toegekend.",
+      xpEarned: 0,
+      alreadyCompleted: false,
+    });
+  });
+
+  it("rejects malformed XP and completion fields from the RPC", async () => {
+    mocks.rpc.mockResolvedValue({ data: { xp_earned: "120", already_completed: false }, error: null });
+
+    await expect(completeRemoteSession("session-1", 3, "user-123")).resolves.toMatchObject({
+      error: "De serverbevestiging voor XP is ongeldig. Er is lokaal geen XP toegekend.",
+      xpEarned: 0,
+      alreadyCompleted: false,
+    });
+  });
+
+  it("accepts the server's idempotent already-completed response without awarding XP", async () => {
+    mocks.rpc.mockResolvedValue({ data: { xp_earned: 0, already_completed: true }, error: null });
+
+    await expect(completeRemoteSession("session-1", 3, "user-123")).resolves.toEqual({
+      error: null,
+      xpEarned: 0,
+      alreadyCompleted: true,
+    });
+  });
+
   it("completes the session only for the expected authenticated account", async () => {
     await expect(completeRemoteSession("session-1", 3, "user-123")).resolves.toEqual({
       error: null,
