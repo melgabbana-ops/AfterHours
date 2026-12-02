@@ -251,6 +251,27 @@ describe("local persistence", () => {
     expect(saveTimer("profile-a", 0, 30, true)).toBe(false);
   });
 
+  it("restores the previous valid snapshot when a write cannot be verified", () => {
+    const key = "afterhours.timer.v1:profile-a";
+    const previous = JSON.stringify({
+      profileId: "profile-a", round: 0, seconds: 40, savedAt: Date.now(), running: false,
+    });
+    let stored: string | null = previous;
+    let writes = 0;
+    const flakyStorage = {
+      getItem: (_key: string) => stored,
+      setItem: (_key: string, value: string) => {
+        writes += 1;
+        stored = writes === 1 ? "{corrupt" : value;
+      },
+      removeItem: (_key: string) => { stored = null; },
+    };
+    vi.stubGlobal("localStorage", flakyStorage);
+
+    expect(saveTimer("profile-a", 0, 20, false)).toBe(false);
+    expect(stored).toBe(previous);
+  });
+
   it("fails closed when the device clock moves behind an active timer snapshot", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date("2026-10-09T12:00:00.000Z"));
