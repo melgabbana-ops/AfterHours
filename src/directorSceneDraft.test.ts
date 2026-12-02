@@ -49,7 +49,7 @@ describe("Director's Room live field metrics", () => {
     const input = {
       title: "The Golden Hour",
       description: "A shared scene.",
-      stepsText: "Arrive together\\r\\n  \\r\\nConfirm boundaries",
+      stepsText: "Arrive together\r\n  \r\nConfirm boundaries",
     };
 
     expect(getDirectorSceneDraftMetrics(input)).toEqual({
@@ -64,7 +64,7 @@ describe("Director's Room live field metrics", () => {
     expect(getDirectorSceneDraftMetrics({
       title: "",
       description: "",
-      stepsText: "  \\n\\r\\n   \\nFinal step  ",
+      stepsText: "  \n\r\n   \nFinal step  ",
     }).stepCount).toBe(1);
   });
 });
