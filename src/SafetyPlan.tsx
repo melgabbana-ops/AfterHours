@@ -162,17 +162,17 @@ export default function SafetyPlan({
         <label className="safety-readiness-item">
           <input type="checkbox" checked={currentPlan.readiness.consentDiscussed} onChange={(event) => updateReadiness("consentDiscussed", event.target.checked)}/>
           <span><strong>{t("Vrijwillige toestemming is besproken", "Willing consent has been discussed")}</strong><small>{t("Iedereen mag van gedachten veranderen.", "Anyone can change their mind.")}</small></span>
-          <i aria-hidden="true">{plan.readiness.consentDiscussed ? <Check/> : null}</i>
+          <i aria-hidden="true">{currentPlan.readiness.consentDiscussed ? <Check/> : null}</i>
         </label>
         <label className="safety-readiness-item">
-          <input type="checkbox" checked={plan.readiness.signalsDiscussed} onChange={(event) => updateReadiness("signalsDiscussed", event.target.checked)}/>
+          <input type="checkbox" checked={currentPlan.readiness.signalsDiscussed} onChange={(event) => updateReadiness("signalsDiscussed", event.target.checked)}/>
           <span><strong>{t("Stopwoord en pauzesignaal zijn helder", "Safeword and pause signal are clear")}</strong><small>{t("Stop betekent stoppen; pauze betekent direct afstemmen.", "Stop means stop; pause means check in now.")}</small></span>
-          <i aria-hidden="true">{plan.readiness.signalsDiscussed ? <Check/> : null}</i>
+          <i aria-hidden="true">{currentPlan.readiness.signalsDiscussed ? <Check/> : null}</i>
         </label>
         <label className="safety-readiness-item">
-          <input type="checkbox" checked={plan.readiness.aftercareDiscussed} onChange={(event) => updateReadiness("aftercareDiscussed", event.target.checked)}/>
+          <input type="checkbox" checked={currentPlan.readiness.aftercareDiscussed} onChange={(event) => updateReadiness("aftercareDiscussed", event.target.checked)}/>
           <span><strong>{t("Aftercare en grenzen zijn besproken", "Aftercare and boundaries are discussed")}</strong><small>{t("Spreek af wat rust of steun achteraf betekent.", "Agree what rest or support afterwards looks like.")}</small></span>
-          <i aria-hidden="true">{plan.readiness.aftercareDiscussed ? <Check/> : null}</i>
+          <i aria-hidden="true">{currentPlan.readiness.aftercareDiscussed ? <Check/> : null}</i>
         </label>
       </div>
       {showEmergencyStop ? <div className="safety-emergency-controls" aria-label={t("Directe sessiebediening", "Immediate session controls")}>
