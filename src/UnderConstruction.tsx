@@ -1,5 +1,6 @@
 import React from "react";
 import { formatMaintenanceDate, getMaintenanceStatus, type MaintenanceConfig } from "./maintenance";
+import { shouldShowColdOpenEmergencyStop } from "./coldOpenSafety";
 
 type Language = "nl" | "en";
 
@@ -9,6 +10,7 @@ type Props = {
  config?: MaintenanceConfig;
  language?: Language;
  sessionStatus?: SessionStatus;
+ consentActive?: boolean;
  onStopNow?: () => void;
  onPause?: () => void;
  onOpenSafety?: () => void;
@@ -18,6 +20,7 @@ export default function UnderConstruction({
  config,
  language: initialLanguage,
  sessionStatus = "ready",
+ consentActive = false,
  onStopNow,
  onPause,
  onOpenSafety,
@@ -25,6 +28,7 @@ export default function UnderConstruction({
  const [language,setLanguage]=React.useState<Language>(()=>{if(initialLanguage)return initialLanguage;try{return localStorage.getItem("afterhours.language")==="en"?"en":"nl"}catch{return "en"}});
  React.useEffect(()=>{try{localStorage.setItem("afterhours.language",language);document.documentElement.lang=language}catch{/* Optional language preference */}},[language]);
  const t=(nl:string,en:string)=>language==="nl"?nl:en;
+ const showEmergencyStop=shouldShowColdOpenEmergencyStop(sessionStatus,consentActive);
  const status=getMaintenanceStatus(config);
  const scheduled=Boolean(config);
  const message=scheduled?(language==="nl"?status.messageNL:status.messageEN):t(
@@ -41,7 +45,7 @@ export default function UnderConstruction({
   <p>{message}</p>
   {endTime&&<p className="maintenance-end-time">{t("Verwacht einde (indicatie): ","Expected finish (estimate): ")}{endTime}</p>}
   <div className="maintenance-status"><span/> {scheduled?t("GEPLAND ONDERHOUD","SCHEDULED MAINTENANCE"):t("IN ONTWIKKELING · BINNENKORT TERUG","IN DEVELOPMENT · BACK SOON")}</div>
-  {(sessionStatus === "active" || sessionStatus === "paused") && <div className="maintenance-safety-actions" role="group" aria-label={t("Directe sessiebediening","Immediate session controls")}>
+  {showEmergencyStop && <div className="maintenance-safety-actions" role="group" aria-label={t("Directe sessiebediening","Immediate session controls")}>
     {sessionStatus === "active" && onPause && <button type="button" className="maintenance-safety-pause" onClick={onPause}>{t("PAUZE","PAUSE")}</button>}
     {onStopNow && <button type="button" className="maintenance-safety-stop" aria-label={t("STOP: sessie onmiddellijk stoppen","STOP: stop session immediately")} onClick={onStopNow}>{t("STOP NU","STOP NOW")}</button>}
     {onOpenSafety && <button type="button" className="maintenance-safety-open" onClick={onOpenSafety}>{t("Veiligheidsplan openen","Open safety plan")}</button>}
