@@ -1,4 +1,4 @@
-import { DIRECTOR_SCENE_LIMITS } from "./directorSceneDraft";
+import { DIRECTOR_SCENE_LIMITS, getDirectorSceneDraftMetrics } from "./directorSceneDraft";
 
 export function getDirectorSceneStepLines(value: string): string[] {
   return value.split(/\r\n?|\n/);
@@ -37,8 +37,12 @@ export function removeDirectorSceneStepLine(value: string, index: number): strin
 }
 
 export function addDirectorSceneStepLine(value: string): string {
-  const lines = getDirectorSceneStepLines(value);
-  if (lines.length >= DIRECTOR_SCENE_LIMITS.steps || value.length >= DIRECTOR_SCENE_LIMITS.stepsText) return value;
+  const stepCount = getDirectorSceneDraftMetrics({
+    title: "",
+    description: "",
+    stepsText: value,
+  }).stepCount;
+  if (stepCount >= DIRECTOR_SCENE_LIMITS.steps || value.length >= DIRECTOR_SCENE_LIMITS.stepsText) return value;
 
   const nextValue = value.length > 0 ? value + "\n" : "\n";
   return nextValue.length <= DIRECTOR_SCENE_LIMITS.stepsText ? nextValue : value;
