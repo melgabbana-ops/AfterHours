@@ -6,6 +6,7 @@ import {
   KINK_TEST_REWARD_XP,
   KINK_TEST_STYLES,
   KINK_TEST_STYLE_COPY,
+  KINK_TEST_VERSION,
   getKinkTestSessionKey,
   getKinkTestReflectionLens,
 } from "./kinkTest";
@@ -18,7 +19,8 @@ function answersFor(getValue: (style: string, index: number) => number) {
 }
 
 describe("Kink Test reflection model", () => {
-  it("provides three reflection questions for each of the five play styles", () => {
+  it("provides three reflection questions for each of the six play styles", () => {
+    expect(KINK_TEST_VERSION).toBe("ah-kink-profile-v2");
     expect(KINK_TEST_STYLES).toEqual(["dominant", "submissive", "switch", "sensory", "roleplay", "service"]);
     for (const style of KINK_TEST_STYLES) {
       expect(KINK_TEST_QUESTIONS.filter((question) => question.style === style)).toHaveLength(3);
@@ -36,7 +38,7 @@ describe("Kink Test reflection model", () => {
   it("rejects values outside the five-point response scale and unexpected keys", () => {
     for (const value of [0, 6, 2.5, "5", null]) {
       const answers = answersFor(() => 3);
-      answers["explorer-01"] = value as number;
+      answers["dominant-01"] = value as number;
       expect(isKinkTestAnswersComplete(answers)).toBe(false);
     }
     const withExtra = answersFor(() => 3);
@@ -46,14 +48,14 @@ describe("Kink Test reflection model", () => {
 
   it("identifies a clear leading style and calculates normalized scores", () => {
     const result = calculateKinkTestResult(answersFor((style) => style === "dominant" ? 5 : 2));
-    expect(result?.leadingStyles).toEqual(["explorer"]);
-    expect(result?.scores.find((score) => score.style === "explorer")).toEqual({
+    expect(result?.leadingStyles).toEqual(["dominant"]);
+    expect(result?.scores.find((score) => score.style === "dominant")).toEqual({
       style: "dominant",
       score: 15,
       maxScore: 15,
       percent: 100,
     });
-    expect(result?.scores.find((score) => score.style === "strategist")?.percent).toBe(40);
+    expect(result?.scores.find((score) => score.style === "submissive")?.percent).toBe(40);
   });
 
   it("preserves ties as a mixed profile instead of forcing a single label", () => {
