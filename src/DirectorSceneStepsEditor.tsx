@@ -24,6 +24,7 @@ export default function DirectorSceneStepsEditor({
   const lines = getDirectorSceneStepLines(value);
   const textareaRefs = React.useRef<Array<HTMLTextAreaElement | null>>([]);
   const pendingFocusIndex = React.useRef<number | null>(null);
+  const [announcement, setAnnouncement] = React.useState("");
 
   React.useEffect(() => {
     const index = pendingFocusIndex.current;
@@ -46,7 +47,7 @@ export default function DirectorSceneStepsEditor({
         <button
           type="button"
           className="cw-scene-steps-add"
-          onClick={() => { pendingFocusIndex.current = lines.length; onChange(addDirectorSceneStepLine(value)); }}
+          onClick={() => { pendingFocusIndex.current = lines.length; setAnnouncement(t("Nieuwe fase toegevoegd.", "New step added.")); onChange(addDirectorSceneStepLine(value)); }}
           disabled={!canAdd}
           aria-label={t("Fase toevoegen", "Add step")}
         >
@@ -55,6 +56,7 @@ export default function DirectorSceneStepsEditor({
         </button>
       </div>
 
+      <p className="cw-scene-step-sr-only" role="status" aria-live="polite" aria-atomic="true">{announcement}</p>
       <ol className="cw-scene-steps-list" aria-label={t("Bewerkbare scènefases", "Editable scene steps")}>
         {lines.map((line, index) => {
           const availableCharacters = Math.max(0, DIRECTOR_SCENE_LIMITS.stepsText - value.length);
@@ -76,7 +78,7 @@ export default function DirectorSceneStepsEditor({
               <div className="cw-scene-step-actions">
                 <button
                   type="button"
-                  onClick={() => { pendingFocusIndex.current = index - 1; onChange(moveDirectorSceneStepLine(value, index, -1)); }}
+                  onClick={() => { pendingFocusIndex.current = index - 1; setAnnouncement(t("Fase " + (index + 1) + " één positie omhoog verplaatst.", "Step " + (index + 1) + " moved up one position.")); onChange(moveDirectorSceneStepLine(value, index, -1)); }}
                   disabled={index === 0}
                   aria-label={t("Fase " + (index + 1) + " omhoog", "Move step " + (index + 1) + " up")}
                 >
@@ -84,7 +86,7 @@ export default function DirectorSceneStepsEditor({
                 </button>
                 <button
                   type="button"
-                  onClick={() => { pendingFocusIndex.current = index + 1; onChange(moveDirectorSceneStepLine(value, index, 1)); }}
+                  onClick={() => { pendingFocusIndex.current = index + 1; setAnnouncement(t("Fase " + (index + 1) + " één positie omlaag verplaatst.", "Step " + (index + 1) + " moved down one position.")); onChange(moveDirectorSceneStepLine(value, index, 1)); }}
                   disabled={index === lines.length - 1}
                   aria-label={t("Fase " + (index + 1) + " omlaag", "Move step " + (index + 1) + " down")}
                 >
@@ -93,7 +95,7 @@ export default function DirectorSceneStepsEditor({
                 <button
                   type="button"
                   className="cw-scene-step-remove"
-                  onClick={() => { pendingFocusIndex.current = Math.min(index, Math.max(0, lines.length - 2)); onChange(removeDirectorSceneStepLine(value, index)); }}
+                  onClick={() => { pendingFocusIndex.current = Math.min(index, Math.max(0, lines.length - 2)); setAnnouncement(t("Fase " + (index + 1) + " verwijderd.", "Step " + (index + 1) + " removed.")); onChange(removeDirectorSceneStepLine(value, index)); }}
                   disabled={lines.length === 1 && !line.trim()}
                   aria-label={t("Fase " + (index + 1) + " verwijderen", "Remove step " + (index + 1))}
                 >
