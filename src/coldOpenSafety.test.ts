@@ -42,7 +42,7 @@ describe("cold-open emergency STOP visibility", () => {
   it("replays account-scoped Experience Engine STOP while recovering a persisted session STOP", () => {
     const pendingStopReplay = mainSource.indexOf("const revocationError=await revokeRemoteConsent(localState.session.id,pendingStopAt);");
     const worldStopRecovery = mainSource.indexOf("stopRemoteWorldRunsForAccount(user.id)", pendingStopReplay);
-    const remoteHydration = mainSource.indexOf("remote=await loadRemoteState(localState.session.id)", pendingStopReplay);
+    const remoteHydration = mainSource.indexOf("remote=await loadRemoteState(localState.session.id,user.id)", pendingStopReplay);
 
     expect(pendingStopReplay).toBeGreaterThanOrEqual(0);
     expect(worldStopRecovery).toBeGreaterThan(pendingStopReplay);

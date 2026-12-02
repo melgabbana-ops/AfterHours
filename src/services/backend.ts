@@ -60,7 +60,7 @@ export async function loadRemoteRounds(language:"nl"|"en"="nl"):Promise<RemoteRo
 
 export async function loadRemoteState(preferredSessionId:string|undefined,expectedUserId:string):Promise<AfterHoursState|null>{
  if(!supabaseConfigured||!supabase)return null;
- if(!expectedUserId.trim())throw new Error("Account-eigenaarschap is niet bevestigd. Accountgegevens zijn niet geladen.");
+ if(typeof expectedUserId!=="string"||!expectedUserId.trim())throw new Error("Account-eigenaarschap is niet bevestigd. Accountgegevens zijn niet geladen.");
  const{data:{user},error:userError}=await supabase.auth.getUser();
  if(userError)throw new Error("Accountstatus kon niet worden gecontroleerd: "+userError.message);
  if(!user)return null;

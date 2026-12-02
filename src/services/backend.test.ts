@@ -30,13 +30,19 @@ describe("loadRemoteState error handling", () => {
     mocks.eq.mockReturnValue({ maybeSingle: mocks.maybeSingle });
   });
 
+  it("fails closed before reading account data when the expected owner is missing", async () => {
+    await expect(loadRemoteState(undefined, undefined as unknown as string)).rejects.toThrow("Account-eigenaarschap is niet bevestigd. Accountgegevens zijn niet geladen.");
+    expect(mocks.getUser).not.toHaveBeenCalled();
+    expect(mocks.from).not.toHaveBeenCalled();
+  });
+
   it("throws when the authentication check fails instead of treating it as a missing profile", async () => {
     mocks.getUser.mockResolvedValue({
       data: { user: null },
       error: { message: "temporary auth outage" },
     });
 
-    await expect(loadRemoteState()).rejects.toThrow("Accountstatus kon niet worden gecontroleerd: temporary auth outage");
+    await expect(loadRemoteState(undefined, "user-123")).rejects.toThrow("Accountstatus kon niet worden gecontroleerd: temporary auth outage");
   });
 
   it("throws when the profile query fails instead of silently returning no remote state", async () => {
@@ -45,12 +51,12 @@ describe("loadRemoteState error handling", () => {
       error: { message: "temporary database outage" },
     });
 
-    await expect(loadRemoteState()).rejects.toThrow("Profiel kon niet worden geladen: temporary database outage");
+    await expect(loadRemoteState(undefined, "user-123")).rejects.toThrow("Profiel kon niet worden geladen: temporary database outage");
   });
 
   it("returns null only when an authenticated account genuinely has no profile yet", async () => {
     mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
 
-    await expect(loadRemoteState()).resolves.toBeNull();
+    await expect(loadRemoteState(undefined, "user-123")).resolves.toBeNull();
   });
 });

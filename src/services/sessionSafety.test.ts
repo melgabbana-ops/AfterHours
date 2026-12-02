@@ -147,7 +147,7 @@ describe("offline STOP recovery", () => {
     const end = mainSource.indexOf("const handleOnline=", start);
     const hydrate = mainSource.slice(start, end);
     expect(hydrate).toContain("getPendingStopTimestamp");
-    expect(hydrate.indexOf("revokeRemoteConsent(localState.session.id,pendingStopAt)")).toBeLessThan(hydrate.indexOf("loadRemoteState(localState.session.id)"));
+    expect(hydrate.indexOf("revokeRemoteConsent(localState.session.id,pendingStopAt)")).toBeLessThan(hydrate.indexOf("loadRemoteState(localState.session.id,user.id)"));
     expect(mainSource).toContain('window.addEventListener("online",handleOnline)');
   });
 
