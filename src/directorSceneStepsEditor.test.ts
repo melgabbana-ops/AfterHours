@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import editorSource from "./DirectorSceneStepsEditor.tsx?raw";
-import editorStyles from "./cinematic-experience.css?raw";
+
+const editorStyles = readFileSync(new URL("./cinematic-experience.css", import.meta.url), "utf8");
 
 describe("Director's Room structured step editor accessibility", () => {
   it("labels the editor and every phase input", () => {
