@@ -31,6 +31,8 @@ describe("AftercareNote accessible field labels", () => {
     expect(new Set(textareaIds).size).toBe(6);
     for (const id of textareaIds) {
       expect(markup).toContain(`for="${id}"`);
+      const associatedLabel = markup.match(new RegExp(`<label for="${id}">([^<]+)</label>`));
+      expect(associatedLabel?.[1].trim().length).toBeGreaterThan(0);
     }
   });
 });
