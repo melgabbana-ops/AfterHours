@@ -49,8 +49,10 @@ describe("initialScreenFromSearch", () => {
 describe("shouldShowColdIntro", () => {
   it("shows the intro on ordinary cold opens and preserves direct safety access", () => {
     expect(shouldShowColdIntro("")).toBe(true);
-    expect(shouldShowColdIntro("?screen=profile")).toBe(true);
+    expect(shouldShowColdIntro("?screen=profile")).toBe(false);
     expect(shouldShowColdIntro("?screen=safety")).toBe(false);
+    expect(shouldShowColdIntro("?screen=aftercare")).toBe(false);
+    expect(shouldShowColdIntro("?screen=settings")).toBe(false);
     expect(shouldShowColdIntro("?stop=1")).toBe(false);
     expect(shouldShowColdIntro("?screen=legal")).toBe(false);
   });
