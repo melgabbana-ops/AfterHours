@@ -36,4 +36,15 @@ describe("Dominion role suggestions", () => {
     expect(markup.match(/aria-pressed="true"/g)).toHaveLength(1);
     expect(markup).toContain('aria-pressed="true"');
   });
+
+  it("renders seven non-submitting role buttons", () => {
+    const markup = renderToStaticMarkup(
+      <DominionRoleSuggestions language="en" value="" onChange={() => undefined} />,
+    );
+
+    const buttons = markup.match(/<button\b[^>]*>/g) ?? [];
+    expect(buttons).toHaveLength(7);
+    expect(buttons.every((button) => /\btype="button"/.test(button))).toBe(true);
+    expect(markup.match(/aria-pressed="true"/g)).toBeNull();
+  });
 });
