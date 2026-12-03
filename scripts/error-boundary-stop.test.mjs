@@ -33,16 +33,15 @@ describe("crash-recovery emergency STOP", () => {
 
   it("persists and verifies the local STOP before clearing the timer", () => {
     expect(handlerStart).toBeGreaterThanOrEqual(0);
-    expect(handler.indexOf("saveState(stoppedState)")).toBeGreaterThanOrEqual(0);
-    expect(handler.indexOf("const persisted=loadState()")).toBeGreaterThan(handler.indexOf("saveState(stoppedState)"));
-    expect(handler.indexOf("clearTimer(current.profile.id)")).toBeGreaterThan(handler.indexOf("const persisted=loadState()"));
-    expect(handler).toContain('persisted.consent.status==="revoked"');
+    expect(handler).toContain("applyLocalEmergencyStop({loadState,saveState,clearTimer},now)");
+    expect(handler).toContain("const saved=localStop.saved");
+    expect(handler).toContain("const current=localStop.stoppedState??loadState()");
   });
 
   it("starts server revocation asynchronously without delaying the local STOP", () => {
     expect(handler).not.toContain("await ");
     expect(handler).toContain("void revokeRemoteConsent(current.session.id,now)");
-    expect(handler.indexOf("saveState(stoppedState)")).toBeLessThan(handler.indexOf("void revokeRemoteConsent(current.session.id,now)"));
+    expect(handler.indexOf("applyLocalEmergencyStop({loadState,saveState,clearTimer},now)")).toBeLessThan(handler.indexOf("void revokeRemoteConsent(current.session.id,now)"));
     expect(handler).toContain(".then(error=>");
     expect(handler).toContain(".catch(error=>");
     expect(boundary).toContain("getEmergencyStopStatusMessage(this.state.remoteStopStatus,this.state.stopSaveFailed,this.state.remoteStopError)");
