@@ -66,4 +66,12 @@ describe("crash-recovery emergency STOP", () => {
     expect(styles).toContain(".gate-card .gate-safety-link:focus-visible");
   });
 
+  it("keeps the crash fallback renderable when browser storage cannot be read", () => {
+    expect(boundary).toContain("let alreadyStopped=false;");
+    expect(boundary).toContain("try {");
+    expect(boundary).toContain("const localState=loadState();");
+    expect(boundary).toContain("} catch {");
+    expect(boundary).toContain("keep the local STOP control available");
+  });
+
 });
