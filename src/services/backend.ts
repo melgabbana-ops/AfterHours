@@ -153,6 +153,9 @@ export async function completeRemoteSession(sessionId:string,rounds:number):Prom
  if(!supabaseConfigured||!supabase)return {error:"Server-opslag is niet beschikbaar. Log in en probeer opnieuw.",xpEarned:0,alreadyCompleted:false};
  const{data:{user},error:userError}=await supabase.auth.getUser();
  if(userError||!user)return {error:userError?.message??"Geen actieve gebruiker.",xpEarned:0,alreadyCompleted:false};
+ const{data:ownedSession,error:ownershipError}=await supabase.from("sessions").select("id").eq("id",sessionId).eq("profile_id",user.id).maybeSingle();
+ if(ownershipError)return {error:"Sessie-eigenaarschap kon niet worden gecontroleerd. De sessie is niet afgerond. "+ownershipError.message,xpEarned:0,alreadyCompleted:false};
+ if(!ownedSession)return {error:"Deze sessie hoort niet bij het aangemelde account. De sessie is niet afgerond.",xpEarned:0,alreadyCompleted:false};
  const{data,error}=await supabase.rpc("complete_session",{p_session_id:sessionId,p_rounds:rounds});
  if(error)return {error:error.message,xpEarned:0,alreadyCompleted:false};
  return {error:null,xpEarned:Number(data?.xp_earned??120),alreadyCompleted:Boolean(data?.already_completed)};
