@@ -149,8 +149,13 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, {hasErro
  };
  render(){
   if(this.state.hasError){
-   const localState=loadState();
-   const alreadyStopped=localState.session.status==="stopped"&&localState.consent.status==="revoked";
+   let alreadyStopped=false;
+   try {
+    const localState=loadState();
+    alreadyStopped=localState.session.status==="stopped"&&localState.consent.status==="revoked";
+   } catch {
+    // Storage can be unavailable in the crash fallback; keep the local STOP control available.
+   }
    return <div className="gate"><div className="gate-card" role="alert"><img className="gate-logo" src={`${import.meta.env.BASE_URL}after-hours-brand-logo-transparent.svg`} alt="AFTER HOURS" /><h1>Veilige herstelmodus</h1><p>Er ging iets mis in de interface. Je lokale sessiestatus blijft behouden.</p>{!alreadyStopped&&!this.state.stopApplied&&<button type="button" className="safety-stop-action" aria-label={this.state.remoteStopStatus==="confirmed"?"Lokale STOP-opslag opnieuw proberen":"STOP: sessie onmiddellijk stoppen"} onClick={this.handleEmergencyStop}>{this.state.remoteStopStatus==="confirmed"?"LOKAAL OPNIEUW PROBEREN":"STOP NU"}</button>}{(alreadyStopped||this.state.stopApplied||this.state.remoteStopStatus!=="idle")&&<p role={this.state.remoteStopStatus==="failed"?"alert":"status"}>{getEmergencyStopStatusMessage(this.state.remoteStopStatus,this.state.stopSaveFailed,this.state.remoteStopError)}</p>}{this.state.stopSaveFailed&&<p role="alert">De lokale opslag kon STOP niet bevestigen. Houd de app open en controleer de opslaginstellingen.</p>}{this.state.remoteStopStatus==="failed"&&(alreadyStopped||this.state.stopApplied)&&<button type="button" className="gate-safety-link" onClick={this.handleEmergencyStop}>Serverintrekking opnieuw proberen</button>}<button onClick={()=>window.location.reload()}>Opnieuw laden</button></div></div>;
   }
   return this.props.children;
