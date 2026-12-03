@@ -27,4 +27,13 @@ describe("Dominion role suggestions", () => {
     expect(markup).toContain("A preference is not a role assignment and never consent.");
     expect(markup.match(/aria-pressed="true"/g)).toBeNull();
   });
+
+  it("matches a saved role case-insensitively and ignores surrounding whitespace", () => {
+    const markup = renderToStaticMarkup(
+      <DominionRoleSuggestions language="en" value="  sWiTcH  " onChange={() => undefined} />,
+    );
+
+    expect(markup.match(/aria-pressed="true"/g)).toHaveLength(1);
+    expect(markup).toContain('aria-pressed="true"');
+  });
 });
