@@ -166,9 +166,10 @@ describe("error-boundary emergency STOP", () => {
   const handler = mainSource.slice(start, end);
 
   it("attempts server revocation after the local STOP even when local storage fails", () => {
-    expect(handler).toContain("saveState(stoppedState)");
+    expect(handler).toContain("applyLocalEmergencyStop({loadState,saveState,clearTimer},now)");
+    expect(handler).toContain("const saved=localStop.saved");
     expect(handler).toContain("revokeRemoteConsent(current.session.id,now)");
-    expect(handler.indexOf("saveState(stoppedState)")).toBeLessThan(handler.indexOf("revokeRemoteConsent(current.session.id,now)"));
+    expect(handler.indexOf("applyLocalEmergencyStop({loadState,saveState,clearTimer},now)")).toBeLessThan(handler.indexOf("revokeRemoteConsent(current.session.id,now)"));
     expect(handler).toContain("if(!remoteAvailable)return;");
     expect(handler).toContain(".catch(error=>");
   });

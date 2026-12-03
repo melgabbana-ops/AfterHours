@@ -46,7 +46,7 @@ import{getCurrentUser,sendMagicLink,signInWithProvider,signInWithPassword,signUp
 import{playNotificationSound,primeNotificationAudio}from"./services/notificationSound";
 import{levelFromXp,rankFromXp,rankIndexFromXp,rankNames,rankThresholds}from"./progression";
 import{notificationEvents}from"./services/notifications";
-import { createEmergencyStoppedState, getEmergencyStopStatusMessage } from "./emergencyStop";
+import { applyLocalEmergencyStop, createEmergencyStoppedState, getEmergencyStopStatusMessage } from "./emergencyStop";
 import{canStartSessionWithVerifiedState,getPendingStopTimestamp,getSessionSafetyAnnouncement,getTaskChoiceFeedback,isTaskPassed,PASS_TASK_SELECTION,shouldResumeSession,shouldResumeSessionBeforeHydration}from"./services/sessionSafety";
 import { shouldShowSafetyPlanEmergencyStop } from "./safetyPlanEmergency";
 import { shouldShowColdOpenEmergencyStop } from "./coldOpenSafety";
@@ -107,16 +107,10 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, {hasErro
  static getDerivedStateFromError(){return {hasError:true};}
  componentDidCatch(){try{localStorage.setItem("afterhours.last-ui-error",new Date().toISOString())}catch{}}
  handleEmergencyStop=()=>{
-  const current=loadState();
   const now=new Date().toISOString();
-  const stoppedState=createEmergencyStoppedState(current,now);
-  let saved=false;
-  try{
-   saveState(stoppedState);
-   const persisted=loadState();
-   saved=persisted.session.status==="stopped"&&persisted.consent.status==="revoked"&&persisted.consent.revokedAt===now;
-  }catch{}
-  try{clearTimer(current.profile.id)}catch{}
+  const localStop=applyLocalEmergencyStop({loadState,saveState,clearTimer},now);
+  const current=localStop.stoppedState??loadState();
+  const saved=localStop.saved;
   const remoteAvailable=supabaseConfigured&&Boolean(supabase);
   this.setState({
    stopApplied:saved,
