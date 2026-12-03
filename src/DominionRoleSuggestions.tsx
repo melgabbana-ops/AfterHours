@@ -19,7 +19,7 @@ type Props = {
 };
 
 export default function DominionRoleSuggestions({ language, value, onChange }: Props) {
-  const selected = value.trim().toLocaleLowerCase();
+  const selected = value.trim().toLowerCase();
 
   return (
     <fieldset className="cw-role-suggestions">
@@ -35,7 +35,7 @@ export default function DominionRoleSuggestions({ language, value, onChange }: P
             key={option.value}
             type="button"
             className="cw-role-suggestions__option"
-            aria-pressed={selected === option.value.toLocaleLowerCase()}
+            aria-pressed={selected === option.value.toLowerCase()}
             onClick={() => onChange(option.value)}
           >
             {language === "nl" ? option.nl : option.en}
