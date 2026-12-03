@@ -24,7 +24,7 @@ function isProtectedPublicRoute(params: URLSearchParams): boolean {
 
 export function shouldShowColdIntro(search: string): boolean {
   const params = new URLSearchParams(search);
-  return !params.has("stop") && !params.has("couple") && params.get("screen") !== "safety" && params.get("screen") !== "legal";
+  return !params.has("stop") && !params.has("couple") && !params.has("screen");
 }
 
 /**
