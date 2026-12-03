@@ -38,7 +38,10 @@ describe("crash-recovery emergency STOP", () => {
     expect(handler).toContain("const current=localStop.stoppedState");
     expect(handler).toContain("if(!current){");
     expect(handler).toContain("return;");
-    expect(handler).toContain("Boolean(current)");
+    expect(handler).toContain("const hasVerifiedRemoteSession=Boolean(current&&current.session.id.trim()");
+    expect(handler).toContain("current.session.profileId===current.profile.id");
+    expect(handler).toContain('current.consent.status==="active"||current.session.status==="active"||current.session.status==="paused"');
+    expect(handler).toContain("supabaseConfigured&&Boolean(supabase)&&hasVerifiedRemoteSession");
     expect(handler.indexOf("if(!current){")).toBeLessThan(handler.indexOf("void revokeRemoteConsent(current.session.id,now)"));
   });
 
