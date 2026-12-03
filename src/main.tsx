@@ -111,7 +111,8 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, {hasErro
   const localStop=applyLocalEmergencyStop({loadState,saveState,clearTimer},now);
   const current=localStop.stoppedState;
   const saved=localStop.saved;
-  const remoteAvailable=supabaseConfigured&&Boolean(supabase)&&Boolean(current);
+  const hasVerifiedRemoteSession=Boolean(current&&current.session.id.trim()&&current.session.profileId===current.profile.id&&(current.consent.status==="active"||current.session.status==="active"||current.session.status==="paused"));
+  const remoteAvailable=supabaseConfigured&&Boolean(supabase)&&hasVerifiedRemoteSession;
   if(!current){
    this.setState({stopApplied:false,stopSaveFailed:true,remoteStopStatus:"failed",remoteStopError:"De lokale sessiestatus kon niet worden gelezen. Serverintrekking kan zonder sessiecontext niet veilig worden gekoppeld."});
    return;
