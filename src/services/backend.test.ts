@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   select: vi.fn(),
   eq: vi.fn(),
   maybeSingle: vi.fn(),
+  rpc: vi.fn(),
 }));
 
 vi.mock("./supabase", () => ({
@@ -13,10 +14,11 @@ vi.mock("./supabase", () => ({
   supabase: {
     auth: { getUser: mocks.getUser },
     from: mocks.from,
+    rpc: mocks.rpc,
   },
 }));
 
-import { loadRemoteState } from "./backend";
+import { completeRemoteSession, loadRemoteState } from "./backend";
 
 describe("loadRemoteState error handling", () => {
   beforeEach(() => {
@@ -27,7 +29,7 @@ describe("loadRemoteState error handling", () => {
     });
     mocks.from.mockReturnValue({ select: mocks.select });
     mocks.select.mockReturnValue({ eq: mocks.eq });
-    mocks.eq.mockReturnValue({ maybeSingle: mocks.maybeSingle });
+    mocks.eq.mockReturnValue({ eq: mocks.eq, maybeSingle: mocks.maybeSingle });
   });
 
   it("fails closed before reading account data when the expected owner is missing", async () => {
@@ -58,5 +60,34 @@ describe("loadRemoteState error handling", () => {
     mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
 
     await expect(loadRemoteState(undefined, "user-123")).resolves.toBeNull();
+  });
+});
+
+describe("completeRemoteSession ownership guard", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    mocks.getUser.mockResolvedValue({ data: { user: { id: "user-123" } }, error: null });
+    mocks.from.mockReturnValue({ select: mocks.select });
+    mocks.select.mockReturnValue({ eq: mocks.eq });
+    mocks.eq.mockReturnValue({ eq: mocks.eq, maybeSingle: mocks.maybeSingle });
+  });
+
+  it("does not complete a session owned by another account", async () => {
+    mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
+
+    const result = await completeRemoteSession("session-456", 3);
+
+    expect(result.error).toContain("hoort niet bij het aangemelde account");
+    expect(result.xpEarned).toBe(0);
+    expect(mocks.rpc).not.toHaveBeenCalled();
+  });
+
+  it("fails closed when session ownership cannot be verified", async () => {
+    mocks.maybeSingle.mockResolvedValue({ data: null, error: { message: "temporary database outage" } });
+
+    const result = await completeRemoteSession("session-456", 3);
+
+    expect(result.error).toContain("Sessie-eigenaarschap kon niet worden gecontroleerd");
+    expect(mocks.rpc).not.toHaveBeenCalled();
   });
 });
