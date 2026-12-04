@@ -750,6 +750,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
     <button onClick={()=>setScreen("prompts")}>{t("Het Deck","The Deck")}</button>
     <button onClick={()=>setScreen("missions")}>{t("Missies","Missions")}</button>
     <button onClick={()=>setScreen("daily")}>{t("Dagelijks ritueel","Daily ritual")}</button>
+    <button onClick={()=>setScreen("cinematic")}>{t("The Midnight Experience","The Midnight Experience")}</button>
     <button onClick={()=>setScreen("store")}>{t("Collecties & prijzen","Collections & pricing")}</button>
     <button onClick={()=>setScreen("social")}>{t("Social studio","Social studio")}</button>
     <button onClick={()=>setScreen("lovense")}>Lovense Connect</button>
