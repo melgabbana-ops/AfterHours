@@ -14,6 +14,7 @@ const insightsSource = readFileSync(resolve(root, "src/Insights.tsx"), "utf8");
 const mainSource = readFileSync(resolve(root, "src/main.tsx"), "utf8");
 const teaserSource = readFileSync(resolve(root, "src/Teaser.tsx"), "utf8");
 const onboardingSource = readFileSync(resolve(root, "src/Onboarding.tsx"), "utf8");
+const characterStudioSource = readFileSync(resolve(root, "src/CharacterStudio.tsx"), "utf8");
 
 const mappings = [
   { selector: ".game-select-screen:before", asset: "reference-experience.svg" },
@@ -154,6 +155,21 @@ describe("AFTER HOURS screen-specific artwork", () => {
     expect(kinkTestCss).toContain("@media (max-width: 380px)");
     expect(kinkTestCss).toContain("min-height: 84px;");
     expect(kinkTestCss).toContain(".kpt-choice:has(input:focus-visible)");
+  });
+
+  it("offers a broad set of clearly BDSM-themed character identities", () => {
+    for (const persona of [
+      'id: "dominant", nl: "De Dominant", en: "The Dominant"',
+      'id: "submissive", nl: "De Submissive", en: "The Submissive"',
+      'id: "brat_tamer", nl: "De Brat Tamer", en: "The Brat Tamer"',
+      'id: "rigger", nl: "De Rigger", en: "The Rigger"',
+      'id: "rope_bunny", nl: "De Rope Bunny", en: "The Rope Bunny"',
+      'id: "sadist", nl: "De Sadist", en: "The Sadist"',
+      'id: "masochist", nl: "De Masochist", en: "The Masochist"',
+      'id: "pet_handler", nl: "De Pet Handler", en: "The Pet Handler"',
+    ]) {
+      expect(characterStudioSource).toContain(persona);
+    }
   });
 
 });
