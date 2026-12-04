@@ -334,3 +334,20 @@
   font-size: 10px !important;
   line-height: 1.35 !important;
 }
+
+
+/* Profile name fields: readable input text and comfortable touch controls. */
+.app .ah-profile-screen .name-editor input {
+  min-height: 44px !important;
+  padding: 10px 11px !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+}
+.app .ah-profile-screen .name-editor button {
+  min-width: 76px !important;
+}
+.app .ah-profile-screen .profile-message,
+.app .ah-profile-screen .username-help {
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+}
