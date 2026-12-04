@@ -59,6 +59,13 @@ const OUTFITS = [
   { label: "Obsidian", color: "#100e0a" }, { label: "Espresso", color: "#241b11" },
   { label: "Warm umber", color: "#3b2a1b" }, { label: "Gold accent", color: "#332711" },
 ];
+const FACE_SHAPES = [
+  { id: "oval", nl: "Ovaal", en: "Oval" },
+  { id: "angular", nl: "Hoekig", en: "Angular" },
+  { id: "heart", nl: "Hartvormig", en: "Heart" },
+  { id: "round", nl: "Rond", en: "Round" },
+  { id: "long", nl: "Lang", en: "Long" },
+];
 const HAIR_STYLES = [
   { id: "waves", nl: "Golvend", en: "Waves" }, { id: "sleek", nl: "Strak", en: "Sleek" },
   { id: "short", nl: "Kort", en: "Short" }, { id: "curls", nl: "Krullen", en: "Curls" },
@@ -245,6 +252,7 @@ export default function CharacterStudio({ profileId, language = "nl", xp = 0 }: 
           </div>
           <small className="character-save-note">{t("Deze naam beschrijft je gekozen persona. Rollen, grenzen en toestemming spreek je steeds apart af.", "This name describes your chosen persona. Roles, boundaries and consent are always agreed separately.")}</small>
         </div>
+        <div className="character-field"><span className="eyebrow">{t("GEZICHTSVORM", "FACE SHAPE")}</span><div className="character-segment wrap">{FACE_SHAPES.map((item) => <button key={item.id} className={look.faceShape === item.id ? "selected" : ""} aria-pressed={look.faceShape === item.id} onClick={() => update({ faceShape: item.id })}>{t(item.nl, item.en)}</button>)}</div></div>
         <div className="character-field"><span className="eyebrow">{t("HUIDTINT", "SKIN TONE")}</span><div className="character-swatches">{SKINS.map((item) => <button key={item.color} className={look.skin === item.color ? "selected" : ""} aria-pressed={look.skin === item.color} onClick={() => update({ skin: item.color })} aria-label={item.label} title={item.label} style={{ background: item.color }}>{look.skin === item.color && <Check size={13}/>}</button>)}</div></div>
         <div className="character-field"><span className="eyebrow">{t("HAARKLEUR", "HAIR COLOUR")}</span><div className="character-swatches">{HAIRS.map((item) => <button key={item.color} className={look.hair === item.color ? "selected" : ""} aria-pressed={look.hair === item.color} onClick={() => update({ hair: item.color })} aria-label={item.label} title={item.label} style={{ background: item.color }}>{look.hair === item.color && <Check size={13}/>}</button>)}</div></div>
         <div className="character-field"><span className="eyebrow">{t("HAARSTIJL", "HAIR STYLE")}</span><div className="character-segment wrap">{HAIR_STYLES.map((item) => <button key={item.id} className={look.hairStyle === item.id ? "selected" : ""} aria-pressed={look.hairStyle === item.id} onClick={() => update({ hairStyle: item.id })}>{t(item.nl, item.en)}</button>)}</div></div>
