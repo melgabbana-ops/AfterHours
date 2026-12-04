@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formatRadioTime, getNextRadioTrackIndex } from "./radioAudio";
+import radioRoomSource from "../RadioRoom.tsx?raw";
 describe("radio audio helpers", () => {
   it("formats playback positions safely", () => {
     expect(formatRadioTime(0)).toBe("0:00");
@@ -22,5 +23,14 @@ describe("radio audio helpers", () => {
   it("handles empty and one-track playlists", () => {
     expect(getNextRadioTrackIndex(0, 0)).toBe(-1);
     expect(getNextRadioTrackIndex(0, 1, { shuffle: true })).toBe(0);
+  });
+});
+
+describe("Spotify stays inside After Hours Radio", () => {
+  it("renders the Spotify playlist in an embedded in-app player instead of an external link", () => {
+    expect(radioRoomSource).toContain("className=\"spotify-embed-player\"");
+    expect(radioRoomSource).toContain("open.spotify.com/embed/playlist/");
+    expect(radioRoomSource).toContain("loading=\"lazy\"");
+    expect(radioRoomSource).not.toContain("className=\"spotify-open\"");
   });
 });
