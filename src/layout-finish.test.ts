@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import layoutFinish from "./layout-finish.css?raw";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
+const layoutFinish = readFileSync(fileURLToPath(new URL("./layout-finish.css", import.meta.url)), "utf8");
 
 describe("screen layout finish contract", () => {
   it("keeps Missions and Daily Rituals on a shared centered content rail", () => {
