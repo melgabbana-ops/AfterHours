@@ -76,6 +76,12 @@ describe("AFTER HOURS screen-specific artwork", () => {
     expect(oracle).not.toContain("reference-radio.svg");
   });
 
+  it("keeps Game Selection descriptions readable", () => {
+    expect(css).toContain(".game-select-screen .experience-choice > small");
+    expect(css).toContain("font-size: 13px !important;");
+    expect(css).toContain(".game-select-screen .experience-choice .choice-action");
+  });
+
   it("keeps consent instructions and safety text readable on mobile", () => {
     expect(css).toContain(".consent-screen .consent-check {");
     expect(css).toContain("font-size: 13px;");
