@@ -12,7 +12,7 @@ export const CHARACTER_PERSONAS = [
   { id: "brat", nl: "De Brat", en: "The Brat" },
   { id: "devotee", nl: "De Devotee", en: "The Devotee" },
   { id: "ritualist", nl: "De Ritualist", en: "The Ritualist" },
-  { id: "sensualist", nl: "De Sensualist", en: "The Sensualist" },
+  { id: "sensualist", nl: "De Sensual Sub", en: "The Sensual Sub" },
   { id: "mistress", nl: "De Mistress", en: "The Mistress" },
   { id: "master", nl: "De Master", en: "The Master" },
   { id: "domme", nl: "De Domme", en: "The Domme" },
