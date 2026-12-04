@@ -1,4 +1,5 @@
 import mainSource from "./main.tsx?raw";
+import teaserSource from "./Teaser.tsx?raw";
 import { describe, expect, it } from "vitest";
 import { initialScreenFromSearch, shouldShowColdIntro, shouldShowMaintenancePreview, shouldShowTeaser } from "./navigation";
 import manifestText from "../public/manifest.webmanifest?raw";
@@ -75,9 +76,9 @@ describe("shouldShowTeaser", () => {
   });
 
   it("provides an obvious public landing action that opens the app preview", () => {
-    expect(mainSource).toContain('className="teaser-enter"');
-    expect(mainSource).toContain('url.searchParams.set("enter", "1")');
-    expect(mainSource).toContain('t("BEKIJK DE APP-PREVIEW","OPEN THE APP PREVIEW")');
+    expect(teaserSource).toContain('className="teaser-enter"');
+    expect(teaserSource).toContain('url.searchParams.set("enter", "1")');
+    expect(teaserSource).toContain('t("BEKIJK DE APP-PREVIEW","OPEN THE APP PREVIEW")');
     expect(shouldShowTeaser("?enter=1")).toBe(false);
   });
 
