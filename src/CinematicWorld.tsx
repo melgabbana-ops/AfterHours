@@ -2814,7 +2814,7 @@ export default function CinematicWorld({
               <button type="button" className="cw-danger" onClick={stopRoulette} disabled={!roulettePrompt || busy}>{t("STOP · Sluit roulette", "STOP · End roulette")}</button>
             </div>
             <p className="cw-privacy-note">{t("Je mag altijd passen of stoppen. Een uitkomst is geen toestemming. Bespreek grenzen opnieuw voordat jullie iets anders doen.", "You can always pass or stop. A result is not consent. Revisit boundaries before doing anything else.")}</p>
-            <button type="button" className="cw-secondary" onClick={onOpenSafetyPlan}><ShieldCheck size={14} />{t("Open veiligheidsplan", "Open safety plan")}</button>
+            <button type="button" className="cw-text-button" onClick={onOpenSafetyPlan}><ShieldCheck size={14} />{t("Open veiligheidsplan", "Open safety plan")}</button>
           </div>
           <div className="cw-form-panel">
             <h3>{t("Maak je eigen kaart", "Create your own card")}</h3>
