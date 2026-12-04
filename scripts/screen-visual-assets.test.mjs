@@ -14,6 +14,8 @@ const insightsSource = readFileSync(resolve(root, "src/Insights.tsx"), "utf8");
 const mainSource = readFileSync(resolve(root, "src/main.tsx"), "utf8");
 const teaserSource = readFileSync(resolve(root, "src/Teaser.tsx"), "utf8");
 const onboardingSource = readFileSync(resolve(root, "src/Onboarding.tsx"), "utf8");
+const promptLibrarySource = readFileSync(resolve(root, "src/PromptLibrary.tsx"), "utf8");
+const promptTranslationsSource = readFileSync(resolve(root, "src/promptTranslations.ts"), "utf8");
 const characterStudioSource = readFileSync(resolve(root, "src/CharacterStudio.tsx"), "utf8");
 
 const mappings = [
@@ -170,6 +172,28 @@ describe("AFTER HOURS screen-specific artwork", () => {
     ]) {
       expect(characterStudioSource).toContain(persona);
     }
+  });
+
+
+  it("includes a translated fetish and kink discovery deck", () => {
+    const ids = Array.from({ length: 24 }, (_, index) => `f${String(index + 1).padStart(2, "0")}`);
+    expect(promptLibrarySource).toContain('"Fetisj & Kink ontdekking"');
+    expect(promptLibrarySource).toContain('"Fetish & Kink discovery"');
+    expect(promptLibrarySource).toContain('"Fetisj & Kink ontdekking": "Fetish & Kink discovery"');
+    for (const id of ids) {
+      expect(promptLibrarySource).toContain(`id:"${id}",kind:"Fetisj & Kink ontdekking"`);
+      expect(promptTranslationsSource).toContain(`${id}:{title:`);
+    }
+  });
+
+  it("keeps The Deck, missions and cinematic modules centered with compact spacing", () => {
+    expect(css).toContain(".app .prompt-library .prompt-hero");
+    expect(css).toContain(".app .prompt-library .prompt-filters");
+    expect(css).toContain(".app .prompt-library > .prompt-card");
+    expect(css).toContain(".app .missions-screen");
+    expect(css).toContain(".app .cw-section-heading");
+    expect(css).toContain("justify-content: center;");
+    expect(css).toContain("padding-top: 18px;");
   });
 
 });
