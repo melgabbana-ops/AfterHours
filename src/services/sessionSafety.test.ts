@@ -165,12 +165,16 @@ describe("error-boundary emergency STOP", () => {
   const end = mainSource.indexOf("\n render(){", start);
   const handler = mainSource.slice(start, end);
 
-  it("attempts server revocation after the local STOP even when local storage fails", () => {
+  it("attempts server revocation only after capturing a verified pre-STOP account session", () => {
+    expect(handler).toContain("let remoteContext:AfterHoursState|null=null;");
+    expect(handler).toContain("remoteContext=loadState()");
+    expect(handler).toContain("hasVerifiedRemoteSessionContext(remoteContext)");
     expect(handler).toContain("applyLocalEmergencyStop({loadState,saveState,clearTimer},now)");
     expect(handler).toContain("const saved=localStop.saved");
-    expect(handler).toContain("revokeRemoteConsent(current.session.id,now)");
-    expect(handler.indexOf("applyLocalEmergencyStop({loadState,saveState,clearTimer},now)")).toBeLessThan(handler.indexOf("revokeRemoteConsent(current.session.id,now)"));
-    expect(handler).toContain("if(!remoteAvailable)return;");
+    expect(handler).toContain("revokeRemoteConsent(remoteContext.session.id,now)");
+    expect(handler.indexOf("remoteContext=loadState()")).toBeLessThan(handler.indexOf("applyLocalEmergencyStop({loadState,saveState,clearTimer},now)"));
+    expect(handler.indexOf("applyLocalEmergencyStop({loadState,saveState,clearTimer},now)")).toBeLessThan(handler.indexOf("revokeRemoteConsent(remoteContext.session.id,now)"));
+    expect(handler).toContain("if(!remoteAvailable||!remoteContext)return;");
     expect(handler).toContain(".catch(error=>");
   });
 

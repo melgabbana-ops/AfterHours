@@ -2,6 +2,19 @@ import type { AfterHoursState } from "./types";
 import { notificationEvents } from "./services/notifications";
 
 /** Build the local, fail-closed state for an immediate STOP transition. */
+
+const isRemoteUuid = (value: unknown): value is string =>
+  typeof value === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
+
+/** Only treat a real, owner-matched UUID session with active consent/session state as remotely stoppable. */
+export function hasVerifiedRemoteSessionContext(state: AfterHoursState | null | undefined): boolean {
+  if (!state || !isRemoteUuid(state.profile?.id) || !isRemoteUuid(state.session?.id)) return false;
+  if (state.session.profileId !== state.profile.id) return false;
+  return state.consent?.status === "active"
+    || state.session.status === "active"
+    || state.session.status === "paused";
+}
+
 export function createEmergencyStoppedState(
   state: AfterHoursState,
   now: string,

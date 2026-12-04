@@ -48,7 +48,7 @@ import{getCurrentUser,sendMagicLink,signInWithProvider,signInWithPassword,signUp
 import{playNotificationSound,primeNotificationAudio}from"./services/notificationSound";
 import{levelFromXp,rankFromXp,rankIndexFromXp,rankNames,rankThresholds}from"./progression";
 import{notificationEvents}from"./services/notifications";
-import { applyLocalEmergencyStop, createEmergencyStoppedState, getEmergencyStopStatusMessage } from "./emergencyStop";
+import { applyLocalEmergencyStop, createEmergencyStoppedState, getEmergencyStopStatusMessage, hasVerifiedRemoteSessionContext } from "./emergencyStop";
 import{canStartSessionWithVerifiedState,getPendingStopTimestamp,getSessionSafetyAnnouncement,getTaskChoiceFeedback,isTaskPassed,PASS_TASK_SELECTION,shouldResumeSession,shouldResumeSessionBeforeHydration}from"./services/sessionSafety";
 import { shouldShowSafetyPlanEmergencyStop } from "./safetyPlanEmergency";
 import { shouldShowColdOpenEmergencyStop } from "./coldOpenSafety";
@@ -110,10 +110,15 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, {hasErro
  componentDidCatch(){try{localStorage.setItem("afterhours.last-ui-error",new Date().toISOString())}catch{}}
  handleEmergencyStop=()=>{
   const now=new Date().toISOString();
+  // Capture the pre-STOP context first. applyLocalEmergencyStop intentionally
+  // changes consent/session to revoked/stopped, so its result cannot prove
+  // whether a remote session existed before the emergency action.
+  let remoteContext:AfterHoursState|null=null;
+  try { remoteContext=loadState(); } catch { /* Never invent a remote session when local state is unreadable. */ }
   const localStop=applyLocalEmergencyStop({loadState,saveState,clearTimer},now);
   const current=localStop.stoppedState;
   const saved=localStop.saved;
-  const remoteAvailable=supabaseConfigured&&Boolean(supabase)&&Boolean(current);
+  const remoteAvailable=supabaseConfigured&&Boolean(supabase)&&hasVerifiedRemoteSessionContext(remoteContext);
   if(!current){
    this.setState({stopApplied:false,stopSaveFailed:true,remoteStopStatus:"failed",remoteStopError:"De lokale sessiestatus kon niet worden gelezen. Serverintrekking kan zonder sessiecontext niet veilig worden gekoppeld."});
    return;
@@ -124,10 +129,10 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, {hasErro
    remoteStopStatus:remoteAvailable?"pending":"local-only",
    remoteStopError:"",
   });
-  // The local STOP is committed first. Try server revocation even if browser
-  // storage failed, so an error-boundary STOP still reaches the account server.
-  if(!remoteAvailable)return;
-  void revokeRemoteConsent(current.session.id,now).then(error=>{
+  // Local STOP is always committed first. Remote revocation is attempted only
+  // when the pre-STOP snapshot proves an account-owned remote session exists.
+  if(!remoteAvailable||!remoteContext)return;
+  void revokeRemoteConsent(remoteContext.session.id,now).then(error=>{
    this.setState({remoteStopStatus:error?"failed":"confirmed",remoteStopError:error??""});
   }).catch(error=>{
    this.setState({
