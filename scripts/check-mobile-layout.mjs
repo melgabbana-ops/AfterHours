@@ -81,6 +81,8 @@ const checks = [
   ["final shared layout stylesheet is imported after legacy and tablet styles", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./tablet-layout.css";')],
   ["shared layout prevents horizontal viewport drift without creating a scroll container", /\.app\s*\{[^}]*overflow-x:\s*clip/i.test(layoutFinishStyles) && /\.app\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
   ["BDSM persona selector wraps its labels on every viewport", /className="character-segment wrap"\s+role="group"\s+aria-label=\{t\("BDSM-profielnaam",\s*"BDSM profile name"\)\}/.test(characterStudioSource)],
+  ["Character Studio persona controls keep 44px touch targets and wrap long labels", layoutFinishStyles.includes(".character-studio .character-segment.wrap button") && /min-height:\\s*44px/i.test(layoutFinishStyles) && /overflow-wrap:\\s*anywhere/i.test(layoutFinishStyles)],
+  ["Character Studio consent-independent appearance toggles remain easy to tap", layoutFinishStyles.includes(".character-studio .character-mask-toggle") && /min-height:\\s*48px/i.test(layoutFinishStyles)],
   ["shared layout lets primary route content shrink within narrow screens", /\.app\s*>\s*main:not\(\.ah-reference-home\)\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
   ["shared layout wraps long user-facing labels and copy", /overflow-wrap:\s*anywhere/i.test(layoutFinishStyles)],
   ["shared layout preserves visible keyboard focus", /:focus-visible\s*\{[^}]*outline:\s*2px solid/i.test(layoutFinishStyles)],
