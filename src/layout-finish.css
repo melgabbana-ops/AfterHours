@@ -1224,3 +1224,15 @@
     transition: none;
   }
 }
+
+/* On very narrow phones the mission card collapses to one column above.
+   Keep its completion action in that same column instead of creating an
+   implicit second grid track (the cinematic stylesheet places it in column 2). */
+@media (max-width: 360px) {
+  .app .mission-list .mission-complete {
+    grid-column: 1;
+    justify-self: start;
+    width: auto;
+    max-width: 100%;
+  }
+}
