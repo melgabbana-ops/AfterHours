@@ -1,3 +1,4 @@
+import mainSource from "./main.tsx?raw";
 import { describe, expect, it } from "vitest";
 import { initialScreenFromSearch, shouldShowColdIntro, shouldShowMaintenancePreview, shouldShowTeaser } from "./navigation";
 import manifestText from "../public/manifest.webmanifest?raw";
@@ -99,5 +100,14 @@ describe("shouldShowMaintenancePreview", () => {
     }
     expect(shouldShowMaintenancePreview("?maintenance=1&stop=1")).toBe(false);
     expect(shouldShowMaintenancePreview("?maintenance=1&couple=ABCD2345XY")).toBe(false);
+  });
+});
+
+
+describe("Kink Personality Test discovery", () => {
+  it("provides a direct home-menu shortcut to the existing profile test", () => {
+    expect(mainSource).toContain('t("Kink persoonlijkheidstest","Kink personality test")');
+    expect(mainSource).toContain('onClick={()=>setScreen("profile")}');
+    expect(mainSource).toContain("<KinkPersonalityTest");
   });
 });
