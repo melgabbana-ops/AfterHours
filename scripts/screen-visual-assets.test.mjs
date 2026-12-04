@@ -146,4 +146,14 @@ describe("AFTER HOURS screen-specific artwork", () => {
       expect(svg).toMatch(/<svg[^>]*width="3840"[^>]*height="2160"[^>]*viewBox="0 0 3840 2160"/);
     }
   });
+
+  it("makes Kink Test answers visibly selected and usable on narrow phones", () => {
+    const kinkTestCss = readFileSync(resolve(root, "src/kink-personality-test.css"), "utf8");
+    expect(kinkTestCss).toContain(".kpt-choice:has(input:checked)");
+    expect(kinkTestCss).toContain("border-color: #dfbd83;");
+    expect(kinkTestCss).toContain("@media (max-width: 380px)");
+    expect(kinkTestCss).toContain("min-height: 84px;");
+    expect(kinkTestCss).toContain(".kpt-choice:has(input:focus-visible)");
+  });
+
 });

@@ -487,3 +487,70 @@
     scroll-behavior: auto !important;
   }
 }
+
+
+/* Kink Test: make each selected answer read as a clear, tactile choice. */
+.kpt-choice {
+  transition: background .16s ease, border-color .16s ease, color .16s ease;
+}
+
+.kpt-choice:has(input:checked) {
+  color: #f5eee2;
+  background: rgba(216, 189, 138, .13);
+  border-color: #dfbd83;
+  box-shadow: inset 0 0 0 1px rgba(223, 189, 131, .22);
+}
+
+.kpt-choice:has(input:focus-visible) {
+  outline: 3px solid #f3e9d8;
+  outline-offset: 3px;
+}
+
+.kpt-choice input:focus-visible {
+  outline: none;
+}
+
+@media (max-width: 380px) {
+  .kpt-shell {
+    padding-inline: 12px;
+  }
+
+  .kpt-test {
+    padding: 16px 11px;
+  }
+
+  .kpt-scale {
+    gap: 4px;
+  }
+
+  .kpt-choice {
+    min-height: 84px;
+    padding: 8px 1px;
+    border-radius: 8px;
+  }
+
+  .kpt-choice-number {
+    width: 26px;
+    height: 26px;
+    font-size: .82rem;
+  }
+
+  .kpt-choice-label {
+    font-size: .58rem;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+  }
+
+  .kpt-nav .kpt-button {
+    min-height: 48px;
+    padding-inline: 7px;
+    font-size: .78rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kpt-choice {
+    transition: none;
+  }
+}
