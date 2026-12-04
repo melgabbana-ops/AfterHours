@@ -66,6 +66,15 @@ describe("AFTER HOURS screen-specific artwork", () => {
     expect(onboardingSource).toContain("visuals/reference-home.svg");
   });
 
+  it("keeps Game Selection artwork matched to the Horoscope and Oracle choices", () => {
+    const horoscope = ruleFor(".experience-choice:nth-child(3)");
+    const oracle = ruleFor(".experience-choice:nth-child(4)");
+    expect(horoscope).toContain("/AfterHours/visuals/reference-horoscope.svg");
+    expect(horoscope).not.toContain("reference-profile.svg");
+    expect(oracle).toContain("/AfterHours/visuals/reference-profile.svg");
+    expect(oracle).not.toContain("reference-radio.svg");
+  });
+
   it("switches the Insights backdrop with the selected tab", () => {
     expect(insightsSource).toContain('className="insights" data-tab={tab}');
   });
