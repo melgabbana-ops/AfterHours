@@ -43,6 +43,7 @@ describe("Character Studio appearance", () => {
     expect(normalizeCharacterLook({
       gender: "male",
       persona: "dominant",
+      faceShape: "oval",
       skin: "#784833",
       hair: "#793B2B",
       hairStyle: "short",
@@ -54,6 +55,7 @@ describe("Character Studio appearance", () => {
     })).toEqual({
       gender: "male",
       persona: "dominant",
+      faceShape: "oval",
       skin: "#784833",
       hair: "#793B2B",
       hairStyle: "short",
@@ -93,6 +95,7 @@ describe("Character Studio appearance", () => {
     })).toEqual({
       gender: "female",
       persona: "switch",
+      faceShape: "oval",
       skin: "#B97855",
       hair: "#21151B",
       hairStyle: "waves",
@@ -123,7 +126,7 @@ describe("Character Studio appearance", () => {
 
     expect(normalized).not.toHaveProperty("unexpected");
     expect(Object.keys(normalized).sort()).toEqual([
-      "accessory", "gender", "hair", "hairStyle", "mask", "neckDetail", "outfit", "persona", "skin", "tattoos",
+      "accessory", "faceShape", "gender", "hair", "hairStyle", "mask", "neckDetail", "outfit", "persona", "skin", "tattoos",
     ]);
   });
 });
