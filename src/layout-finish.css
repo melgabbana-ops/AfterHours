@@ -120,3 +120,29 @@
   font-size: 12px;
   min-height: 48px;
 }
+
+/* Game Selection copy was undersized in the legacy editorial card styles. */
+.game-select-screen .game-select-head p {
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+}
+
+.game-select-screen .experience-choice .eyebrow {
+  font-size: 10px !important;
+  line-height: 1.4;
+}
+
+.game-select-screen .experience-choice > strong {
+  font-size: 15px !important;
+  line-height: 1.35;
+}
+
+.game-select-screen .experience-choice > small {
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+}
+
+.game-select-screen .experience-choice .choice-action {
+  font-size: 11px !important;
+  line-height: 1.5;
+}
