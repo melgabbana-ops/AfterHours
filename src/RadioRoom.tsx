@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { ExternalLink, Music2, Pause, Play, Repeat1, ShieldCheck, Shuffle, SkipBack, SkipForward, Trash2, Upload, Volume2 } from "lucide-react";
+import { Music2, Pause, Play, Repeat1, ShieldCheck, Shuffle, SkipBack, SkipForward, Trash2, Upload, Volume2 } from "lucide-react";
 import { formatRadioTime, getNextRadioTrackIndex } from "./services/radioAudio";
 import "./radio-local.css";
 
@@ -161,7 +161,20 @@ export function RadioRoom({ onBack, language = "nl" }: { onBack: () => void; lan
         <button type="button" className="radio-local-track-remove" onClick={() => removeTrack(index)} aria-label={t("Verwijder ", "Remove ") + track.file.name}><Trash2 size={15}/></button>
       </div>)}
     </section>}
-    <a className="spotify-open" href={PLAYLIST_URL} target="_blank" rel="noopener noreferrer"><span>Spotify</span><strong>{t("Luister naar de playlist", "Listen to the playlist")}</strong><ExternalLink size={17}/></a>
+    <section className="spotify-embed-section" aria-label={t("Spotify playlist", "Spotify playlist")}>
+      <div className="spotify-embed-heading"><span className="eyebrow">SPOTIFY · AFTER HOURS</span><h3>{t("De soundtrack van jouw nacht", "The soundtrack to your night")}</h3><p>{t("Speel de playlist hier af, zonder AFTER HOURS te verlaten.", "Play the playlist here without leaving AFTER HOURS.")}</p></div>
+      <iframe
+        className="spotify-embed-player"
+        title={t("After Hours Spotify playlist", "After Hours Spotify playlist")}
+        src={`${PLAYLIST_URL.replace("open.spotify.com/playlist/", "open.spotify.com/embed/playlist/")}?utm_source=generator&theme=0`}
+        width="100%"
+        height="352"
+        frameBorder="0"
+        allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+        loading="lazy"
+        referrerPolicy="strict-origin-when-cross-origin"
+      />
+    </section>
     <section className="radio-note"><ShieldCheck/><div><strong>{t("Privacy van de muziek", "Music privacy")}</strong><span>{t("Eigen bestanden worden alleen lokaal afgespeeld en niet naar AFTER HOURS verzonden. Spotify opent extern.", "Your own files play locally and are not sent to AFTER HOURS. Spotify opens externally.")}</span></div></section>
     <button className="back" onClick={onBack}>← {t("Terug", "Back")}</button>
   </main>;
