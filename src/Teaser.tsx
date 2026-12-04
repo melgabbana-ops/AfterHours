@@ -130,6 +130,11 @@ export default function Teaser() {
         <small>{t("CONSENT FIRST · JOUW REGELS. JOUW TEMPO.","CONSENT FIRST · YOUR RULES. YOUR PACE.")}</small>
       </div>
       <p className="teaser-age-note">{t("AFTER HOURS is uitsluitend bedoeld voor volwassenen van 18 jaar en ouder. De app is nog niet geopend voor bezoekers.","AFTER HOURS is intended for adults aged 18 and over. The app is not yet open to visitors.")}</p>
+      <button type="button" className="teaser-enter" onClick={() => {
+        const url = new URL(window.location.href);
+        url.searchParams.set("enter", "1");
+        window.location.assign(url.toString());
+      }}>{t("BEKIJK DE APP-PREVIEW","OPEN THE APP PREVIEW")} <ArrowUpRight size={16} aria-hidden="true"/></button>
       <div className="maintenance-safety-actions" role="group" aria-label={t("Directe veiligheid en STOP", "Immediate safety and STOP")} style={{ gridTemplateColumns: "minmax(0, 1fr)" }}>
         {emergencyStopVisible && <button type="button" className="maintenance-safety-stop" onClick={stopNow}><Square size={16} aria-hidden="true"/>{t("STOP NU", "STOP NOW")}</button>}
         <button type="button" className="maintenance-safety-open" onClick={openSafetyPlan}><ShieldCheck size={16} aria-hidden="true"/>{t("VEILIGHEIDSPLAN / STOP OPENEN", "OPEN SAFETY PLAN / STOP")}</button>

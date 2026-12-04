@@ -1,4 +1,5 @@
 import mainSource from "./main.tsx?raw";
+import teaserSource from "./Teaser.tsx?raw";
 import { describe, expect, it } from "vitest";
 import { initialScreenFromSearch, shouldShowColdIntro, shouldShowMaintenancePreview, shouldShowTeaser } from "./navigation";
 import manifestText from "../public/manifest.webmanifest?raw";
@@ -72,6 +73,13 @@ describe("shouldShowTeaser", () => {
     expect(shouldShowTeaser("?screen=profile")).toBe(true);
     expect(shouldShowTeaser("?screen=admin")).toBe(true);
     expect(shouldShowTeaser("?screen=radio")).toBe(true);
+  });
+
+  it("provides an obvious public landing action that opens the app preview", () => {
+    expect(teaserSource).toContain('className="teaser-enter"');
+    expect(teaserSource).toContain('url.searchParams.set("enter", "1")');
+    expect(teaserSource).toContain('t("BEKIJK DE APP-PREVIEW","OPEN THE APP PREVIEW")');
+    expect(shouldShowTeaser("?enter=1")).toBe(false);
   });
 
   it("keeps the deliberate internal app-entry switch available for development", () => {
