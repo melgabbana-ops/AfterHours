@@ -67,7 +67,14 @@ describe("Character Studio appearance", () => {
     });
   });
 
-  it("offers a BDSM-inspired persona name for every profile, independent of avatar gender", () => {
+
+  it("supports all five selectable face shapes", () => {
+    for (const faceShape of ["oval", "angular", "heart", "round", "long"]) {
+      expect(normalizeCharacterLook({ faceShape }).faceShape).toBe(faceShape);
+    }
+    expect(normalizeCharacterLook({ faceShape: "unknown" }).faceShape).toBe("oval");
+  });
+\n  it("offers a BDSM-inspired persona name for every profile, independent of avatar gender", () => {
     expect(CHARACTER_PERSONAS.map((persona) => persona.id)).toEqual([
       "dominant", "submissive", "switch", "brat", "devotee", "ritualist", "sensualist",
       "mistress", "master", "domme", "pet", "rope_muse", "primal", "service_sub",
