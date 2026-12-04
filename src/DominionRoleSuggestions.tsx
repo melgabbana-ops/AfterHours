@@ -10,6 +10,12 @@ export const DOMINION_ROLE_SUGGESTIONS = [
   { value: "Service-oriented", nl: "Servicegericht", en: "Service-oriented" },
   { value: "Sensory explorer", nl: "Zintuiglijke ontdekker", en: "Sensory explorer" },
   { value: "Exploring", nl: "Aan het ontdekken", en: "Exploring" },
+  { value: "Mistress", nl: "Mistress", en: "Mistress" },
+  { value: "Master", nl: "Master", en: "Master" },
+  { value: "Domme", nl: "Domme", en: "Domme" },
+  { value: "Pet", nl: "Pet", en: "Pet" },
+  { value: "Rope muse", nl: "Rope muse", en: "Rope muse" },
+  { value: "Primal", nl: "Primal", en: "Primal" },
 ] as const;
 
 type Props = {
