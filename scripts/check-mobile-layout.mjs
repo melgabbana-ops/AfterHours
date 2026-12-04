@@ -78,6 +78,7 @@ const checks = [
   ["privacy mode masks private details without masking safety controls", referencePagesStyles.includes(".app.privacy-mode .profile h2") && referencePagesStyles.includes(".app.privacy-mode .cw-decrypted p") && !referencePagesStyles.includes(".app.privacy-mode .stop-controller")],
   ["tablet media frame choices use three comfortable columns", tabletStyles.includes(".media-frame-picker > div") && tabletStyles.includes("grid-template-columns: repeat(3, minmax(0, 1fr)) !important;")],
   ["tablet capture consent spans the complete control row", tabletStyles.includes(".media-capture-controls > .media-consent-check") && tabletStyles.includes("grid-column: 1 / -1 !important;")],
+  ["tablet navigation maps right and left safe-area insets to the matching padding sides", tabletStyles.includes("padding: 0 max(18px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(18px, env(safe-area-inset-left, 0px)) !important;") && !tabletStyles.includes("padding: 0 max(18px, env(safe-area-inset-left, 0px)) env(safe-area-inset-bottom, 0px) max(18px, env(safe-area-inset-right, 0px)) !important;")],
 ];
 
 const failed = checks.filter(([, passed]) => !passed);
