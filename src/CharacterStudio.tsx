@@ -12,7 +12,14 @@ export const CHARACTER_PERSONAS = [
   { id: "brat", nl: "De Brat", en: "The Brat" },
   { id: "devotee", nl: "De Devotee", en: "The Devotee" },
   { id: "ritualist", nl: "De Ritualist", en: "The Ritualist" },
-  { id: "sensualist", nl: "De Sensualist", en: "The Sensualist" },
+  { id: "sensualist", nl: "De Sensual Sub", en: "The Sensual Sub" },
+  { id: "mistress", nl: "De Mistress", en: "The Mistress" },
+  { id: "master", nl: "De Master", en: "The Master" },
+  { id: "domme", nl: "De Domme", en: "The Domme" },
+  { id: "pet", nl: "De Pet", en: "The Pet" },
+  { id: "rope_muse", nl: "De Rope Muse", en: "The Rope Muse" },
+  { id: "primal", nl: "De Primal", en: "The Primal" },
+  { id: "service_sub", nl: "De Service Sub", en: "The Service Sub" },
 ] as const;
 export type CharacterPersona = typeof CHARACTER_PERSONAS[number]["id"];
 type CharacterLook = {
@@ -189,7 +196,7 @@ export default function CharacterStudio({ profileId, language = "nl", xp = 0 }: 
         </div></div>
         <div className="character-field">
           <span className="eyebrow">{t("KIES JE BDSM-PROFIELNAAM", "CHOOSE YOUR BDSM PROFILE NAME")}</span>
-          <div className="character-segment" role="group" aria-label={t("BDSM-profielnaam", "BDSM profile name")}>
+          <div className="character-segment wrap" role="group" aria-label={t("BDSM-profielnaam", "BDSM profile name")}>
             {CHARACTER_PERSONAS.map((persona) => (
               <button
                 type="button"

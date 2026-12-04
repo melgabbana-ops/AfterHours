@@ -7,6 +7,7 @@ const css = [
   "src/approved-cinematic.css",
   "src/reference-home.css",
   "src/reference-pages.css",
+  "src/layout-finish.css",
 ].map((path) => readFileSync(resolve(root, path), "utf8")).join("\n");
 const serviceWorker = readFileSync(resolve(root, "public/sw.js"), "utf8");
 const insightsSource = readFileSync(resolve(root, "src/Insights.tsx"), "utf8");
@@ -17,6 +18,8 @@ const onboardingSource = readFileSync(resolve(root, "src/Onboarding.tsx"), "utf8
 const mappings = [
   { selector: ".game-select-screen:before", asset: "reference-experience.svg" },
   { selector: ".ah-session-screen:before", asset: "reference-experience.svg" },
+  { selector: ".experience-choice:nth-child(3)", asset: "reference-horoscope.svg" },
+  { selector: ".experience-choice:nth-child(4)", asset: "reference-profile.svg" },
   { selector: ".aftercare-screen:before", asset: "reference-aftercare.svg" },
   { selector: ".completion-screen:before", asset: "reference-completion.svg" },
   { selector: ".ah-profile-screen:before", asset: "reference-profile.svg" },
@@ -59,9 +62,71 @@ describe("AFTER HOURS screen-specific artwork", () => {
   it("uses the approved Home portrait with a bundled artwork fallback", () => {
     expect(mainSource).toContain('className="hero home-hero"');
     expect(css).toContain('url("/AfterHours/visuals/reference-home.svg")');
-    expect(css).toContain("bc8725cb-2e53-4c72-8cc0-e953ea8894ad.png");
+    expect(css).not.toContain("https://");
     expect(teaserSource).toContain("visuals/reference-home.svg");
     expect(onboardingSource).toContain("visuals/reference-home.svg");
+  });
+
+  it("keeps Game Selection artwork matched to the Horoscope and Oracle choices", () => {
+    const horoscope = ruleFor(".experience-choice:nth-child(3)");
+    const oracle = ruleFor(".experience-choice:nth-child(4)");
+    expect(horoscope).toContain("/AfterHours/visuals/reference-horoscope.svg");
+    expect(horoscope).not.toContain("reference-profile.svg");
+    expect(oracle).toContain("/AfterHours/visuals/reference-profile.svg");
+    expect(oracle).not.toContain("reference-radio.svg");
+  });
+
+  it("keeps Home introduction and navigation labels readable", () => {
+    expect(css).toContain(".ah-reference-home .home-intro");
+    expect(css).toContain(".ah-reference-home .home-shortcuts .tile span");
+    expect(css).toContain("font-size: 14px !important;");
+  });
+
+  it("keeps Aftercare guidance and choices readable", () => {
+    expect(css).toContain(".aftercare-screen .aftercare-options button span");
+    expect(css).toContain(".aftercare-screen .aftercare-note");
+    expect(css).toContain("font-size: 13px !important;");
+  });
+
+  it("shows a truthful Experience Engine status before a session starts", () => {
+    expect(mainSource).toContain('state.session.status==="paused"?t("SESSIE GEPAUZEERD","SESSION PAUSED")');
+    expect(mainSource).toContain('t("KLAAR OM TE STARTEN","READY TO START")');
+    expect(mainSource).not.toContain('SESSIE GESTOPT / PAUZE');
+  });
+
+
+  it("keeps Profile screen metadata, rank ladder, history and edit controls readable", () => {
+    expect(css).toContain(".app .ah-profile-screen .profile > p");
+    expect(css).toContain("font-size: 12px !important;");
+    expect(css).toContain(".app .ah-profile-screen .rank-ladder > div > span");
+    expect(css).toContain("min-height: 38px !important;");
+    expect(css).toContain(".app .ah-profile-screen .history-row small");
+    expect(css).toContain(".app .ah-profile-screen .name-editor button");
+    expect(css).toContain(".app .ah-profile-screen .name-editor input");
+    expect(css).toContain("min-height: 44px !important;");
+    expect(css).toContain("min-height: 44px !important;");
+  });
+
+  it("keeps Game Selection descriptions readable", () => {
+    expect(css).toContain(".game-select-screen .experience-choice > small");
+    expect(css).toContain("font-size: 13px !important;");
+    expect(css).toContain(".game-select-screen .experience-choice .choice-action");
+  });
+
+  it("keeps consent instructions and safety text readable on mobile", () => {
+    expect(css).toContain(".consent-screen .consent-check {");
+    expect(css).toContain("font-size: 13px;");
+    expect(css).toContain(".consent-screen .consent-safety-note {");
+    expect(css).toContain("font-size: 12px;");
+  });
+
+  it("keeps Experience Engine pause and emergency stop controls easy to reach", () => {
+    expect(css).toContain(".ah-session-screen .actions button:first-child");
+    expect(css).toContain("min-height: 54px !important;");
+    expect(css).toContain(".ah-session-screen .actions button.stop");
+    expect(css).toContain("min-height: 56px !important;");
+    expect(css).toContain(".ah-session-screen .actions button:focus-visible");
+    expect(mainSource).toContain('className="stop" onClick={()=>stop()}');
   });
 
   it("switches the Insights backdrop with the selected tab", () => {

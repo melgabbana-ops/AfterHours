@@ -1,0 +1,353 @@
+/* AFTER HOURS · final shared layout contract
+   Loaded after the legacy and screen-specific stylesheets. This is a containment
+   layer, not a replacement for the individual screen compositions. */
+
+:root {
+  --ah-layout-focus: #f3d49a;
+}
+
+/* Prevent sideways page drift without turning the app into a nested scroll area. */
+.app {
+  min-width: 0;
+  overflow-x: clip;
+}
+
+/* Respect each screen's own width and padding decisions while allowing flex/grid
+   children to shrink instead of pushing the viewport wider than the device. */
+.app > main:not(.ah-reference-home) {
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.app > main:not(.ah-reference-home) :where(section, article, form, fieldset, details, .grid, .game-select-grid) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* Long labels and user-provided content must wrap inside their own layout column. */
+.app > main :where(h1, h2, h3, p, label, small, strong, span) {
+  overflow-wrap: anywhere;
+}
+
+.app :where(input, textarea, select, button, img, video, canvas) {
+  max-width: 100%;
+}
+
+.app :where(input, textarea, select) {
+  min-width: 0;
+}
+
+.app :where(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--ah-layout-focus);
+  outline-offset: 3px;
+}
+
+.app > nav {
+  padding-left: max(10px, env(safe-area-inset-left, 0px));
+  padding-right: max(10px, env(safe-area-inset-right, 0px));
+}
+
+@media (max-width: 520px) {
+  .app > main :where(img, video, canvas) {
+    height: auto;
+  }
+
+  .app > main :where(input, textarea, select, button) {
+    max-width: 100%;
+  }
+}
+
+@media (max-width: 360px) {
+  .app > header {
+    padding-inline: 12px !important;
+  }
+
+  .app > header .brand-nav {
+    width: 124px;
+    min-width: 0;
+  }
+
+  .app > header .brand-nav img {
+    width: 116px;
+  }
+
+  .app > header .header-tools {
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app :where(button, a, input, textarea, select) {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Consent must remain comfortably readable on small phone screens. */
+.consent-screen .consent-visual p {
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+}
+
+.consent-screen .consent-checks-legend {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.consent-screen .consent-checks-help,
+.consent-screen .consent-checks-progress {
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+
+.consent-screen .consent-check {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.consent-screen .consent-boundaries {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.consent-screen .consent-safety-note {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.consent-screen .consent-submit,
+.consent-screen .back {
+  font-size: 12px;
+  min-height: 48px;
+}
+
+/* Game Selection copy was undersized in the legacy editorial card styles. */
+.game-select-screen .game-select-head p {
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+}
+
+.game-select-screen .experience-choice .eyebrow {
+  font-size: 10px !important;
+  line-height: 1.4;
+}
+
+.game-select-screen .experience-choice > strong {
+  font-size: 15px !important;
+  line-height: 1.35;
+}
+
+.game-select-screen .experience-choice > small {
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+}
+
+.game-select-screen .experience-choice .choice-action {
+  font-size: 11px !important;
+  line-height: 1.5;
+}
+
+/* Aftercare is a reading and recovery screen: keep its guidance legible. */
+.aftercare-screen .aftercare-card > p:not(.mood-save-message):not(.aftercare-status) {
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+}
+
+.aftercare-screen .aftercare-options button strong {
+  font-size: 13px !important;
+  line-height: 1.4;
+}
+
+.aftercare-screen .aftercare-options button span {
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
+.aftercare-screen .aftercare-note {
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+}
+
+.aftercare-screen .aftercare-complete,
+.aftercare-screen .back {
+  font-size: 12px !important;
+  min-height: 48px !important;
+}
+
+/* Home is the main orientation point: make its introduction and shortcuts readable. */
+.ah-reference-home .home-intro {
+  font-size: 14px !important;
+  line-height: 1.65 !important;
+  max-width: 34ch;
+}
+
+.ah-reference-home .home-shortcuts .tile span {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+
+.ah-reference-home .home-more summary {
+  font-size: 12px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+}
+
+.ah-reference-home .home-more-grid button {
+  font-size: 12px;
+  line-height: 1.45;
+  min-height: 48px;
+}
+
+/* Experience Engine controls: make pause and emergency stop unmistakable and easy to hit. */
+.ah-session-screen .actions button {
+  min-height: 50px !important;
+  padding: 11px 12px !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+  gap: 8px !important;
+}
+
+.ah-session-screen .actions button:first-child {
+  min-height: 54px !important;
+  font-weight: 700 !important;
+}
+
+.ah-session-screen .actions button.stop {
+  min-height: 56px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: .14em !important;
+}
+
+.ah-session-screen .actions button:focus-visible {
+  outline: 3px solid #f0d6a4 !important;
+  outline-offset: 3px !important;
+}
+
+/* Character Studio: compact, readable controls on narrow phones. */
+.character-studio .character-field {
+  min-width: 0;
+}
+
+.character-studio .character-segment.wrap {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+}
+
+.character-studio .character-segment.wrap button {
+  min-width: 0 !important;
+  min-height: 44px !important;
+  max-width: 100% !important;
+  padding: 9px 12px !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere !important;
+}
+
+.character-studio .character-save-note {
+  display: block;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  overflow-wrap: anywhere;
+}
+
+.character-studio .character-mask-toggle {
+  min-height: 48px !important;
+  padding: 9px 11px !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+
+.character-studio .character-mask-toggle input {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+}
+
+@media (max-width: 360px) {
+  .character-studio .character-preview {
+    grid-template-columns: minmax(88px, .72fr) minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .character-studio .character-preview-caption strong {
+    font-size: 13px !important;
+  }
+
+  .character-studio .character-segment.wrap {
+    gap: 6px !important;
+  }
+
+  .character-studio .character-segment.wrap button {
+    padding-inline: 9px !important;
+    font-size: 10px !important;
+  }
+}
+
+
+/* Profile screen: lift legacy microcopy to comfortable phone readability. */
+.app .ah-profile-screen .profile > .eyebrow {
+  font-size: 9px !important;
+  line-height: 1.5 !important;
+}
+.app .ah-profile-screen .profile > p {
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+.app .ah-profile-screen .xp-label {
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+}
+.app .ah-profile-screen .rank-ladder > div > span {
+  min-height: 38px !important;
+  display: flex !important;
+  align-items: center !important;
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+  overflow-wrap: anywhere !important;
+}
+.app .ah-profile-screen .history-row strong {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+.app .ah-profile-screen .history-row small {
+  font-size: 10px !important;
+  line-height: 1.5 !important;
+}
+.app .ah-profile-screen .history-row > b {
+  font-size: 11px !important;
+}
+.app .ah-profile-screen .name-editor > label {
+  font-size: 10px !important;
+  line-height: 1.5 !important;
+}
+.app .ah-profile-screen .name-editor button,
+.app .ah-profile-screen .avatar-options button {
+  min-height: 44px !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+}
+.app .ah-profile-screen .avatar-options button small {
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+}
+
+
+/* Profile name fields: readable input text and comfortable touch controls. */
+.app .ah-profile-screen .name-editor input {
+  min-height: 44px !important;
+  padding: 10px 11px !important;
+  font-size: 14px !important;
+  line-height: 1.4 !important;
+}
+.app .ah-profile-screen .name-editor button {
+  min-width: 76px !important;
+}
+.app .ah-profile-screen .profile-message,
+.app .ah-profile-screen .username-help {
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+}

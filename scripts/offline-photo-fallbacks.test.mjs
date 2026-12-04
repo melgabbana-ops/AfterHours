@@ -6,14 +6,14 @@ const css = readFileSync(resolve(process.cwd(), "src/reference-pages.css"), "utf
 const main = readFileSync(resolve(process.cwd(), "src/main.tsx"), "utf8");
 
 const photoFallbacks = [
-  [".ah-reference-home .hero.home-hero", "bc8725cb-2e53-4c72-8cc0-e953ea8894ad.png", "reference-home.svg"],
-  [".consent-screen:before,.consent-screen .consent-visual", "ee9b2312-7f4d-4299-b241-d3e16982fa36.png", "reference-consent.svg"],
-  [".aftercare-screen:before,.aftercare-card", "e8f4402a-7e90-4143-8149-9bec98ab3241.png", "reference-aftercare.svg"],
-  [".completion-screen:before,.completion-card", "f8a86f1b-af63-4831-bdc7-75741d1f1131.png", "reference-completion.svg"],
-  [".ah-profile-screen:before,.ah-profile-screen .profile", "f8a86f1b-af63-4831-bdc7-75741d1f1131.png", "reference-profile.svg"],
-  [".radio-room:before,.radio-hero,.radio-player,.radio-note", "5dbe1964-e376-4d2a-b693-1b06392abd82.png", "reference-radio.svg"],
-  [".insights:before,.insights .insights-hero,.insights .tarot-card", "fad8c8e3-1edc-4ec5-96ea-40a5486e4128.png", "reference-tarot.svg"],
-  [".game-select-screen:before,.ah-session-screen:before,.experience-choice", "ee9b2312-7f4d-4299-b241-d3e16982fa36.png", "reference-experience.svg"],
+  [".ah-reference-home .hero.home-hero", "reference-home.svg"],
+  [".consent-screen:before,.consent-screen .consent-visual", "reference-consent.svg"],
+  [".aftercare-screen:before,.aftercare-card", "reference-aftercare.svg"],
+  [".completion-screen:before,.completion-card", "reference-completion.svg"],
+  [".ah-profile-screen:before,.ah-profile-screen .profile", "reference-profile.svg"],
+  [".radio-room:before,.radio-hero,.radio-player,.radio-note", "reference-radio.svg"],
+  [".insights:before,.insights .insights-hero,.insights .tarot-card", "reference-tarot.svg"],
+  [".game-select-screen:before,.ah-session-screen:before,.experience-choice", "reference-experience.svg"],
 ];
 
 function lastRule(selector) {
@@ -24,10 +24,10 @@ function lastRule(selector) {
 }
 
 describe("offline-safe editorial photography", () => {
-  it.each(photoFallbacks)("keeps a bundled fallback for %s", (selector, remoteAsset, localAsset) => {
+  it.each(photoFallbacks)("uses bundled local artwork for %s", (selector, localAsset) => {
     const rule = lastRule(selector);
-    expect(rule).toContain(remoteAsset);
     expect(rule).toContain(`/AfterHours/visuals/${localAsset}`);
+    expect(rule).not.toContain("https://");
   });
 
 

@@ -68,6 +68,7 @@ describe("Character Studio appearance", () => {
   it("offers a BDSM-inspired persona name for every profile, independent of avatar gender", () => {
     expect(CHARACTER_PERSONAS.map((persona) => persona.id)).toEqual([
       "dominant", "submissive", "switch", "brat", "devotee", "ritualist", "sensualist",
+      "mistress", "master", "domme", "pet", "rope_muse", "primal", "service_sub",
     ]);
     for (const persona of CHARACTER_PERSONAS) {
       expect(getCharacterPersonaLabel(persona.id, "nl")).toBe(persona.nl);

@@ -21,6 +21,9 @@ const [html, baseStyles, cinematicStyles, meditationStyles, rankStyles, worldAtm
   readFile("src/navigation.ts", "utf8"),
 ]);
 const styles = baseStyles + "\n" + cinematicStyles + "\n" + meditationStyles + "\n" + rankStyles + "\n" + worldAtmosphereStyles + "\n" + worldExperienceStyles + "\n" + referenceHomeStyles + "\n" + referencePagesStyles + "\n" + tabletStyles + "\n" + coldOpenStyles + "\n" + settingsStyles;
+const layoutFinishStyles = await readFile("src/layout-finish.css", "utf8");
+const screenTypes = await readFile("src/types.ts", "utf8");
+const characterStudioSource = await readFile("src/CharacterStudio.tsx", "utf8");
 
 const localVisualPaths = [...new Set([...styles.matchAll(/url\([^)]*\/visuals\/([^)]*)/g)]
   .map((match) => "public/visuals/" + match[1].replace(/["']/g, "").split(/[?#]/)[0]))];
@@ -29,6 +32,7 @@ const missingLocalVisuals = (await Promise.all(localVisualPaths.map(async (path)
 }))).filter(Boolean);
 
 const coldOpenActionCss = [...coldOpenStyles.matchAll(/\.cold-open-actions[^{}]*\{([^}]*)\}/g)].map((match) => match[1]).join("\n");
+const homeShortcutsMarkup = mainSource.match(/<section className="grid home-shortcuts"[\s\S]*?<\/section>/)?.[0] ?? "";
 
 const checks = [
   ["viewport-fit for modern mobile safe areas", /name=["']viewport["'][^>]*viewport-fit=cover/i.test(html)],
@@ -47,6 +51,7 @@ const checks = [
   ["profile portrait uses bundled local artwork", mainSource.includes("visuals/reference-profile.svg") && !mainSource.includes("gcdn.picsart.com/editing-temp")],
   ["Home hero uses only the bundled 4K local artwork", /--ah-cinematic-background:\s*url\(["']?\/AfterHours\/visuals\/reference-home\.svg["']?\)/i.test(referenceHomeStyles)],
   ["Home hero has no external image dependency", !/url\(\s*["']?https?:\/\//i.test(referenceHomeStyles)],
+  ["all application stylesheets avoid remote image dependencies", !/url\(\s*["\']?https?:\/\/[^)"\']+\.(?:png|jpe?g|webp|gif|svg)(?:[?#][^)"\']*)?["\']?\s*\)/i.test(styles)],
   ["Home hero artwork is included in the offline app shell", serviceWorker.includes('asset("visuals/reference-home.svg")')],
   ["Home hero background layers have matching positions and sizes", referenceHomeStyles.includes("background-position:center 24%,center!important;") && referenceHomeStyles.includes("background-size:cover,cover!important;") && referenceHomeStyles.includes("background-repeat:no-repeat,no-repeat!important;")],
   ["onboarding trailer poster uses the configured Pages base path", onboarding.includes('poster={`${import.meta.env.BASE_URL}visuals/reference-home.svg`}')],
@@ -60,6 +65,7 @@ const checks = [
   ["tablet experience cards use a three-column layout", tabletStyles.includes("grid-template-columns: repeat(3, minmax(0, 1fr)) !important;")],
   ["tablet navigation controls keep 56px touch targets", tabletStyles.includes("min-height: 56px !important;")],
   ["tablet navigation respects iPad safe-area insets", tabletStyles.includes("env(safe-area-inset-bottom, 0px)") && tabletStyles.includes("env(safe-area-inset-left, 0px)")],
+  ["tablet navigation maps right and left safe-area insets to the matching padding sides", /padding:\s*0\s+max\(18px,\s*env\(safe-area-inset-right,\s*0px\)\)\s+env\(safe-area-inset-bottom,\s*0px\)\s+max\(18px,\s*env\(safe-area-inset-left,\s*0px\)\)\s*!important/i.test(tabletStyles)],
   ["tablet camera preview hides the uncomposited source video", /\.media-live-source\s*\{\s*display:\s*none\s*!important/.test(tabletStyles)],
   ["tablet camera preview keeps the branded composite centered and bounded", tabletStyles.includes(".media-live-composite") && tabletStyles.includes("max-height: min(62dvh, 620px) !important;")],
   ["tablet camera overlay watermark stays anchored above the preview", tabletStyles.includes(".media-live-watermark") && tabletStyles.includes("pointer-events: none !important;")],
@@ -71,6 +77,29 @@ const checks = [
   ["cold-open reduced motion disables entrance animation and transitions", coldOpenStyles.includes(".cold-open-copy{animation:none!important;filter:none!important;transform:none!important}") && coldOpenStyles.includes(".cold-open-screen *{scroll-behavior:auto!important;transition:none!important}")],
   ["settings screen collapses to one column on phones", settingsStyles.includes("@media(max-width:700px)") && settingsStyles.includes("grid-template-columns:1fr")],
   ["settings screen uses a two-column tablet and desktop grid", settingsStyles.includes("grid-template-columns:repeat(2,minmax(0,1fr))")],
+  ["Home shortcut grid matches its four-destination layout", (homeShortcutsMarkup.match(/<button className="tile"/g) ?? []).length === 4 && /onClick=\{\(\)=>setScreen\("profile"\)\}/.test(homeShortcutsMarkup)],
+  ["final shared layout stylesheet is imported after legacy and tablet styles", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./tablet-layout.css";')],
+  ["shared layout prevents horizontal viewport drift without creating a scroll container", /\.app\s*\{[^}]*overflow-x:\s*clip/i.test(layoutFinishStyles) && /\.app\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
+  ["BDSM persona selector wraps its labels on every viewport", /className="character-segment wrap"\s+role="group"\s+aria-label=\{t\("BDSM-profielnaam",\s*"BDSM profile name"\)\}/.test(characterStudioSource)],
+  ["Character Studio persona controls keep 44px touch targets and wrap long labels", layoutFinishStyles.includes(".character-studio .character-segment.wrap button") && /min-height:\s*44px/i.test(layoutFinishStyles) && /overflow-wrap:\s*anywhere/i.test(layoutFinishStyles)],
+  ["Character Studio consent-independent appearance toggles remain easy to tap", layoutFinishStyles.includes(".character-studio .character-mask-toggle") && /min-height:\s*48px/i.test(layoutFinishStyles)],
+  ["shared layout lets primary route content shrink within narrow screens", /\.app\s*>\s*main:not\(\.ah-reference-home\)\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
+  ["shared layout wraps long user-facing labels and copy", /overflow-wrap:\s*anywhere/i.test(layoutFinishStyles)],
+  ["shared layout preserves visible keyboard focus", /:focus-visible\s*\{[^}]*outline:\s*2px solid/i.test(layoutFinishStyles)],
+  ["shared layout honors reduced motion", layoutFinishStyles.includes("@media (prefers-reduced-motion: reduce)")],
+  ["every declared app screen has a render branch", (() => {
+    const declared = screenTypes.match(/export type Screen\s*=\s*([^;]+);/)?.[1] ?? "";
+    const names = [...declared.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+    return names.length > 0 && names.every((name) => mainSource.includes(`screen==="${name}"`));
+  })()],
+  ["every rendered app screen is declared in the Screen type", (() => {
+    const declared = screenTypes.match(/export type Screen\s*=\s*([^;]+);/)?.[1] ?? "";
+    const names = new Set([...declared.matchAll(/"([^"]+)"/g)].map((match) => match[1]));
+    const rendered = [...new Set([...mainSource.matchAll(/screen\s*===\s*"([^"]+)"/g)].map((match) => match[1]))];
+    return rendered.length > 0 && rendered.every((name) => names.has(name));
+  })()],
+
+
   ["cold-open keeps the age declaration and PAUSE/STOP actions", coldOpenSource.includes("ageConfirmed") && coldOpenSource.includes("cold-open-pause") && coldOpenSource.includes("cold-open-stop")],
   ["cold-open artwork and logo are included in the offline app shell", coldOpenSource.includes("visuals/ah-cinematic-hero.svg") && coldOpenSource.includes("after-hours-brand-logo-transparent.svg") && serviceWorker.includes('asset("visuals/ah-cinematic-hero.svg")') && serviceWorker.includes('asset("after-hours-brand-logo-transparent.svg")')],
   ["direct safety and STOP links bypass the cold-open", navigationSource.includes('params.has("stop")') && navigationSource.includes('params.get("screen") === "safety"')],
