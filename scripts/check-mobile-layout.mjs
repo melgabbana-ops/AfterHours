@@ -80,14 +80,14 @@ const checks = [
   ["shared layout preserves visible keyboard focus", /:focus-visible\s*\{[^}]*outline:\s*2px solid/i.test(layoutFinishStyles)],
   ["shared layout honors reduced motion", layoutFinishStyles.includes("@media (prefers-reduced-motion: reduce)")],
   ["every declared app screen has a render branch", (() => {
-    const declared = screenTypes.match(/export type Screen\\s*=\\s*([^;]+);/)?.[1] ?? "";
+    const declared = screenTypes.match(/export type Screen\s*=\\s*([^;]+);/)?.[1] ?? "";
     const names = [...declared.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
     return names.length > 0 && names.every((name) => mainSource.includes(`screen==="${name}"`));
   })()],
   ["every rendered app screen is declared in the Screen type", (() => {
-    const declared = screenTypes.match(/export type Screen\\s*=\\s*([^;]+);/)?.[1] ?? "";
+    const declared = screenTypes.match(/export type Screen\s*=\\s*([^;]+);/)?.[1] ?? "";
     const names = new Set([...declared.matchAll(/"([^"]+)"/g)].map((match) => match[1]));
-    const rendered = [...new Set([...mainSource.matchAll(/screen\\s*===\\s*"([^"]+)"/g)].map((match) => match[1]))];
+    const rendered = [...new Set([...mainSource.matchAll(/screen\s*===\\s*"([^"]+)"/g)].map((match) => match[1]))];
     return rendered.length > 0 && rendered.every((name) => names.has(name));
   })()],
 
