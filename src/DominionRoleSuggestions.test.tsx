@@ -23,6 +23,9 @@ describe("Dominion role suggestions", () => {
 
     expect(markup).toContain("Dynamics to explore");
     expect(markup).toContain("Service-oriented");
+    expect(markup).toContain("Mistress");
+    expect(markup).toContain("Rope muse");
+    expect(markup).toContain("Primal");
     expect(markup).toContain("Sensory explorer");
     expect(markup).toContain("A preference is not a role assignment and never consent.");
     expect(markup.match(/aria-pressed="true"/g)).toBeNull();
@@ -43,7 +46,7 @@ describe("Dominion role suggestions", () => {
     );
 
     const buttons = markup.match(/<button\b[^>]*>/g) ?? [];
-    expect(buttons).toHaveLength(7);
+    expect(buttons).toHaveLength(13);
     expect(buttons.every((button) => /\btype="button"/.test(button))).toBe(true);
     expect(markup.match(/aria-pressed="true"/g)).toBeNull();
   });
