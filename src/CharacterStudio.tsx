@@ -31,6 +31,7 @@ export type CharacterPersona = typeof CHARACTER_PERSONAS[number]["id"];
 type CharacterLook = {
   gender: Gender;
   persona: CharacterPersona;
+  faceShape: string;
   skin: string;
   hair: string;
   hairStyle: string;
@@ -41,7 +42,7 @@ type CharacterLook = {
   accessory: string;
 };
 const DEFAULT_LOOK: CharacterLook = {
-  gender: "female", persona: "switch", skin: "#B97855", hair: "#21151B", hairStyle: "waves",
+  gender: "female", persona: "switch", faceShape: "oval", skin: "#B97855", hair: "#21151B", hairStyle: "waves",
   outfit: "#100e0a", mask: false, tattoos: true, neckDetail: "collar", accessory: "crescent",
 };
 const SKINS = [
@@ -62,6 +63,30 @@ const HAIR_STYLES = [
   { id: "waves", nl: "Golvend", en: "Waves" }, { id: "sleek", nl: "Strak", en: "Sleek" },
   { id: "short", nl: "Kort", en: "Short" }, { id: "curls", nl: "Krullen", en: "Curls" },
 ];
+
+const PERSONA_AVATAR_PRESETS: Record<CharacterPersona, Partial<CharacterLook>> = {
+  dominant: { gender: "female", faceShape: "angular", skin: "#B97855", hair: "#21151B", hairStyle: "sleek", outfit: "#100e0a", mask: false, accessory: "earring" },
+  submissive: { gender: "male", faceShape: "oval", skin: "#784833", hair: "#4A2B22", hairStyle: "short", outfit: "#241b11", mask: false, accessory: "crescent" },
+  switch: { gender: "female", faceShape: "heart", skin: "#DCA889", hair: "#793B2B", hairStyle: "curls", outfit: "#100e0a", mask: false, accessory: "sigil" },
+  brat: { gender: "female", faceShape: "round", skin: "#F1D4C2", hair: "#C6B5A1", hairStyle: "waves", outfit: "#241b11", mask: false, accessory: "earring" },
+  devotee: { gender: "male", faceShape: "long", skin: "#B97855", hair: "#21151B", hairStyle: "sleek", outfit: "#100e0a", mask: false, accessory: "crescent" },
+  ritualist: { gender: "female", faceShape: "long", skin: "#4D3028", hair: "#21151B", hairStyle: "waves", outfit: "#332711", mask: true, accessory: "sigil" },
+  sensualist: { gender: "female", faceShape: "oval", skin: "#DCA889", hair: "#4A2B22", hairStyle: "curls", outfit: "#241b11", mask: false, accessory: "crescent" },
+  mistress: { gender: "female", faceShape: "angular", skin: "#784833", hair: "#21151B", hairStyle: "sleek", outfit: "#100e0a", mask: true, accessory: "earring" },
+  master: { gender: "male", faceShape: "angular", skin: "#4D3028", hair: "#21151B", hairStyle: "short", outfit: "#100e0a", mask: false, accessory: "sigil" },
+  domme: { gender: "female", faceShape: "heart", skin: "#B97855", hair: "#793B2B", hairStyle: "waves", outfit: "#332711", mask: false, accessory: "earring" },
+  pet: { gender: "male", faceShape: "round", skin: "#DCA889", hair: "#4A2B22", hairStyle: "curls", outfit: "#241b11", mask: true, accessory: "crescent" },
+  rope_muse: { gender: "female", faceShape: "oval", skin: "#F1D4C2", hair: "#21151B", hairStyle: "waves", outfit: "#100e0a", mask: false, accessory: "sigil" },
+  primal: { gender: "male", faceShape: "angular", skin: "#784833", hair: "#21151B", hairStyle: "short", outfit: "#241b11", mask: false, accessory: "crescent" },
+  service_sub: { gender: "female", faceShape: "long", skin: "#B97855", hair: "#4A2B22", hairStyle: "sleek", outfit: "#100e0a", mask: false, accessory: "crescent" },
+  brat_tamer: { gender: "male", faceShape: "round", skin: "#4D3028", hair: "#793B2B", hairStyle: "short", outfit: "#332711", mask: false, accessory: "earring" },
+  rigger: { gender: "male", faceShape: "long", skin: "#B97855", hair: "#21151B", hairStyle: "waves", outfit: "#100e0a", mask: false, accessory: "sigil" },
+  rope_bunny: { gender: "female", faceShape: "heart", skin: "#DCA889", hair: "#C6B5A1", hairStyle: "curls", outfit: "#241b11", mask: false, accessory: "crescent" },
+  sadist: { gender: "female", faceShape: "angular", skin: "#4D3028", hair: "#21151B", hairStyle: "short", outfit: "#100e0a", mask: true, accessory: "sigil" },
+  masochist: { gender: "male", faceShape: "oval", skin: "#F1D4C2", hair: "#793B2B", hairStyle: "waves", outfit: "#241b11", mask: false, accessory: "crescent" },
+  pet_handler: { gender: "male", faceShape: "long", skin: "#784833", hair: "#4A2B22", hairStyle: "sleek", outfit: "#332711", mask: false, accessory: "earring" },
+};
+
 const KEY = "afterhours.character-look.v1";
 
 export function normalizeCharacterLook(value: unknown): CharacterLook {
@@ -70,6 +95,7 @@ export function normalizeCharacterLook(value: unknown): CharacterLook {
   return {
     gender: candidate.gender === "male" ? "male" : "female",
     persona: CHARACTER_PERSONAS.some((item) => item.id === candidate.persona) ? candidate.persona! : DEFAULT_LOOK.persona,
+    faceShape: ["oval", "angular", "heart", "round", "long"].includes(candidate.faceShape || "") ? candidate.faceShape! : DEFAULT_LOOK.faceShape,
     skin: SKINS.some((item) => item.color === candidate.skin) ? candidate.skin! : DEFAULT_LOOK.skin,
     hair: HAIRS.some((item) => item.color === candidate.hair) ? candidate.hair! : DEFAULT_LOOK.hair,
     hairStyle: HAIR_STYLES.some((item) => item.id === candidate.hairStyle) ? candidate.hairStyle! : DEFAULT_LOOK.hairStyle,
@@ -104,6 +130,7 @@ export function resolveCharacterLookForProfile(
 
 function AvatarArt({ look }: { look: CharacterLook }) {
   const masculine = look.gender === "male";
+  const facePath = ({ oval: "M82 76 C93 56 147 56 158 76 L157 140 C155 168 139 187 120 190 C101 187 85 168 83 140Z", angular: "M82 76 C91 55 149 55 158 76 L155 139 L142 174 L120 194 L98 174 L85 139Z", heart: "M82 76 C94 55 146 55 158 76 L158 137 C151 163 137 181 120 191 C103 181 89 163 82 137Z", round: "M78 83 C84 52 156 52 162 83 L159 143 C154 173 139 190 120 192 C101 190 86 173 81 143Z", long: "M84 74 C94 54 146 54 156 74 L153 148 C150 177 136 194 120 197 C104 194 90 177 87 148Z" } as Record<string,string>)[look.faceShape] || "M82 76 C93 56 147 56 158 76 L157 140 C155 168 139 187 120 190 C101 187 85 168 83 140Z";
   const longHair = look.hairStyle === "waves" || look.hairStyle === "curls";
   const shortHair = look.hairStyle === "short" || (masculine && look.hairStyle === "sleek");
   const hairShape = shortHair
@@ -123,7 +150,7 @@ function AvatarArt({ look }: { look: CharacterLook }) {
     <path d="M78 218 L103 194 L120 219 L137 194 L162 218 L151 300 L89 300Z" fill="#090806" stroke="url(#ahPortraitGold)" strokeOpacity=".5" strokeWidth="1"/>
     <path d={hairShape} fill={look.hair}/>
     {longHair && <path d={look.hairStyle==="curls"?"M62 80 C49 101 69 118 57 143 C48 165 64 185 60 211 M178 78 C193 99 173 119 185 145 C195 168 177 190 181 211":"M65 78 C52 107 70 129 61 160 C57 180 69 196 67 211 M175 78 C188 106 170 129 179 160 C183 180 171 196 173 211"} fill="none" stroke={look.hair} strokeWidth={look.hairStyle==="curls"?13:10} strokeLinecap="round"/>}
-    <path d={masculine?"M82 76 C93 56 147 56 158 76 L157 140 C155 168 139 187 120 190 C101 187 85 168 83 140Z":"M82 77 C94 56 146 56 158 77 L158 141 C155 170 139 189 120 192 C101 189 85 170 82 141Z"} fill="url(#ahPortraitSkin)"/>
+    <path d={facePath} fill="url(#ahPortraitSkin)"/>
     <path d="M81 82 C91 56 146 53 159 82 C153 68 140 63 120 65 C102 65 91 72 81 93Z" fill={look.hair}/>
     <path d="M91 124 C101 119 110 119 115 123 M125 123 C132 119 141 119 149 124" fill="none" stroke="#21120f" strokeOpacity=".72" strokeWidth="2" strokeLinecap="round"/>
     {look.mask && <path d="M83 113 C105 105 135 105 157 113 L151 143 C132 150 108 150 89 143Z" fill="#0b0907" stroke="url(#ahPortraitGold)" strokeWidth="1.2"/>}
@@ -167,7 +194,8 @@ export default function CharacterStudio({ profileId, language = "nl", xp = 0 }: 
     }
   }, [profileId, profileLook.profileId]);
   const update = (patch: Partial<CharacterLook>) => {
-    const next = { ...look, ...patch };
+    const personaChanged = patch.persona && patch.persona !== look.persona;
+    const next = { ...look, ...(personaChanged ? PERSONA_AVATAR_PRESETS[patch.persona!] : {}), ...patch };
     setProfileLook({ profileId, look: next });
     try { localStorage.setItem(KEY + ":" + profileId, JSON.stringify(next)); } catch { /* local-only fallback */ }
   };
