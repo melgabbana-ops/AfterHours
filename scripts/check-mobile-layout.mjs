@@ -23,6 +23,7 @@ const [html, baseStyles, cinematicStyles, meditationStyles, rankStyles, worldAtm
 const styles = baseStyles + "\n" + cinematicStyles + "\n" + meditationStyles + "\n" + rankStyles + "\n" + worldAtmosphereStyles + "\n" + worldExperienceStyles + "\n" + referenceHomeStyles + "\n" + referencePagesStyles + "\n" + tabletStyles + "\n" + coldOpenStyles + "\n" + settingsStyles;
 const layoutFinishStyles = await readFile("src/layout-finish.css", "utf8");
 const screenTypes = await readFile("src/types.ts", "utf8");
+const characterStudioSource = await readFile("src/CharacterStudio.tsx", "utf8");
 
 const localVisualPaths = [...new Set([...styles.matchAll(/url\([^)]*\/visuals\/([^)]*)/g)]
   .map((match) => "public/visuals/" + match[1].replace(/["']/g, "").split(/[?#]/)[0]))];
@@ -76,6 +77,7 @@ const checks = [
   ["settings screen uses a two-column tablet and desktop grid", settingsStyles.includes("grid-template-columns:repeat(2,minmax(0,1fr))")],
   ["final shared layout stylesheet is imported after legacy and tablet styles", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./tablet-layout.css";')],
   ["shared layout prevents horizontal viewport drift without creating a scroll container", /\.app\s*\{[^}]*overflow-x:\s*clip/i.test(layoutFinishStyles) && /\.app\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
+  ["BDSM persona selector wraps its labels on every viewport", /className="character-segment wrap"\s+role="group"\s+aria-label=\{t\("BDSM-profielnaam",\s*"BDSM profile name"\)\}/.test(characterStudioSource)],
   ["shared layout lets primary route content shrink within narrow screens", /\.app\s*>\s*main:not\(\.ah-reference-home\)\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
   ["shared layout wraps long user-facing labels and copy", /overflow-wrap:\s*anywhere/i.test(layoutFinishStyles)],
   ["shared layout preserves visible keyboard focus", /:focus-visible\s*\{[^}]*outline:\s*2px solid/i.test(layoutFinishStyles)],
