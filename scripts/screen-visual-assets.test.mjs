@@ -14,6 +14,9 @@ const insightsSource = readFileSync(resolve(root, "src/Insights.tsx"), "utf8");
 const mainSource = readFileSync(resolve(root, "src/main.tsx"), "utf8");
 const teaserSource = readFileSync(resolve(root, "src/Teaser.tsx"), "utf8");
 const onboardingSource = readFileSync(resolve(root, "src/Onboarding.tsx"), "utf8");
+const promptLibrarySource = readFileSync(resolve(root, "src/PromptLibrary.tsx"), "utf8");
+const promptTranslationsSource = readFileSync(resolve(root, "src/promptTranslations.ts"), "utf8");
+const characterStudioSource = readFileSync(resolve(root, "src/CharacterStudio.tsx"), "utf8");
 
 const mappings = [
   { selector: ".game-select-screen:before", asset: "reference-experience.svg" },
@@ -154,6 +157,60 @@ describe("AFTER HOURS screen-specific artwork", () => {
     expect(kinkTestCss).toContain("@media (max-width: 380px)");
     expect(kinkTestCss).toContain("min-height: 84px;");
     expect(kinkTestCss).toContain(".kpt-choice:has(input:focus-visible)");
+  });
+
+  it("offers a broad set of clearly BDSM-themed character identities", () => {
+    for (const persona of [
+      'id: "dominant", nl: "De Dominant", en: "The Dominant"',
+      'id: "submissive", nl: "De Submissive", en: "The Submissive"',
+      'id: "brat_tamer", nl: "De Brat Tamer", en: "The Brat Tamer"',
+      'id: "rigger", nl: "De Rigger", en: "The Rigger"',
+      'id: "rope_bunny", nl: "De Rope Bunny", en: "The Rope Bunny"',
+      'id: "sadist", nl: "De Sadist", en: "The Sadist"',
+      'id: "masochist", nl: "De Masochist", en: "The Masochist"',
+      'id: "pet_handler", nl: "De Pet Handler", en: "The Pet Handler"',
+    ]) {
+      expect(characterStudioSource).toContain(persona);
+    }
+  });
+
+
+  it("includes a translated fetish and kink discovery deck", () => {
+    const ids = Array.from({ length: 24 }, (_, index) => `f${String(index + 1).padStart(2, "0")}`);
+    expect(promptLibrarySource).toContain('"Fetisj & Kink ontdekking"');
+    expect(promptLibrarySource).toContain('"Fetish & Kink discovery"');
+    expect(promptLibrarySource).toContain('"Fetisj & Kink ontdekking": "Fetish & Kink discovery"');
+    for (const id of ids) {
+      expect(promptLibrarySource).toContain(`id:"${id}",kind:"Fetisj & Kink ontdekking"`);
+      expect(promptTranslationsSource).toContain(`${id}:{title:`);
+    }
+  });
+
+  it("provides English copy for every guided experience", () => {
+    for (const id of ["protocol", "command", "service", "trust", "camera-director", "ai-dom", "boss-mode", "brat-playbook", "velvet-protocol", "sensory-atelier"]) {
+      expect(promptLibrarySource).toMatch(new RegExp(`(?:\\\"${id}\\\"|${id}): \\{ description:`));
+    }
+  });
+
+  it("offers complete translated fetish-themed guided experiences", () => {
+    for (const id of ["brat-playbook", "velvet-protocol", "sensory-atelier"]) {
+      expect(promptLibrarySource).toContain(`id:"${id}"`);
+      expect(promptLibrarySource).toContain(`"${id}": { description:`);
+    }
+    expect(promptLibrarySource).toContain("The Brat's Playbook");
+    expect(promptLibrarySource).toContain("The Velvet Protocol");
+    expect(promptLibrarySource).toContain("The Sensory Atelier");
+    expect(promptLibrarySource).toContain("TEN WAYS INTO AFTER HOURS");
+  });
+
+  it("keeps The Deck, missions and cinematic modules centered with compact spacing", () => {
+    expect(css).toContain(".app .prompt-library .prompt-hero");
+    expect(css).toContain(".app .prompt-library .prompt-filters");
+    expect(css).toContain(".app .prompt-library > .prompt-card");
+    expect(css).toContain(".app .missions-screen");
+    expect(css).toContain(".app .cw-section-heading");
+    expect(css).toContain("justify-content: center;");
+    expect(css).toContain("padding-top: 18px;");
   });
 
 });

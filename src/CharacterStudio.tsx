@@ -20,6 +20,12 @@ export const CHARACTER_PERSONAS = [
   { id: "rope_muse", nl: "De Rope Muse", en: "The Rope Muse" },
   { id: "primal", nl: "De Primal", en: "The Primal" },
   { id: "service_sub", nl: "De Service Sub", en: "The Service Sub" },
+  { id: "brat_tamer", nl: "De Brat Tamer", en: "The Brat Tamer" },
+  { id: "rigger", nl: "De Rigger", en: "The Rigger" },
+  { id: "rope_bunny", nl: "De Rope Bunny", en: "The Rope Bunny" },
+  { id: "sadist", nl: "De Sadist", en: "The Sadist" },
+  { id: "masochist", nl: "De Masochist", en: "The Masochist" },
+  { id: "pet_handler", nl: "De Pet Handler", en: "The Pet Handler" },
 ] as const;
 export type CharacterPersona = typeof CHARACTER_PERSONAS[number]["id"];
 type CharacterLook = {
