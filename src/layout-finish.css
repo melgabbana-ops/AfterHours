@@ -1224,3 +1224,134 @@
     transition: none;
   }
 }
+
+
+/* AFTER HOURS · Profile hierarchy and responsive content rail.
+   Keep the identity header distinct, then align every profile module to one
+   readable content width without changing any component behavior. */
+.app .ah-profile-screen .profile {
+  width: min(760px, 100%) !important;
+  max-width: 760px !important;
+  box-sizing: border-box;
+  padding: clamp(20px, 4vw, 36px) !important;
+}
+
+.app .ah-profile-screen .profile > :where(
+  .character-studio,
+  .kink-personality-test,
+  .mood-history,
+  .avatar-picker,
+  .media-vault,
+  .name-editor,
+  .rank-ladder,
+  .history,
+  .badge-showcase
+) {
+  width: min(100%, 680px) !important;
+  max-width: 680px !important;
+  margin-inline: auto !important;
+  box-sizing: border-box;
+}
+
+.app .ah-profile-screen .profile > .identity-avatar {
+  margin: 0 auto 18px !important;
+}
+
+.app .ah-profile-screen .profile > .eyebrow {
+  display: block;
+  margin: 0 auto 8px;
+  text-align: center;
+}
+
+.app .ah-profile-screen .profile > h2 {
+  margin: 0 auto 8px;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.app .ah-profile-screen .profile > p {
+  margin: 0 auto 24px;
+  text-align: center;
+}
+
+.app .ah-profile-screen .profile > :where(.character-studio, .kink-personality-test, .mood-history, .avatar-picker, .media-vault, .name-editor, .rank-ladder, .history, .badge-showcase) {
+  margin-top: 16px !important;
+}
+
+.app .ah-profile-screen .profile > .rank-ladder,
+.app .ah-profile-screen .profile > .history {
+  padding: clamp(14px, 2.5vw, 20px);
+}
+
+.app .ah-profile-screen .profile > .rank-ladder > .eyebrow,
+.app .ah-profile-screen .profile > .history > .eyebrow {
+  display: block;
+  margin-bottom: 12px;
+}
+
+.app .ah-profile-screen .profile > .rank-ladder > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.app .ah-profile-screen .profile > .rank-ladder > div > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app .ah-profile-screen .profile > .xp,
+.app .ah-profile-screen .profile > .xp-label,
+.app .ah-profile-screen .profile > .profile-rank {
+  display: block;
+  width: min(100%, 420px);
+  margin-inline: auto;
+  text-align: center;
+}
+
+.app .ah-profile-screen .profile > .xp {
+  overflow: hidden;
+  border-radius: 999px;
+}
+
+.app .ah-profile-screen .profile > .stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 520px);
+  gap: 10px;
+  margin: 20px auto 0;
+}
+
+.app .ah-profile-screen .profile > .stats > div {
+  min-width: 0;
+  text-align: center;
+}
+
+.app .ah-profile-screen .profile .history-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+
+.app .ah-profile-screen .profile .history-row > div {
+  min-width: 0;
+}
+
+@media (max-width: 560px) {
+  .app .ah-profile-screen .profile {
+    padding: 20px 14px !important;
+  }
+
+  .app .ah-profile-screen .profile > .rank-ladder > div {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .app .ah-profile-screen .profile > .stats {
+    gap: 6px;
+  }
+
+  .app .ah-profile-screen .profile .history-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+}
