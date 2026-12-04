@@ -741,7 +741,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
   <section className="grid home-shortcuts" aria-label={t("Snel naar","Quick access")}>
    <button className="tile" onClick={()=>setScreen("gameSelect")}><Gamepad2/><span>{t("Games","Games")}</span><ChevronRight className="shortcut-arrow"/></button>
    <button className="tile" onClick={()=>{setInsightsInitialTab("tarot");setScreen("insights")}}><Sparkles/><span>Tarot</span><ChevronRight className="shortcut-arrow"/></button>
-   <button className="tile" onClick={()=>setScreen("radio")}><Headphones/><span>Radio</span><ChevronRight className="shortcut-arrow"/></button>
+   <button className="tile" onClick={()=>setScreen("radio")}><Headphones/><span>Radio</span><ChevronRight className="shortcut-arrow"/></button><button className="tile" onClick={()=>setScreen("profile")}><User/><span>{t("Profiel","Profile")}</span><ChevronRight className="shortcut-arrow"/></button>
   </section>
   <details className="home-more">
    <summary>{t("Meer ontdekken","Explore more")}</summary>
