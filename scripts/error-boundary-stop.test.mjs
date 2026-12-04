@@ -48,8 +48,8 @@ describe("crash-recovery emergency STOP", () => {
 
   it("starts server revocation asynchronously without delaying the local STOP", () => {
     expect(handler).not.toContain("await ");
-    expect(handler).toContain("void revokeRemoteConsent(current.session.id,now)");
-    expect(handler.indexOf("applyLocalEmergencyStop({loadState,saveState,clearTimer},now)")).toBeLessThan(handler.indexOf("void revokeRemoteConsent(current.session.id,now)"));
+    expect(handler).toContain("void revokeRemoteConsent(remoteContext.session.id,now)");
+    expect(handler.indexOf("applyLocalEmergencyStop({loadState,saveState,clearTimer},now)")).toBeLessThan(handler.indexOf("void revokeRemoteConsent(remoteContext.session.id,now)"));
     expect(handler).toContain(".then(error=>");
     expect(handler).toContain(".catch(error=>");
     expect(boundary).toContain("getEmergencyStopStatusMessage(this.state.remoteStopStatus,this.state.stopSaveFailed,this.state.remoteStopError)");
