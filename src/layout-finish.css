@@ -224,3 +224,65 @@
   outline: 3px solid #f0d6a4 !important;
   outline-offset: 3px !important;
 }
+
+/* Character Studio: compact, readable controls on narrow phones. */
+.character-studio .character-field {
+  min-width: 0;
+}
+
+.character-studio .character-segment.wrap {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: stretch !important;
+  gap: 8px !important;
+}
+
+.character-studio .character-segment.wrap button {
+  min-width: 0 !important;
+  min-height: 44px !important;
+  max-width: 100% !important;
+  padding: 9px 12px !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere !important;
+}
+
+.character-studio .character-save-note {
+  display: block;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  overflow-wrap: anywhere;
+}
+
+.character-studio .character-mask-toggle {
+  min-height: 48px !important;
+  padding: 9px 11px !important;
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+
+.character-studio .character-mask-toggle input {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+}
+
+@media (max-width: 360px) {
+  .character-studio .character-preview {
+    grid-template-columns: minmax(88px, .72fr) minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .character-studio .character-preview-caption strong {
+    font-size: 13px !important;
+  }
+
+  .character-studio .character-segment.wrap {
+    gap: 6px !important;
+  }
+
+  .character-studio .character-segment.wrap button {
+    padding-inline: 9px !important;
+    font-size: 10px !important;
+  }
+}
