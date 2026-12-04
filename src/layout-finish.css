@@ -1105,3 +1105,13 @@
     flex: 0 0 auto;
   }
 }
+
+@media (min-width: 900px) {
+  .app > nav {
+    width: min(440px, calc(100vw - 48px));
+    left: 50%;
+    right: auto;
+    bottom: 24px;
+    transform: translateX(-50%);
+  }
+}
