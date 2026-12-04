@@ -196,7 +196,7 @@ export default function CharacterStudio({ profileId, language = "nl", xp = 0 }: 
         </div></div>
         <div className="character-field">
           <span className="eyebrow">{t("KIES JE BDSM-PROFIELNAAM", "CHOOSE YOUR BDSM PROFILE NAME")}</span>
-          <div className="character-segment" role="group" aria-label={t("BDSM-profielnaam", "BDSM profile name")}>
+          <div className="character-segment wrap" role="group" aria-label={t("BDSM-profielnaam", "BDSM profile name")}>
             {CHARACTER_PERSONAS.map((persona) => (
               <button
                 type="button"
