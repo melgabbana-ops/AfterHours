@@ -1939,3 +1939,38 @@ body{color:var(--ah-ivory)!important}
 }
 
 
+/* Mobile home composition: keep the portrait in its own upper visual zone. */
+@media(max-width:600px){
+ .app .hero.home-hero{
+  min-height:min(700px,calc(100svh - 150px))!important;
+  padding:clamp(220px,58vw,270px) 20px 30px!important;
+  justify-content:flex-end!important;
+  align-items:stretch!important;
+  gap:12px!important;
+  background-image:linear-gradient(180deg,rgba(0,0,0,.02) 0%,rgba(0,0,0,.06) 24%,rgba(5,4,3,.78) 46%,#050403 72%),url("/AfterHours/visuals/reference-home.svg")!important;
+  background-size:100% auto,100% auto!important;
+  background-position:center top,center top!important;
+  background-repeat:no-repeat!important;
+  background-color:#050403!important;
+ }
+ .app .hero.home-hero .home-wordmark{
+  position:absolute!important;top:20px!important;left:50%!important;
+  transform:translateX(-50%)!important;
+  width:min(220px,64vw)!important;max-height:76px!important;
+  align-self:auto!important;margin:0!important;object-position:center!important;
+ }
+ .app .hero.home-hero>.eyebrow{margin:0 0 2px!important;text-align:left!important}
+ .app .hero.home-hero h2{
+  width:100%!important;margin:0!important;text-align:left!important;
+  font-size:clamp(30px,8.5vw,40px)!important;line-height:1.04!important;
+  overflow-wrap:anywhere!important;
+ }
+ .app .hero.home-hero .home-intro{
+  max-width:34ch!important;margin:0!important;font-size:14px!important;line-height:1.55!important;
+ }
+ .app .hero.home-hero .home-level{width:100%!important;max-width:none!important;margin:6px 0 2px!important}
+ .app .hero.home-hero .home-start{width:100%!important;max-width:none!important;min-height:58px!important}
+}
+@media(max-width:390px){
+ .app .hero.home-hero{padding-inline:16px!important;padding-top:clamp(205px,55vw,238px)!important}
+}
