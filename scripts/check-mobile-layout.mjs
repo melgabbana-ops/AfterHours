@@ -78,6 +78,12 @@ const checks = [
   ["settings screen collapses to one column on phones", settingsStyles.includes("@media(max-width:700px)") && settingsStyles.includes("grid-template-columns:1fr")],
   ["settings screen uses a two-column tablet and desktop grid", settingsStyles.includes("grid-template-columns:repeat(2,minmax(0,1fr))")],
   ["Home shortcut grid matches its four-destination layout", (homeShortcutsMarkup.match(/<button className="tile"/g) ?? []).length === 4 && /onClick=\{\(\)=>setScreen\("profile"\)\}/.test(homeShortcutsMarkup)],
+  ["Home shortcuts stay stacked on narrow phones", (() => {
+    const rules = [...referenceHomeStyles.matchAll(/\.ah-reference-home \.grid\.home-shortcuts\s*\{([^}]*)\}/g)];
+    const lastRule = rules.at(-1)?.[1] ?? "";
+    return /grid-template-columns:\s*minmax\(0,\s*1fr\)/.test(lastRule);
+  })()],
+  ["Home shortcut tablet expansion remains a deliberate override", /\.ah-reference-home \.grid\.home-shortcuts\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)\s*!important/i.test(tabletStyles)],
   ["final shared layout stylesheet is imported after legacy and tablet styles", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./tablet-layout.css";')],
   ["shared layout prevents horizontal viewport drift without creating a scroll container", /\.app\s*\{[^}]*overflow-x:\s*clip/i.test(layoutFinishStyles) && /\.app\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
   ["BDSM persona selector wraps its labels on every viewport", /className="character-segment wrap"\s+role="group"\s+aria-label=\{t\("BDSM-profielnaam",\s*"BDSM profile name"\)\}/.test(characterStudioSource)],
