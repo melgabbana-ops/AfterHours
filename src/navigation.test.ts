@@ -74,6 +74,13 @@ describe("shouldShowTeaser", () => {
     expect(shouldShowTeaser("?screen=radio")).toBe(true);
   });
 
+  it("provides an obvious public landing action that opens the app preview", () => {
+    expect(mainSource).toContain('className="teaser-enter"');
+    expect(mainSource).toContain('url.searchParams.set("enter", "1")');
+    expect(mainSource).toContain('t("BEKIJK DE APP-PREVIEW","OPEN THE APP PREVIEW")');
+    expect(shouldShowTeaser("?enter=1")).toBe(false);
+  });
+
   it("keeps the deliberate internal app-entry switch available for development", () => {
     expect(shouldShowTeaser("?enter=1")).toBe(false);
     expect(shouldShowTeaser("?enter=1&screen=profile")).toBe(false);
