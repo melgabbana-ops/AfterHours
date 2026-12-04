@@ -112,6 +112,15 @@ describe("shouldShowMaintenancePreview", () => {
 });
 
 
+describe("home dashboard presentation", () => {
+  it("does not render a construction overlay over the profile hero", () => {
+    expect(mainSource).not.toContain('className="home-construction-notice"');
+    expect(mainSource).not.toContain('UNDER CONSTRUCTION');
+    expect(mainSource).toContain('className="hero home-hero"');
+    expect(mainSource).toContain('state.profile.displayName||"Mistress"');
+  });
+});
+
 describe("Kink Personality Test discovery", () => {
   it("provides a direct home-menu shortcut to the existing profile test", () => {
     expect(mainSource).toContain('t("Kink persoonlijkheidstest","Kink personality test")');
