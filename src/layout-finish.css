@@ -351,3 +351,227 @@
   font-size: 11px !important;
   line-height: 1.5 !important;
 }
+
+
+/* THE DECK and the cinematic modules: one centered content rail, compact rhythm,
+   and predictable alignment instead of scattered margins and empty columns. */
+.app .prompt-library {
+  width: min(820px, 100%);
+  max-width: 820px;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+}
+.app .prompt-library .prompt-hero {
+  display: grid;
+  justify-items: center;
+  text-align: center;
+  padding: 24px clamp(14px, 3vw, 24px) 14px;
+}
+.app .prompt-library .prompt-hero > p {
+  max-width: 56ch;
+  margin: 0 auto;
+}
+.app .prompt-library .prompt-filters {
+  width: 100%;
+  justify-content: center;
+  align-items: center;
+  margin: 14px auto 0;
+  gap: 8px;
+}
+.app .prompt-library .dom-picker {
+  width: min(680px, 100%);
+  margin: 16px auto;
+  text-align: center;
+  justify-items: center;
+}
+.app .prompt-library .dom-picker > div {
+  grid-column: 1 / -1;
+  max-width: 58ch;
+  margin-inline: auto;
+}
+.app .prompt-library .dom-picker > button {
+  min-width: 0;
+  width: 100%;
+  justify-content: center;
+}
+.app .prompt-library > .prompt-card,
+.app .prompt-library .experience-play {
+  width: min(680px, calc(100% - 24px));
+  max-width: 680px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+.app .prompt-library .prompt-card-top {
+  justify-content: center;
+  flex-wrap: wrap;
+  text-align: center;
+}
+.app .prompt-library .prompt-glyph {
+  margin: 14px auto;
+}
+.app .prompt-library .prompt-consent {
+  max-width: 62ch;
+  margin: 16px auto;
+  text-align: center;
+  line-height: 1.55;
+}
+.app .prompt-library .prompt-actions {
+  justify-content: center;
+  align-items: stretch;
+}
+.app .prompt-library .prompt-count {
+  justify-content: center;
+  flex-wrap: wrap;
+  text-align: center;
+  padding: 12px 8px;
+}
+.app .prompt-library .prompt-back {
+  align-self: center;
+  margin: 10px auto;
+}
+.app .prompt-library .experience-intro,
+.app .prompt-library .session-mode-section-heading {
+  width: min(680px, 100%);
+  margin: 20px auto 14px;
+  text-align: center;
+}
+.app .prompt-library .experience-intro p,
+.app .prompt-library .session-mode-section-heading p {
+  margin-inline: auto;
+  max-width: 58ch;
+}
+.app .prompt-library .experience-grid {
+  width: 100%;
+  margin-inline: auto;
+  align-items: stretch;
+}
+.app .prompt-library .experience-card {
+  min-height: 0;
+  height: 100%;
+}
+.app .missions-screen,
+.app .daily-screen {
+  width: min(900px, 100%);
+  margin-inline: auto;
+}
+.app .missions-hero,
+.app .daily-heading {
+  text-align: center;
+}
+.app .missions-hero > p,
+.app .daily-heading > p {
+  margin-inline: auto;
+}
+.app .missions-progress {
+  width: min(620px, 100%);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+.app .mission-tabs,
+.app .mission-list {
+  width: min(760px, calc(100% - 28px));
+  margin-inline: auto;
+  padding-inline: 0;
+  box-sizing: border-box;
+}
+.app .mission-tabs button {
+  align-items: center;
+  text-align: center;
+}
+.app .mission-card {
+  align-items: center;
+}
+.app .mission-copy {
+  text-align: left;
+}
+.app .mission-safety-note {
+  width: min(760px, calc(100% - 28px));
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+.app .cw-world {
+  width: min(900px, 100%);
+  max-width: 900px;
+  margin-inline: auto;
+}
+.app .cw-hero {
+  padding-top: 22px;
+  padding-bottom: 18px;
+}
+.app .cw-hero p,
+.app .cw-section-heading p,
+.app .cw-form-panel > p {
+  margin-inline: auto;
+  text-align: center;
+}
+.app .cw-section {
+  padding: 12px 0 8px;
+}
+.app .cw-section-heading {
+  max-width: 680px;
+  margin: 0 auto 12px;
+  text-align: center;
+}
+.app .cw-section-heading h2 {
+  justify-content: center;
+}
+.app .cw-section .cw-panel,
+.app .cw-section .cw-form-panel {
+  width: min(720px, 100%);
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+.app .cw-section .cw-actions {
+  justify-content: center;
+}
+.app .cw-section .cw-milestones {
+  width: min(620px, 100%);
+  margin-inline: auto;
+}
+@media (max-width: 560px) {
+  .app .prompt-library .prompt-hero {
+    padding-top: 18px;
+    padding-bottom: 10px;
+  }
+  .app .prompt-library .prompt-filters {
+    margin-top: 10px;
+    gap: 6px;
+  }
+  .app .prompt-library .dom-picker {
+    margin-block: 12px;
+  }
+  .app .prompt-library > .prompt-card,
+  .app .prompt-library .experience-play {
+    width: calc(100% - 8px);
+    padding: 18px 14px;
+  }
+  .app .prompt-library .prompt-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app .prompt-library .prompt-actions button {
+    min-width: 0;
+    width: 100%;
+  }
+  .app .prompt-library .prompt-count {
+    gap: 8px 14px;
+  }
+  .app .missions-screen,
+  .app .daily-screen {
+    padding-top: 8px;
+  }
+  .app .missions-hero,
+  .app .daily-heading {
+    padding-top: 18px;
+  }
+  .app .cw-hero {
+    padding-top: 14px;
+    padding-bottom: 12px;
+  }
+  .app .cw-section {
+    padding-top: 8px;
+  }
+}
