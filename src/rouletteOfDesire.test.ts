@@ -23,7 +23,7 @@ describe("Roulette of Desire", () => {
 
   it("clamps invalid random values safely", () => {
     expect(pickRoulettePrompt(null, () => -1).id).toBe(ROULETTE_OF_DESIRE[0].id);
-    expect(pickRoulettePrompt(null, () => 2).id).toBe(ROULETTE_OF_DESIRE.at(-1)?.id);
+    expect(pickRoulettePrompt(null, () => 2).id).toBe(ROULETTE_OF_DESIRE[ROULETTE_OF_DESIRE.length - 1].id);
     expect(pickRoulettePrompt(null, () => Number.NaN).id).toBe(ROULETTE_OF_DESIRE[0].id);
   });
 });
