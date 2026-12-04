@@ -76,6 +76,12 @@ describe("AFTER HOURS screen-specific artwork", () => {
     expect(oracle).not.toContain("reference-radio.svg");
   });
 
+  it("keeps Home introduction and navigation labels readable", () => {
+    expect(css).toContain(".ah-reference-home .home-intro");
+    expect(css).toContain(".ah-reference-home .home-shortcuts .tile span");
+    expect(css).toContain("font-size: 14px !important;");
+  });
+
   it("keeps Aftercare guidance and choices readable", () => {
     expect(css).toContain(".aftercare-screen .aftercare-options button span");
     expect(css).toContain(".aftercare-screen .aftercare-note");
