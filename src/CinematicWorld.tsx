@@ -18,6 +18,7 @@ import DominionRoleSuggestions from "./DominionRoleSuggestions";
 import DirectorSceneStepsEditor from "./DirectorSceneStepsEditor";
 import { isRitualDeckVisible, shouldRevealRitualDraw } from "./ritualDeckAccess";
 import { getRitualCustomCards, getRitualDrawHistory } from "./ritualDeckHistory";
+import { pickRoulettePrompt, type RoulettePrompt } from "./rouletteOfDesire";
 import { isInvitationOwnerAttemptCurrent } from "./invitationOwnerAttempt";
 import { isInvitationAcceptanceAttemptCurrent } from "./invitationAcceptanceAttempt";
 import { buildInvitationDraftUrl, consumeInvitationTokenFromUrl } from "./invitationUrl";
@@ -491,11 +492,13 @@ export default function CinematicWorld({
     "I invite you to explore something new together. Only if it feels right to you. We will discuss boundaries, signals and aftercare first."
   ));
   const [currentCard, setCurrentCard] = useState<{ title: string; text: string; id: string } | null>(null);
+  const [roulettePrompt, setRoulettePrompt] = useState<RoulettePrompt | null>(null);
   const [customCardTitle, setCustomCardTitle] = useState("");
   const [customCardText, setCustomCardText] = useState("");
 
   useLayoutEffect(() => {
     setCurrentCard(null);
+    setRoulettePrompt(null);
     setCustomCardTitle("");
     setCustomCardText("");
   }, [remoteProfileId]);
@@ -2222,6 +2225,46 @@ export default function CinematicWorld({
   }
 
 
+  async function spinRouletteOfDesire() {
+    const ownerId = remoteProfileId;
+    if (!ownerId || !isRitualDeckVisible(ownerId, ritualDeckLoadedFor) || busy) return;
+    const prompt = pickRoulettePrompt(roulettePrompt?.id ?? null);
+    const attempt: WorldOwnerAttempt = { ownerId, generation: worldOwnerGenerationRef.current };
+    const isOwnerCurrent = () => isWorldOwnerAttemptCurrent(
+      attempt,
+      startContextRef.current.remoteProfileId,
+      worldOwnerGenerationRef.current
+    );
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      await persist("ritual", "draw:" + crypto.randomUUID(), {
+        cardId: "roulette:" + prompt.id,
+        title: t("Roulette of Desire · " + prompt.category, "Roulette of Desire · " + prompt.categoryEn),
+        text: language === "nl" ? prompt.nl : prompt.en,
+        kind: "roulette",
+        drawnAt: new Date().toISOString()
+      }, "ritual-keeper");
+      if (!shouldRevealRitualDraw(isOwnerCurrent(), true)) return;
+      setRoulettePrompt(prompt);
+    } catch (cause) {
+      if (isOwnerCurrent()) setError(cause instanceof Error ? cause.message : t("De roulette-uitkomst kon niet privé worden opgeslagen.", "The roulette result could not be saved privately."));
+    } finally {
+      if (isOwnerCurrent()) setBusy(false);
+    }
+  }
+
+  function passRoulettePrompt() {
+    setRoulettePrompt(null);
+    setMessage(t("Beurt overgeslagen. Geen punten, straf of uitleg nodig.", "Turn skipped. No points, penalty, or explanation needed."));
+  }
+
+  function stopRoulette() {
+    setRoulettePrompt(null);
+    setMessage(t("Roulette gestopt. Je hoeft niets af te maken.", "Roulette stopped. You do not have to finish anything."));
+  }
+
   async function removeRitualRecord(key: string) {
     const ownerId = remoteProfileId;
     const isDraw = key.startsWith("draw:");
@@ -2752,6 +2795,27 @@ export default function CinematicWorld({
         <section id="cw-active-panel" role="tabpanel" aria-labelledby={`cw-tab-${tab}`} tabIndex={0} className="cw-section cw-section--deck">
           <div className="cw-section-heading"><span className="cw-kicker">CONTENT THAT GROWS WITH YOU</span><h2><Star /> The Ritual Deck</h2><p>{t("Reflectiekaarten voor verbinding, grenzen en aftercare. Voeg je eigen kaarten toe; iedere trekking wordt in je privégeschiedenis bewaard.", "Reflection cards for connection, boundaries and aftercare. Add your own cards; every draw is saved to your private history.")}</p></div>
           <div className="cw-ritual-card" aria-live="polite" aria-atomic="true">{visibleCurrentCard ? <><span className="cw-kicker">{t("JOUW KAART", "YOUR CARD")}</span><strong>{visibleCurrentCard.title}</strong><p>{visibleCurrentCard.text}</p></> : <><span className="cw-kicker">THE RITUAL DECK</span><p>{t("Trek een kaart om een nieuw gesprek te openen.", "Draw a card to open a new conversation.")}</p></>}<button type="button" className="cw-primary" onClick={() => void drawRitualCard()} disabled={busy || !remoteProfileId || !ritualDeckVisible}><Sparkles size={15} />{t("Trek een kaart", "Draw a card")}</button></div>
+          <div className="cw-form-panel cw-roulette-panel">
+            <div className="cw-section-heading"><span className="cw-kicker">A GAME OF CHOICE</span><h3><Sparkles /> Roulette of Desire</h3><p>{t("Laat een vraag of fantasieprompt verschijnen. Het is een uitnodiging tot gesprek, nooit een opdracht. Alles blijft vrijwillig.", "Reveal a question or fantasy prompt. It is an invitation to talk, never an instruction. Everything stays voluntary.")}</p></div>
+            <div className="cw-roulette-result" aria-live="polite" aria-atomic="true">
+              {roulettePrompt ? (
+                <>
+                  <span className="cw-kicker">{language === "nl" ? roulettePrompt.category : roulettePrompt.categoryEn}</span>
+                  <strong>{language === "nl" ? roulettePrompt.title : roulettePrompt.titleEn}</strong>
+                  <p>{language === "nl" ? roulettePrompt.nl : roulettePrompt.en}</p>
+                </>
+              ) : (
+                <p>{t("De roulette staat stil. Draai wanneer jullie er allebei zin in hebben.", "The roulette is waiting. Spin when you both feel like it.")}</p>
+              )}
+            </div>
+            <div className="cw-card-actions">
+              <button type="button" className="cw-primary" onClick={() => void spinRouletteOfDesire()} disabled={busy || !remoteProfileId || !ritualDeckVisible}><Sparkles size={15} />{t("Draai de roulette", "Spin the roulette")}</button>
+              <button type="button" onClick={passRoulettePrompt} disabled={!roulettePrompt || busy}>{t("PASS · Sla over", "PASS · Skip")}</button>
+              <button type="button" className="cw-danger" onClick={stopRoulette} disabled={!roulettePrompt || busy}>{t("STOP · Sluit roulette", "STOP · End roulette")}</button>
+            </div>
+            <p className="cw-privacy-note">{t("Je mag altijd passen of stoppen. Een uitkomst is geen toestemming. Bespreek grenzen opnieuw voordat jullie iets anders doen.", "You can always pass or stop. A result is not consent. Revisit boundaries before doing anything else.")}</p>
+            <button type="button" className="cw-text-button" onClick={onOpenSafetyPlan}><ShieldCheck size={14} />{t("Open veiligheidsplan", "Open safety plan")}</button>
+          </div>
           <div className="cw-form-panel">
             <h3>{t("Maak je eigen kaart", "Create your own card")}</h3>
             <label>{t("Kaarttitel", "Card title")}<input value={customCardTitle} onChange={(event) => setCustomCardTitle(event.target.value)} maxLength={90} /></label>
