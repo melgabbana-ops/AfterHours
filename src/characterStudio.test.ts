@@ -69,6 +69,7 @@ describe("Character Studio appearance", () => {
     expect(CHARACTER_PERSONAS.map((persona) => persona.id)).toEqual([
       "dominant", "submissive", "switch", "brat", "devotee", "ritualist", "sensualist",
       "mistress", "master", "domme", "pet", "rope_muse", "primal", "service_sub",
+      "brat_tamer", "rigger", "rope_bunny", "sadist", "masochist", "pet_handler",
     ]);
     for (const persona of CHARACTER_PERSONAS) {
       expect(getCharacterPersonaLabel(persona.id, "nl")).toBe(persona.nl);
