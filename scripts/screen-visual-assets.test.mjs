@@ -7,6 +7,7 @@ const css = [
   "src/approved-cinematic.css",
   "src/reference-home.css",
   "src/reference-pages.css",
+  "src/layout-finish.css",
 ].map((path) => readFileSync(resolve(root, path), "utf8")).join("\n");
 const serviceWorker = readFileSync(resolve(root, "public/sw.js"), "utf8");
 const insightsSource = readFileSync(resolve(root, "src/Insights.tsx"), "utf8");
@@ -73,6 +74,13 @@ describe("AFTER HOURS screen-specific artwork", () => {
     expect(horoscope).not.toContain("reference-profile.svg");
     expect(oracle).toContain("/AfterHours/visuals/reference-profile.svg");
     expect(oracle).not.toContain("reference-radio.svg");
+  });
+
+  it("keeps consent instructions and safety text readable on mobile", () => {
+    expect(css).toContain(".consent-screen .consent-check {");
+    expect(css).toContain("font-size: 13px;");
+    expect(css).toContain(".consent-screen .consent-safety-note {");
+    expect(css).toContain("font-size: 12px;");
   });
 
   it("switches the Insights backdrop with the selected tab", () => {
