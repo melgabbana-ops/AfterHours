@@ -209,8 +209,6 @@
   line-height: 1.6;
   text-align: center;
 }
-to { transform: translateX(175%); }
-}
 @media(max-width:620px) {
   .teaser-development-note { margin-top: 22px; font-size: 9px; }
   .teaser-coming-soon-label { font-size: 7px; gap: 7px; }
