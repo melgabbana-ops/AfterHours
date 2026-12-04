@@ -9,6 +9,7 @@
 - The base stylesheet, approved cinematic layer, reference page layer and tablet layer all contain broad selectors and overlapping responsive rules. This makes the final appearance difficult to reason about and creates a high regression risk when one screen is adjusted.
 - The app already has dedicated screens for Home, Game Selection, Consent, Experience, Aftercare, Profile, Insights, Radio, Safety, Settings, Administration and the Cinematic World. These should be treated as distinct compositions, not forced into one generic card template.
 - The existing mobile guard checks many useful structural requirements, but it does not render screenshots or prove that every route is visually coherent on a real iPhone.
+- The tablet navigation safe-area padding had the left and right insets assigned to the opposite sides. This was corrected on the feature branch, and a regression guard now checks the physical side mapping.
 
 ## Visual direction that remains locked
 
