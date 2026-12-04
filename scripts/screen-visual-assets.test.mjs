@@ -186,6 +186,16 @@ describe("AFTER HOURS screen-specific artwork", () => {
     }
   });
 
+  it("offers complete translated fetish-themed guided experiences", () => {
+    for (const id of ["brat-playbook", "velvet-protocol", "sensory-atelier"]) {
+      expect(promptLibrarySource).toContain(`id:"${id}"`);
+      expect(promptLibrarySource).toContain(`"${id}": { description:`);
+    }
+    expect(promptLibrarySource).toContain("The Brat's Playbook");
+    expect(promptLibrarySource).toContain("The Velvet Protocol");
+    expect(promptLibrarySource).toContain("The Sensory Atelier");
+  });
+
   it("keeps The Deck, missions and cinematic modules centered with compact spacing", () => {
     expect(css).toContain(".app .prompt-library .prompt-hero");
     expect(css).toContain(".app .prompt-library .prompt-filters");
