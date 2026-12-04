@@ -64,7 +64,7 @@ const HAIR_STYLES = [
   { id: "short", nl: "Kort", en: "Short" }, { id: "curls", nl: "Krullen", en: "Curls" },
 ];
 
-const PERSONA_AVATAR_PRESETS: Record<CharacterPersona, Partial<CharacterLook>> = {
+export const PERSONA_AVATAR_PRESETS: Record<CharacterPersona, Partial<CharacterLook>> = {
   dominant: { gender: "female", faceShape: "angular", skin: "#B97855", hair: "#21151B", hairStyle: "sleek", outfit: "#100e0a", mask: false, accessory: "earring" },
   submissive: { gender: "male", faceShape: "oval", skin: "#784833", hair: "#4A2B22", hairStyle: "short", outfit: "#241b11", mask: false, accessory: "crescent" },
   switch: { gender: "female", faceShape: "heart", skin: "#DCA889", hair: "#793B2B", hairStyle: "curls", outfit: "#100e0a", mask: false, accessory: "sigil" },
