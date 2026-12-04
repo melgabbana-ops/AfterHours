@@ -59,7 +59,7 @@ describe("AFTER HOURS screen-specific artwork", () => {
   it("uses the approved Home portrait with a bundled artwork fallback", () => {
     expect(mainSource).toContain('className="hero home-hero"');
     expect(css).toContain('url("/AfterHours/visuals/reference-home.svg")');
-    expect(css).toContain("bc8725cb-2e53-4c72-8cc0-e953ea8894ad.png");
+    expect(css).not.toMatch(/url\\(\\s*["\']?https?:\\/\\//i);
     expect(teaserSource).toContain("visuals/reference-home.svg");
     expect(onboardingSource).toContain("visuals/reference-home.svg");
   });
