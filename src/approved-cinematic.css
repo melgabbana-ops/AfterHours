@@ -1939,3 +1939,18 @@ body{color:var(--ah-ivory)!important}
 }
 
 
+/* Aftercare choice controls: clear selected/focus states without introducing new palette colors. */
+.aftercare-options button{
+ display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ gap:8px!important;padding:14px 10px!important;text-align:center!important;
+ transition:border-color .18s ease,background .18s ease,box-shadow .18s ease!important;
+}
+.aftercare-options button>svg{width:24px!important;height:24px!important;color:#e5c58d!important;stroke-width:1.6!important}
+.aftercare-options button span{font-size:10px!important;line-height:1.5!important;color:#c9bba5!important}
+.aftercare-options button[aria-pressed="true"]{
+ border-color:#f3d49a!important;
+ background:linear-gradient(145deg,rgba(74,51,25,.96),rgba(12,9,6,.98))!important;
+ box-shadow:inset 0 0 0 1px rgba(243,212,154,.2),0 0 20px rgba(215,168,79,.12)!important;
+}
+.aftercare-options button:focus-visible{outline:2px solid #f3d49a!important;outline-offset:3px!important}
+@media(prefers-reduced-motion:reduce){.aftercare-options button{transition:none!important}}
