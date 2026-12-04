@@ -630,3 +630,488 @@
     padding: 18px 14px;
   }
 }
+
+
+/* Screen cohesion pass: Missions, Daily Rituals, profile and primary navigation. */
+.app .missions-screen,
+.app .daily-screen,
+.app .ah-profile-screen {
+  width: min(900px, 100%);
+  max-width: 900px;
+  margin-inline: auto;
+  padding-inline: clamp(14px, 3vw, 28px);
+}
+
+.app .missions-hero,
+.app .daily-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 0;
+}
+
+.app .missions-hero > .back,
+.app .daily-heading > .back {
+  align-self: flex-start;
+  margin: 0 0 18px;
+}
+
+.app .missions-hero h1,
+.app .daily-heading h1 {
+  max-width: 18ch;
+  margin-inline: auto;
+  text-wrap: balance;
+}
+
+.app .missions-hero > p,
+.app .daily-heading > p {
+  width: min(100%, 58ch);
+  line-height: 1.65;
+  text-wrap: pretty;
+}
+
+.app .missions-progress,
+.app .daily-streak,
+.app .daily-ritual-card,
+.app .daily-next-steps {
+  width: min(680px, 100%);
+  max-width: 680px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+.app .missions-progress {
+  padding: clamp(14px, 2.5vw, 20px);
+}
+
+.app .mission-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.app .mission-tabs button {
+  min-width: 0;
+  min-height: 58px;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  overflow-wrap: anywhere;
+}
+
+.app .mission-tabs button small {
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.app .mission-category-subtitle {
+  width: min(680px, 100%);
+  margin: 12px auto 16px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+.app .mission-sync-message,
+.app .mission-sync-retry {
+  width: min(680px, 100%);
+  margin: 10px auto;
+  box-sizing: border-box;
+}
+
+.app .mission-list {
+  display: grid;
+  gap: 12px;
+}
+
+.app .mission-card {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr);
+  align-items: start;
+  gap: 14px;
+  padding: clamp(14px, 2.5vw, 20px);
+  border-radius: 14px;
+  box-sizing: border-box;
+}
+
+.app .mission-icon {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.app .mission-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.app .mission-card-meta,
+.app .mission-card-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+}
+
+.app .mission-copy h2,
+.app .mission-copy p {
+  margin: 0;
+}
+
+.app .mission-copy h2 {
+  font-size: clamp(17px, 2vw, 20px);
+  line-height: 1.3;
+  text-wrap: balance;
+}
+
+.app .mission-copy > p {
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--ah-muted);
+}
+
+.app .mission-card-footer button,
+.app .mission-complete {
+  min-height: 44px;
+  padding: 10px 12px;
+  line-height: 1.35;
+  white-space: normal;
+}
+
+.app .mission-complete {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.app .mission-safety-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  line-height: 1.6;
+}
+
+.app .mission-safety-note p {
+  margin: 0;
+}
+
+.app .daily-streak {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 16px 18px;
+}
+
+.app .daily-streak > p {
+  grid-column: 1 / -1;
+  margin: 0;
+  line-height: 1.55;
+}
+
+.app .daily-ritual-card {
+  margin-top: 14px;
+  padding: clamp(18px, 3vw, 28px);
+  text-align: center;
+}
+
+.app .daily-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app .daily-glyph {
+  display: block;
+  margin: 14px auto 8px;
+}
+
+.app .daily-ritual-card h2 {
+  margin: 0 auto 12px;
+  max-width: 22ch;
+  text-wrap: balance;
+}
+
+.app .daily-prompt {
+  max-width: 56ch;
+  margin: 0 auto 18px;
+  font-size: 14px;
+  line-height: 1.7;
+  text-wrap: pretty;
+}
+
+.app .daily-practice {
+  width: min(100%, 560px);
+  margin: 0 auto 18px;
+  padding: 16px;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.app .daily-practice p {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.app .daily-complete {
+  width: min(100%, 420px);
+  min-height: 48px;
+  margin-inline: auto;
+  justify-content: center;
+  white-space: normal;
+}
+
+.app .daily-message,
+.app .daily-footnote {
+  width: min(100%, 58ch);
+  margin: 12px auto 0;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.app .daily-next-steps {
+  display: grid;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.app .daily-next-steps h3 {
+  margin: 0 0 2px;
+  text-align: center;
+}
+
+.app .daily-next-steps > button {
+  width: 100%;
+  min-width: 0;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+  text-align: left;
+}
+
+.app .daily-next-steps > button > span:first-child {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.app .daily-next-steps > button small {
+  line-height: 1.45;
+}
+
+.app .ah-profile-screen .profile {
+  width: min(760px, 100%);
+  margin-inline: auto;
+  padding: clamp(24px, 4vw, 42px) 0;
+}
+
+.app .ah-profile-screen .profile > :where(.character-studio, .kink-personality-test, .mood-history, .avatar-picker, .media-vault, .name-editor, .rank-ladder, .history, .badge-showcase) {
+  width: min(100%, 680px);
+  max-width: 680px;
+  margin-inline: auto;
+  box-sizing: border-box;
+}
+
+.app .ah-profile-screen .profile > .avatar,
+.app .ah-profile-screen .profile > .eyebrow,
+.app .ah-profile-screen .profile > h2,
+.app .ah-profile-screen .profile > p,
+.app .ah-profile-screen .profile > .profile-rank,
+.app .ah-profile-screen .profile > .xp,
+.app .ah-profile-screen .profile > .xp-label,
+.app .ah-profile-screen .profile > .stats {
+  margin-inline: auto;
+}
+
+.app .ah-profile-screen .avatar-picker,
+.app .ah-profile-screen .name-editor,
+.app .ah-profile-screen .history {
+  margin-top: 20px;
+}
+
+.app .ah-profile-screen .avatar-options {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.app .ah-profile-screen .avatar-options button {
+  min-width: 0;
+  padding: 10px 6px;
+  overflow-wrap: anywhere;
+}
+
+.app .ah-profile-screen .name-editor > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.app .ah-profile-screen .name-editor input {
+  flex: 1 1 auto;
+  width: 1%;
+  min-width: 0;
+}
+
+.app .ah-profile-screen .history-row {
+  min-width: 0;
+  gap: 10px;
+}
+
+.app .ah-profile-screen .stats {
+  width: min(100%, 460px);
+  flex-wrap: wrap;
+  gap: clamp(18px, 5vw, 54px);
+}
+
+.app > nav {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.app > nav button {
+  width: auto;
+  min-width: 0;
+  min-height: 48px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  font-size: 9px;
+  line-height: 1.2;
+}
+
+.app > nav button svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.app > nav button span {
+  max-width: 100%;
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+@media (min-width: 900px) {
+  .app > nav {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+  }
+  .app > nav button {
+    width: auto;
+  }
+}
+
+@media (max-width: 520px) {
+  .app .mission-tabs,
+  .app .mission-list,
+  .app .mission-safety-note {
+    width: 100%;
+  }
+  .app .mission-tabs {
+    gap: 6px;
+  }
+  .app .mission-tabs button {
+    min-height: 62px;
+    padding: 8px 5px;
+    font-size: 11px;
+  }
+  .app .mission-tabs button small {
+    font-size: 9px;
+  }
+  .app .mission-card {
+    grid-template-columns: 32px minmax(0, 1fr);
+    gap: 10px;
+    padding: 14px 12px;
+  }
+  .app .mission-icon {
+    width: 32px;
+    height: 32px;
+  }
+  .app .mission-card-footer {
+    align-items: stretch;
+  }
+  .app .mission-card-footer button {
+    width: 100%;
+  }
+  .app .daily-streak {
+    padding: 14px;
+  }
+  .app .daily-next-steps > button {
+    padding: 11px 12px;
+  }
+  .app .ah-profile-screen .avatar-options {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .app > nav {
+    padding-left: max(8px, env(safe-area-inset-left, 0px));
+    padding-right: max(8px, env(safe-area-inset-right, 0px));
+  }
+}
+
+@media (max-width: 360px) {
+  .app .missions-screen,
+  .app .daily-screen,
+  .app .ah-profile-screen {
+    padding-inline: 12px;
+  }
+  .app .mission-tabs {
+    gap: 4px;
+  }
+  .app .mission-tabs button {
+    font-size: 10px;
+    padding-inline: 3px;
+  }
+  .app .mission-tabs button small {
+    font-size: 8px;
+  }
+  .app .mission-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app .mission-icon {
+    display: none;
+  }
+  .app .ah-profile-screen .name-editor > div {
+    flex-wrap: wrap;
+  }
+  .app .ah-profile-screen .name-editor button {
+    flex: 0 0 auto;
+  }
+}
+
+@media (min-width: 900px) {
+  .app > nav {
+    width: min(440px, calc(100vw - 48px));
+    left: 50%;
+    right: auto;
+    bottom: 24px;
+    transform: translateX(-50%);
+  }
+}
