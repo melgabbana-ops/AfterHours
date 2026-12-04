@@ -88,7 +88,7 @@
 
   .app > nav {
     height: calc(82px + env(safe-area-inset-bottom, 0px)) !important;
-    padding: 0 max(18px, env(safe-area-inset-left, 0px)) env(safe-area-inset-bottom, 0px) max(18px, env(safe-area-inset-right, 0px)) !important;
+    padding: 0 max(18px, env(safe-area-inset-right, 0px)) env(safe-area-inset-bottom, 0px) max(18px, env(safe-area-inset-left, 0px)) !important;
     gap: clamp(12px, 2vw, 30px) !important;
     align-items: center !important;
   }
