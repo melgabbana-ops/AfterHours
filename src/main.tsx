@@ -129,8 +129,8 @@ class AppErrorBoundary extends React.Component<React.PropsWithChildren, {hasErro
    remoteStopStatus:remoteAvailable?"pending":"local-only",
    remoteStopError:"",
   });
-  // The local STOP is committed first. Try server revocation even if browser
-  // storage failed, so an error-boundary STOP still reaches the account server.
+  // Local STOP is always committed first. Remote revocation is attempted only
+  // when the pre-STOP snapshot proves an account-owned remote session exists.
   if(!remoteAvailable||!remoteContext)return;
   void revokeRemoteConsent(remoteContext.session.id,now).then(error=>{
    this.setState({remoteStopStatus:error?"failed":"confirmed",remoteStopError:error??""});
