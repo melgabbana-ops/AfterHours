@@ -3,10 +3,6 @@
    layer, not a replacement for the individual screen compositions. */
 
 :root {
-  --ah-layout-content: 760px;
-  --ah-layout-gutter: clamp(16px, 3.8vw, 28px);
-  --ah-layout-bottom-clearance: 132px;
-  --ah-layout-radius: 8px;
   --ah-layout-focus: #f3d49a;
 }
 
