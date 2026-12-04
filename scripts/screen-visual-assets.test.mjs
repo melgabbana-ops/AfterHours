@@ -76,6 +76,12 @@ describe("AFTER HOURS screen-specific artwork", () => {
     expect(oracle).not.toContain("reference-radio.svg");
   });
 
+  it("shows a truthful Experience Engine status before a session starts", () => {
+    expect(mainSource).toContain('state.session.status==="paused"?t("SESSIE GEPAUZEERD","SESSION PAUSED")');
+    expect(mainSource).toContain('t("KLAAR OM TE STARTEN","READY TO START")');
+    expect(mainSource).not.toContain('SESSIE GESTOPT / PAUZE');
+  });
+
   it("keeps Game Selection descriptions readable", () => {
     expect(css).toContain(".game-select-screen .experience-choice > small");
     expect(css).toContain("font-size: 13px !important;");
