@@ -1,0 +1,82 @@
+/* AFTER HOURS · final shared layout contract
+   Loaded after the legacy and screen-specific stylesheets. This is a containment
+   layer, not a replacement for the individual screen compositions. */
+
+:root {
+  --ah-layout-content: 760px;
+  --ah-layout-gutter: clamp(16px, 3.8vw, 28px);
+  --ah-layout-bottom-clearance: 132px;
+  --ah-layout-radius: 8px;
+  --ah-layout-focus: #f3d49a;
+}
+
+/* Keep every primary route inside one predictable, mobile-first content frame. */
+.app > main:not(.ah-reference-home) {
+  width: min(100%, var(--ah-layout-content));
+  max-width: var(--ah-layout-content);
+  min-width: 0;
+  margin-inline: auto;
+  padding-inline: var(--ah-layout-gutter);
+  padding-top: clamp(22px, 4vw, 36px);
+  padding-bottom: calc(var(--ah-layout-bottom-clearance) + env(safe-area-inset-bottom, 0px));
+}
+
+.app > main:not(.ah-reference-home) :where(section, article, form, fieldset, details, .grid, .game-select-grid) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app :where(input, textarea, select, button, img, video, canvas) {
+  max-width: 100%;
+}
+
+.app :where(input, textarea, select) {
+  min-width: 0;
+}
+
+.app :where(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--ah-layout-focus);
+  outline-offset: 3px;
+}
+
+.app > nav {
+  padding-left: max(10px, env(safe-area-inset-left, 0px));
+  padding-right: max(10px, env(safe-area-inset-right, 0px));
+}
+
+@media (max-width: 520px) {
+  .app > main:not(.ah-reference-home) {
+    --ah-layout-gutter: 16px;
+    --ah-layout-bottom-clearance: 142px;
+  }
+
+  .app > main:not(.ah-reference-home) :where(img, video, canvas) {
+    height: auto;
+  }
+}
+
+@media (max-width: 360px) {
+  .app > header {
+    padding-inline: 12px !important;
+  }
+
+  .app > header .brand-nav {
+    width: 124px;
+    min-width: 0;
+  }
+
+  .app > header .brand-nav img {
+    width: 116px;
+  }
+
+  .app > header .header-tools {
+    gap: 4px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app :where(button, a, input, textarea, select) {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
