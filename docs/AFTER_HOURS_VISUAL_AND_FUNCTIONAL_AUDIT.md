@@ -10,7 +10,7 @@
 - Applied a final black/champagne design layer across core screens, cards, controls, focus states and responsive layouts.
 - Updated the AFTER HOURS wordmark, crown emblem and matching PNG iOS/PWA icon artwork using the supplied 512 × 512 source image. The PWA manifest uses a scalable SVG icon declared at 192 × 192 plus the 512 × 512 PNG maskable icon; the mislabeled duplicate PNG was removed.
 - Refined Character Studio with a more mature editorial portrait illustration. Feminine and masculine presentation now have distinct facial contours and details. All original customization controls remain: presentation, skin tone, hair colour/style, outfit, mask, collar/chain detail and accessories. Stored appearance values are normalized against approved options to avoid invalid or malformed local settings. Character appearance is saved locally per profile on the device.
-- Added the supplied Spotify playlist as a branded external action. The app itself does not render Spotify profile metadata or the account avatar.
+- Added the supplied Spotify playlist as an embedded Spotify player inside the AFTER HOURS Radio screen. Playback remains within the app shell; Spotify supplies the stream and may apply its own account, browser and regional playback requirements.
 - Added an original four-note locally synthesized AFTER HOURS notification signature with separate message, check-in and safety variants.
 - Updated Kinky Tarot and Oracle card reveals, branded card faces, corrected localization in three-card spreads and added a staggered reveal animation for the three-card layout.
 - Tightened mobile layouts and safe-area spacing; added cinematic image treatments using the committed AFTER HOURS visual assets.
@@ -27,7 +27,7 @@
 - Oracle: six reflective prompts and random draw.
 - Astrology: date-based zodiac selection and daily reflection.
 - Session experience: consent gate, rounds, timer, pause/stop, check-ins and aftercare are present in the existing app flow.
-- Radio: opens the supplied playlist externally without rendering Spotify account identity inside AFTER HOURS.
+- Radio: embeds the supplied playlist in an in-app Spotify iframe, alongside a local audio player for user-selected files.
 
 ## Verification status
 - GitHub Actions **AFTER HOURS build** and **AFTER HOURS Build Watch** both passed on commit `595bf29526ee6800c10b1d334a9284cde652a53d`, including the Character Studio normalization tests and the corrected PWA icon guard.
@@ -40,7 +40,7 @@
 
 ## Important platform limits
 - Web Audio is unlocked after a user gesture and plays while the app is active. A browser/PWA cannot promise a custom iOS system push-notification sound when the app is suspended. That requires a native notification implementation and platform-specific notification assets.
-- Spotify opens externally rather than embedding the playlist. AFTER HOURS itself does not render profile metadata, but Spotify may still show the playlist owner. Full separation requires a separate AFTER HOURS Spotify account and a playlist owned by that account.
+- Spotify playback is embedded in the Radio screen rather than opened as an external navigation. Spotify's iframe is still a third-party service and may show Spotify-controlled UI or require its own sign-in/availability conditions. AFTER HOURS does not control Spotify account identity or playback entitlements.
 - The app uses the committed AFTER HOURS photo assets in its interface. The uploaded icon artwork is used for app branding, not as a replacement for every in-app photograph.
 - iOS may cache an earlier home-screen icon; reinstalling the PWA may be needed to refresh it.
 
