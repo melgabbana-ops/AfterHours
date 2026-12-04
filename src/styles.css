@@ -5506,3 +5506,16 @@ button,[role="button"],nav a{touch-action:manipulation}
   .teaser-screen .teaser-film-video { filter: saturate(.78) contrast(1.08) brightness(.82); }
 }
 
+
+
+/* Achievement provenance: readable on narrow mobile cards. */
+.badge-tile{flex-wrap:wrap;align-content:flex-start}
+.badge-copy{flex:1 1 0}
+.badge-unlock-meta{display:flex;flex-direction:column;gap:3px;flex:1 0 100%;padding-left:46px;min-width:0}
+.badge-unlock-meta small{color:#c4a66f;font-size:9px;line-height:1.4;overflow-wrap:anywhere}
+.badge-earned-mark{margin-left:auto;flex:none}
+@media(max-width:380px){
+  .badge-showcase{padding:14px}
+  .badge-grid{grid-template-columns:1fr}
+  .badge-unlock-meta{padding-left:46px}
+}
