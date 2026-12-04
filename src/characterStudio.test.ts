@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { CHARACTER_PERSONAS, getCharacterPersonaLabel, normalizeCharacterLook, resolveCharacterLookForProfile } from "./CharacterStudio";
+import { CHARACTER_PERSONAS, PERSONA_AVATAR_PRESETS, getCharacterPersonaLabel, normalizeCharacterLook, resolveCharacterLookForProfile } from "./CharacterStudio";
 
 describe("Character Studio appearance", () => {
   it("uses the active profile look immediately instead of rendering the previous profile after a switch", () => {
@@ -107,6 +107,16 @@ describe("Character Studio appearance", () => {
     });
   });
   
+
+  it("gives every persona a distinct, valid avatar direction", () => {
+    const presets = CHARACTER_PERSONAS.map(({ id }) => PERSONA_AVATAR_PRESETS[id]);
+    expect(presets).toHaveLength(20);
+    expect(presets.every((preset) => preset.faceShape && preset.gender && preset.hairStyle && preset.accessory)).toBe(true);
+    expect(new Set(presets.map((preset) => preset.faceShape)).size).toBeGreaterThanOrEqual(4);
+    expect(new Set(presets.map((preset) => preset.gender))).toEqual(new Set(["female", "male"]));
+    expect(new Set(presets.map((preset) => preset.skin)).size).toBeGreaterThanOrEqual(4);
+  });
+
   it("allows tattoos to be disabled without changing other appearance settings", () => {
     expect(normalizeCharacterLook({ tattoos: false }).tattoos).toBe(false);
   });
