@@ -30,13 +30,11 @@
 - Radio: embeds the supplied playlist in an in-app Spotify iframe, alongside a local audio player for user-selected files.
 
 ## Verification status
-- GitHub Actions **AFTER HOURS build** and **AFTER HOURS Build Watch** both passed on commit `595bf29526ee6800c10b1d334a9284cde652a53d`, including the Character Studio normalization tests and the corrected PWA icon guard.
-- The successful run included a clean dependency audit (0 reported vulnerabilities), reproducible dependency install, Supabase migration ledger check, canonical brand asset check, all 151 unit tests and the production build.
-- Follow-up Character Studio appearance validation tests cover valid options, malformed stored values and rejected CSS-like values.
-- An intermediate build exposed a literal escaped newline in the Tarot spread state declaration. The issue was fixed in `8d5dd9b`; the latest build and test workflows completed successfully.
-- Vercel reports a build-rate-limit / upgrade prompt. GitHub Actions is the independent build and test route; no paid Vercel upgrade, deployment action or production release was initiated.
+- Latest Character Studio feature commit: `7c3590ce42299294981792eb340b8849feab6257`. The test correction commit `a3c7780ee0558341598536d05749337efb17081b` passed the AFTER HOURS build, Build Watch and GitHub Pages deployment workflows.
+- The subsequent feature-matrix documentation update `d8063e42c540f6e997d1b1894e047f5c030738ee` passed the AFTER HOURS build, artifact validation, Build Watch and GitHub Pages deployment. The deploy job completed successfully.
+- Character Studio tests cover profile switching, local appearance normalization, all five selectable face shapes, the 20 persona names, valid avatar presets, and rejection of malformed appearance values. The rendered avatar now varies face contour and facial-feature treatment by face shape.
+- Radio Room source contains an embedded Spotify playlist iframe and a local audio player with playback, track navigation, shuffle, repeat, seek, volume and local-file removal. The local files are not uploaded by this player.
 - No physical iPhone visual test has been performed. A successful browser build does not prove every screen has been visually verified on-device.
-- PR #97 remains a draft on the review branch. Do not merge or publish without explicit approval.
 
 ## Important platform limits
 - Web Audio is unlocked after a user gesture and plays while the app is active. A browser/PWA cannot promise a custom iOS system push-notification sound when the app is suspended. That requires a native notification implementation and platform-specific notification assets.
@@ -44,7 +42,7 @@
 - The app uses the committed AFTER HOURS photo assets in its interface. The uploaded icon artwork is used for app branding, not as a replacement for every in-app photograph.
 - iOS may cache an earlier home-screen icon; reinstalling the PWA may be needed to refresh it.
 
-## Latest logo integration follow-up
-- The approved logo integration is committed on `work/after-hours-experience-polish` at `c0db979b427335adeb952cc9db05f8d03cc1c210`.
-- On that commit, GitHub Actions `AFTER HOURS build` and `AFTER HOURS Build Watch` both completed successfully. The build included the canonical brand asset guard, unit tests and production build.
-- PR #97 remains open as a draft. No merge or production deployment was performed.
+## Current release boundary
+- GitHub Pages is the active public deployment route: `https://melgabbana-ops.github.io/AfterHours/`.
+- No production Supabase migrations were applied as part of the recent Character Studio and documentation updates.
+- No physical-device visual sign-off is claimed. Continue with screen-by-screen review and responsive verification before declaring the full layout finished.
