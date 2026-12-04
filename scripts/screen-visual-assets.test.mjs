@@ -107,6 +107,15 @@ describe("AFTER HOURS screen-specific artwork", () => {
     expect(css).toContain("font-size: 12px;");
   });
 
+  it("keeps Experience Engine pause and emergency stop controls easy to reach", () => {
+    expect(css).toContain(".ah-session-screen .actions button:first-child");
+    expect(css).toContain("min-height: 54px !important;");
+    expect(css).toContain(".ah-session-screen .actions button.stop");
+    expect(css).toContain("min-height: 56px !important;");
+    expect(css).toContain(".ah-session-screen .actions button:focus-visible");
+    expect(mainSource).toContain('className="stop" onClick={()=>stop()}');
+  });
+
   it("switches the Insights backdrop with the selected tab", () => {
     expect(insightsSource).toContain('className="insights" data-tab={tab}');
   });
