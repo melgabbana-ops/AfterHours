@@ -146,3 +146,30 @@
   font-size: 11px !important;
   line-height: 1.5;
 }
+
+/* Aftercare is a reading and recovery screen: keep its guidance legible. */
+.aftercare-screen .aftercare-card > p:not(.mood-save-message):not(.aftercare-status) {
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+}
+
+.aftercare-screen .aftercare-options button strong {
+  font-size: 13px !important;
+  line-height: 1.4;
+}
+
+.aftercare-screen .aftercare-options button span {
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
+.aftercare-screen .aftercare-note {
+  font-size: 13px !important;
+  line-height: 1.6 !important;
+}
+
+.aftercare-screen .aftercare-complete,
+.aftercare-screen .back {
+  font-size: 12px !important;
+  min-height: 48px !important;
+}
