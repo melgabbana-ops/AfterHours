@@ -198,3 +198,29 @@
   line-height: 1.45;
   min-height: 48px;
 }
+
+/* Experience Engine controls: make pause and emergency stop unmistakable and easy to hit. */
+.ah-session-screen .actions button {
+  min-height: 50px !important;
+  padding: 11px 12px !important;
+  font-size: 12px !important;
+  line-height: 1.35 !important;
+  gap: 8px !important;
+}
+
+.ah-session-screen .actions button:first-child {
+  min-height: 54px !important;
+  font-weight: 700 !important;
+}
+
+.ah-session-screen .actions button.stop {
+  min-height: 56px !important;
+  font-size: 12px !important;
+  font-weight: 800 !important;
+  letter-spacing: .14em !important;
+}
+
+.ah-session-screen .actions button:focus-visible {
+  outline: 3px solid #f0d6a4 !important;
+  outline-offset: 3px !important;
+}
