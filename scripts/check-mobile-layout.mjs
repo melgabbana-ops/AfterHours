@@ -22,6 +22,7 @@ const [html, baseStyles, cinematicStyles, meditationStyles, rankStyles, worldAtm
 ]);
 const styles = baseStyles + "\n" + cinematicStyles + "\n" + meditationStyles + "\n" + rankStyles + "\n" + worldAtmosphereStyles + "\n" + worldExperienceStyles + "\n" + referenceHomeStyles + "\n" + referencePagesStyles + "\n" + tabletStyles + "\n" + coldOpenStyles + "\n" + settingsStyles;
 const layoutFinishStyles = await readFile("src/layout-finish.css", "utf8");
+const screenTypes = await readFile("src/types.ts", "utf8");
 
 const localVisualPaths = [...new Set([...styles.matchAll(/url\([^)]*\/visuals\/([^)]*)/g)]
   .map((match) => "public/visuals/" + match[1].replace(/["']/g, "").split(/[?#]/)[0]))];
@@ -78,6 +79,18 @@ const checks = [
   ["shared layout wraps long user-facing labels and copy", /overflow-wrap:\s*anywhere/i.test(layoutFinishStyles)],
   ["shared layout preserves visible keyboard focus", /:focus-visible\s*\{[^}]*outline:\s*2px solid/i.test(layoutFinishStyles)],
   ["shared layout honors reduced motion", layoutFinishStyles.includes("@media (prefers-reduced-motion: reduce)")],
+  ["every declared app screen has a render branch", (() => {
+    const declared = screenTypes.match(/export type Screen\\s*=\\s*([^;]+);/)?.[1] ?? "";
+    const names = [...declared.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+    return names.length > 0 && names.every((name) => mainSource.includes(`screen==="${name}"`));
+  })()],
+  ["every rendered app screen is declared in the Screen type", (() => {
+    const declared = screenTypes.match(/export type Screen\\s*=\\s*([^;]+);/)?.[1] ?? "";
+    const names = new Set([...declared.matchAll(/"([^"]+)"/g)].map((match) => match[1]));
+    const rendered = [...new Set([...mainSource.matchAll(/screen\\s*===\\s*"([^"]+)"/g)].map((match) => match[1]))];
+    return rendered.length > 0 && rendered.every((name) => names.has(name));
+  })()],
+
 
   ["cold-open keeps the age declaration and PAUSE/STOP actions", coldOpenSource.includes("ageConfirmed") && coldOpenSource.includes("cold-open-pause") && coldOpenSource.includes("cold-open-stop")],
   ["cold-open artwork and logo are included in the offline app shell", coldOpenSource.includes("visuals/ah-cinematic-hero.svg") && coldOpenSource.includes("after-hours-brand-logo-transparent.svg") && serviceWorker.includes('asset("visuals/ah-cinematic-hero.svg")') && serviceWorker.includes('asset("after-hours-brand-logo-transparent.svg")')],
