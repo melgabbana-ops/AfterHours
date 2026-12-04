@@ -175,7 +175,7 @@ export function RadioRoom({ onBack, language = "nl" }: { onBack: () => void; lan
         referrerPolicy="strict-origin-when-cross-origin"
       />
     </section>
-    <section className="radio-note"><ShieldCheck/><div><strong>{t("Privacy van de muziek", "Music privacy")}</strong><span>{t("Eigen bestanden worden alleen lokaal afgespeeld en niet naar AFTER HOURS verzonden. Spotify opent extern.", "Your own files play locally and are not sent to AFTER HOURS. Spotify opens externally.")}</span></div></section>
+    <section className="radio-note"><ShieldCheck/><div><strong>{t("Privacy van de muziek", "Music privacy")}</strong><span>{t("Eigen bestanden worden alleen lokaal afgespeeld en niet naar AFTER HOURS verzonden. De Spotify-player wordt hier in AFTER HOURS geladen; Spotify levert de muziekstream.", "Your own files play locally and are not sent to AFTER HOURS. The Spotify player is embedded here in AFTER HOURS; Spotify provides the music stream.")}</span></div></section>
     <button className="back" onClick={onBack}>← {t("Terug", "Back")}</button>
   </main>;
 }
