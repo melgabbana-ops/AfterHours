@@ -94,6 +94,17 @@ describe("AFTER HOURS screen-specific artwork", () => {
     expect(mainSource).not.toContain('SESSIE GESTOPT / PAUZE');
   });
 
+
+  it("keeps Profile screen metadata, rank ladder, history and edit controls readable", () => {
+    expect(css).toContain(".app .ah-profile-screen .profile > p");
+    expect(css).toContain("font-size: 12px !important;");
+    expect(css).toContain(".app .ah-profile-screen .rank-ladder > div > span");
+    expect(css).toContain("min-height: 38px !important;");
+    expect(css).toContain(".app .ah-profile-screen .history-row small");
+    expect(css).toContain(".app .ah-profile-screen .name-editor button");
+    expect(css).toContain("min-height: 44px !important;");
+  });
+
   it("keeps Game Selection descriptions readable", () => {
     expect(css).toContain(".game-select-screen .experience-choice > small");
     expect(css).toContain("font-size: 13px !important;");
