@@ -752,6 +752,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
     <button onClick={()=>setScreen("missions")}>{t("Missies","Missions")}</button>
     <button onClick={()=>setScreen("daily")}>{t("Dagelijks ritueel","Daily ritual")}</button>
     <button onClick={()=>setScreen("cinematic")}>{t("The Midnight Experience","The Midnight Experience")}</button>
+    <button onClick={()=>setScreen("profile")}>{t("Kink persoonlijkheidstest","Kink personality test")}</button>
      <button onClick={()=>setScreen("journal")}>{t("Aftercare Journal","Aftercare Journal")}</button>
     <button onClick={()=>setScreen("store")}>{t("Collecties & prijzen","Collections & pricing")}</button>
     <button onClick={()=>setScreen("social")}>{t("Social studio","Social studio")}</button>
