@@ -194,6 +194,7 @@ describe("AFTER HOURS screen-specific artwork", () => {
     expect(promptLibrarySource).toContain("The Brat's Playbook");
     expect(promptLibrarySource).toContain("The Velvet Protocol");
     expect(promptLibrarySource).toContain("The Sensory Atelier");
+    expect(promptLibrarySource).toContain("TEN WAYS INTO AFTER HOURS");
   });
 
   it("keeps The Deck, missions and cinematic modules centered with compact spacing", () => {
