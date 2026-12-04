@@ -30,7 +30,7 @@
 
 ## First containment pass
 
-`src/layout-finish.css` is loaded after the existing stylesheets. It adds a shared responsive content frame for primary routes, consistent safe-area clearance, overflow containment and keyboard focus visibility. It deliberately does not replace each screen's visual identity.
+`src/layout-finish.css` is loaded after the existing stylesheets. It adds a shared containment layer for horizontal overflow, flexible child sizing, long-label wrapping, keyboard focus visibility and reduced-motion behavior, while leaving each screen's existing width and padding composition intact. It deliberately does not replace each screen's visual identity.
 
 ## Explicit non-goals
 
