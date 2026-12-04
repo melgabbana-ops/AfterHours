@@ -27,7 +27,7 @@ describe("offline-safe editorial photography", () => {
   it.each(photoFallbacks)("uses bundled local artwork for %s", (selector, localAsset) => {
     const rule = lastRule(selector);
     expect(rule).toContain(`/AfterHours/visuals/${localAsset}`);
-    expect(rule).not.toMatch(/https?:\\/\\//);
+    expect(rule).not.toContain("https://");
   });
 
 
