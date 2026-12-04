@@ -40,7 +40,7 @@ describe("Dominion role suggestions", () => {
     expect(markup).toContain('aria-pressed="true"');
   });
 
-  it("renders seven non-submitting role buttons", () => {
+  it("renders thirteen non-submitting role buttons", () => {
     const markup = renderToStaticMarkup(
       <DominionRoleSuggestions language="en" value="" onChange={() => undefined} />,
     );
