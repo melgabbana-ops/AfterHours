@@ -10,20 +10,27 @@
   --ah-layout-focus: #f3d49a;
 }
 
-/* Keep every primary route inside one predictable, mobile-first content frame. */
-.app > main:not(.ah-reference-home) {
-  width: min(100%, var(--ah-layout-content));
-  max-width: var(--ah-layout-content);
+/* Prevent sideways page drift without turning the app into a nested scroll area. */
+.app {
   min-width: 0;
-  margin-inline: auto;
-  padding-inline: var(--ah-layout-gutter);
-  padding-top: clamp(22px, 4vw, 36px);
-  padding-bottom: calc(var(--ah-layout-bottom-clearance) + env(safe-area-inset-bottom, 0px));
+  overflow-x: clip;
+}
+
+/* Respect each screen's own width and padding decisions while allowing flex/grid
+   children to shrink instead of pushing the viewport wider than the device. */
+.app > main:not(.ah-reference-home) {
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .app > main:not(.ah-reference-home) :where(section, article, form, fieldset, details, .grid, .game-select-grid) {
   min-width: 0;
   max-width: 100%;
+}
+
+/* Long labels and user-provided content must wrap inside their own layout column. */
+.app > main :where(h1, h2, h3, p, label, small, strong, span) {
+  overflow-wrap: anywhere;
 }
 
 .app :where(input, textarea, select, button, img, video, canvas) {
@@ -45,13 +52,12 @@
 }
 
 @media (max-width: 520px) {
-  .app > main:not(.ah-reference-home) {
-    --ah-layout-gutter: 16px;
-    --ah-layout-bottom-clearance: 142px;
+  .app > main :where(img, video, canvas) {
+    height: auto;
   }
 
-  .app > main:not(.ah-reference-home) :where(img, video, canvas) {
-    height: auto;
+  .app > main :where(input, textarea, select, button) {
+    max-width: 100%;
   }
 }
 
