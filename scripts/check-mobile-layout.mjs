@@ -51,7 +51,7 @@ const checks = [
   ["profile portrait uses bundled local artwork", mainSource.includes("visuals/reference-profile.svg") && !mainSource.includes("gcdn.picsart.com/editing-temp")],
   ["Home hero uses only the bundled 4K local artwork", /--ah-cinematic-background:\s*url\(["']?\/AfterHours\/visuals\/reference-home\.svg["']?\)/i.test(referenceHomeStyles)],
   ["Home hero has no external image dependency", !/url\(\s*["']?https?:\/\//i.test(referenceHomeStyles)],
-  ["editorial screen artwork has no external image dependencies", !/url\(\s*["']?https?:\/\//i.test(referencePagesStyles)],
+  ["all application stylesheets avoid external image and import dependencies", !/(?:url\(\s*|@import\s+)["\']?https?:\/\//i.test(styles)],
   ["Home hero artwork is included in the offline app shell", serviceWorker.includes('asset("visuals/reference-home.svg")')],
   ["Home hero background layers have matching positions and sizes", referenceHomeStyles.includes("background-position:center 24%,center!important;") && referenceHomeStyles.includes("background-size:cover,cover!important;") && referenceHomeStyles.includes("background-repeat:no-repeat,no-repeat!important;")],
   ["onboarding trailer poster uses the configured Pages base path", onboarding.includes('poster={`${import.meta.env.BASE_URL}visuals/reference-home.svg`}')],
