@@ -188,7 +188,7 @@ describe("AFTER HOURS screen-specific artwork", () => {
 
   it("provides English copy for every guided experience", () => {
     for (const id of ["protocol", "command", "service", "trust", "camera-director", "ai-dom", "boss-mode", "brat-playbook", "velvet-protocol", "sensory-atelier"]) {
-      expect(promptLibrarySource).toContain(`"${id}": { description:`);
+      expect(promptLibrarySource).toMatch(new RegExp(`(?:\\\"${id}\\\"|${id}): \\{ description:`));
     }
   });
 
