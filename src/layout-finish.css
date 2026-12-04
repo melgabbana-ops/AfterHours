@@ -82,3 +82,41 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Consent must remain comfortably readable on small phone screens. */
+.consent-screen .consent-visual p {
+  font-size: 13px !important;
+  line-height: 1.65 !important;
+}
+
+.consent-screen .consent-checks-legend {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.consent-screen .consent-checks-help,
+.consent-screen .consent-checks-progress {
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+
+.consent-screen .consent-check {
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.consent-screen .consent-boundaries {
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.consent-screen .consent-safety-note {
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.consent-screen .consent-submit,
+.consent-screen .back {
+  font-size: 12px;
+  min-height: 48px;
+}
