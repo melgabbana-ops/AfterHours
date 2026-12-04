@@ -17,6 +17,8 @@ const onboardingSource = readFileSync(resolve(root, "src/Onboarding.tsx"), "utf8
 const mappings = [
   { selector: ".game-select-screen:before", asset: "reference-experience.svg" },
   { selector: ".ah-session-screen:before", asset: "reference-experience.svg" },
+  { selector: ".experience-choice:nth-child(3)", asset: "reference-horoscope.svg" },
+  { selector: ".experience-choice:nth-child(4)", asset: "reference-profile.svg" },
   { selector: ".aftercare-screen:before", asset: "reference-aftercare.svg" },
   { selector: ".completion-screen:before", asset: "reference-completion.svg" },
   { selector: ".ah-profile-screen:before", asset: "reference-profile.svg" },
