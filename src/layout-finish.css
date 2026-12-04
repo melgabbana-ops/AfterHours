@@ -286,3 +286,51 @@
     font-size: 10px !important;
   }
 }
+
+
+/* Profile screen: lift legacy microcopy to comfortable phone readability. */
+.app .ah-profile-screen .profile > .eyebrow {
+  font-size: 9px !important;
+  line-height: 1.5 !important;
+}
+.app .ah-profile-screen .profile > p {
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+}
+.app .ah-profile-screen .xp-label {
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+}
+.app .ah-profile-screen .rank-ladder > div > span {
+  min-height: 38px !important;
+  display: flex !important;
+  align-items: center !important;
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+  overflow-wrap: anywhere !important;
+}
+.app .ah-profile-screen .history-row strong {
+  font-size: 12px !important;
+  line-height: 1.4 !important;
+}
+.app .ah-profile-screen .history-row small {
+  font-size: 10px !important;
+  line-height: 1.5 !important;
+}
+.app .ah-profile-screen .history-row > b {
+  font-size: 11px !important;
+}
+.app .ah-profile-screen .name-editor > label {
+  font-size: 10px !important;
+  line-height: 1.5 !important;
+}
+.app .ah-profile-screen .name-editor button,
+.app .ah-profile-screen .avatar-options button {
+  min-height: 44px !important;
+  font-size: 11px !important;
+  line-height: 1.4 !important;
+}
+.app .ah-profile-screen .avatar-options button small {
+  font-size: 10px !important;
+  line-height: 1.35 !important;
+}
