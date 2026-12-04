@@ -102,6 +102,8 @@ describe("AFTER HOURS screen-specific artwork", () => {
     expect(css).toContain("min-height: 38px !important;");
     expect(css).toContain(".app .ah-profile-screen .history-row small");
     expect(css).toContain(".app .ah-profile-screen .name-editor button");
+    expect(css).toContain(".app .ah-profile-screen .name-editor input");
+    expect(css).toContain("min-height: 44px !important;");
     expect(css).toContain("min-height: 44px !important;");
   });
 
