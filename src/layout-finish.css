@@ -822,7 +822,9 @@
 }
 
 .app .daily-ritual-card {
-  margin-top: 14px;
+  /* approved-cinematic.css sets a zero horizontal margin with !important.
+     Keep the card centered when its max-width is narrower than the content rail. */
+  margin: 12px auto 18px !important;
   padding: clamp(18px, 3vw, 28px);
   text-align: center;
 }
