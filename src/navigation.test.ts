@@ -128,3 +128,13 @@ describe("Kink Personality Test discovery", () => {
     expect(mainSource).toContain("<KinkPersonalityTest");
   });
 });
+
+
+describe("public teaser progress honesty", () => {
+  it("does not display a fabricated percentage or animated progress track", () => {
+    expect(teaserSource).not.toContain("teaser-build-track");
+    expect(teaserSource).not.toContain("IN PROGRESS");
+    expect(teaserSource).toContain("teaser-development-note");
+    expect(teaserSource).toContain("IN ONTWIKKELING");
+  });
+});
