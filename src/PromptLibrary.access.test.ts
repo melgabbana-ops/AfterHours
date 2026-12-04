@@ -40,3 +40,16 @@ describe("Prompt Library guided-experience access integration", () => {
     expect(mainSource).toContain("onRequestConsent={()=>{if(!consent)setScreen(\"consent\")");
   });
 });
+
+
+describe("Prompt Library bilingual controls", () => {
+  it("localizes game launch, read-aloud, card actions, and back controls", () => {
+    expect(promptSource).toContain('t("Start ervaring","Start experience")');
+    expect(promptSource).toContain('t("🔊 Lees opdracht hardop voor","🔊 Read assignment aloud")');
+    expect(promptSource).toContain('t("Markeer gedaan","Mark as done")');
+    expect(promptSource).toContain('t("Gekopieerd","Copied")');
+    expect(promptSource).toContain('t("Terug","Back")');
+    expect(promptSource).not.toContain('> Terug</button>');
+    expect(promptSource).not.toContain('>Gedaan</button>');
+  });
+});
