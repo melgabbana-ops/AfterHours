@@ -28,3 +28,12 @@
 .spotify-open svg{width:16px}
 @media(min-width:700px){.radio-local-library{max-width:720px;margin-inline:auto}.radio-local-controls{gap:20px}.radio-local-upload{max-width:420px;margin-inline:auto}}
 @media(max-width:390px){.radio-local-controls{gap:7px}.radio-local-controls button{width:44px;height:44px}.radio-local-controls button.radio-local-play{width:50px;height:50px}}
+
+.spotify-embed-section{margin:22px 20px 18px;padding:16px;border:1px solid rgba(211,174,112,.24);border-radius:10px;background:linear-gradient(145deg,#151109,#080706)}
+.spotify-embed-heading{margin:0 0 13px}
+.spotify-embed-heading .eyebrow{color:#d7b77f;font-size:9px;letter-spacing:.16em}
+.spotify-embed-heading h3{margin:7px 0 4px;color:#e8ddc8;font-size:15px;font-weight:500}
+.spotify-embed-heading p{margin:0;color:#a99d89;font-size:11px;line-height:1.5}
+.spotify-embed-player{display:block;width:100%;min-height:352px;border:0;border-radius:8px;background:#121212}
+@media(min-width:700px){.spotify-embed-section{max-width:720px;margin-inline:auto}}
+@media(max-width:390px){.spotify-embed-section{margin-inline:12px;padding:12px}.spotify-embed-player{min-height:352px}}
