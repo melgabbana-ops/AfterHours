@@ -138,6 +138,13 @@ export function resolveCharacterLookForProfile(
 function AvatarArt({ look }: { look: CharacterLook }) {
   const masculine = look.gender === "male";
   const facePath = ({ oval: "M82 76 C93 56 147 56 158 76 L157 140 C155 168 139 187 120 190 C101 187 85 168 83 140Z", angular: "M82 76 C91 55 149 55 158 76 L155 139 L142 174 L120 194 L98 174 L85 139Z", heart: "M82 76 C94 55 146 55 158 76 L158 137 C151 163 137 181 120 191 C103 181 89 163 82 137Z", round: "M78 83 C84 52 156 52 162 83 L159 143 C154 173 139 190 120 192 C101 190 86 173 81 143Z", long: "M84 74 C94 54 146 54 156 74 L153 148 C150 177 136 194 120 197 C104 194 90 177 87 148Z" } as Record<string,string>)[look.faceShape] || "M82 76 C93 56 147 56 158 76 L157 140 C155 168 139 187 120 190 C101 187 85 168 83 140Z";
+  const faceFeatures = ({
+    oval: { brow: "M91 117 Q103 110 114 116 M126 116 Q137 110 149 117", eyes: "M94 126 Q104 121 113 126 M127 126 Q136 121 146 126", nose: "M120 127 Q116 143 120 148", mouth: "M108 160 Q120 165 132 160" },
+    angular: { brow: "M90 116 L114 113 M126 113 L150 116", eyes: "M93 126 L114 124 M126 124 L147 126", nose: "M120 126 L114 148 L122 150", mouth: "M108 160 L120 163 L132 160" },
+    heart: { brow: "M91 115 Q102 108 114 116 M126 116 Q138 108 149 115", eyes: "M94 126 Q104 118 114 126 M126 126 Q136 118 146 126", nose: "M120 127 Q118 140 120 148", mouth: "M108 159 Q120 167 132 159" },
+    round: { brow: "M90 117 Q103 112 114 117 M126 117 Q137 112 150 117", eyes: "M93 127 Q104 120 115 127 M125 127 Q136 120 147 127", nose: "M120 128 Q116 141 120 148", mouth: "M107 160 Q120 164 133 160" },
+    long: { brow: "M91 116 Q103 112 114 116 M126 116 Q137 112 149 116", eyes: "M94 126 Q104 123 114 126 M126 126 Q136 123 146 126", nose: "M120 126 L118 149 L122 151", mouth: "M109 162 Q120 165 131 162" },
+  } as Record<string, { brow: string; eyes: string; nose: string; mouth: string }>)[look.faceShape] || { brow: "M91 117 Q103 110 114 116 M126 116 Q137 110 149 117", eyes: "M94 126 Q104 121 113 126 M127 126 Q136 121 146 126", nose: "M120 127 Q116 143 120 148", mouth: "M108 160 Q120 165 132 160" };
   const longHair = look.hairStyle === "waves" || look.hairStyle === "curls";
   const shortHair = look.hairStyle === "short" || (masculine && look.hairStyle === "sleek");
   const hairShape = shortHair
@@ -159,7 +166,13 @@ function AvatarArt({ look }: { look: CharacterLook }) {
     {longHair && <path d={look.hairStyle==="curls"?"M62 80 C49 101 69 118 57 143 C48 165 64 185 60 211 M178 78 C193 99 173 119 185 145 C195 168 177 190 181 211":"M65 78 C52 107 70 129 61 160 C57 180 69 196 67 211 M175 78 C188 106 170 129 179 160 C183 180 171 196 173 211"} fill="none" stroke={look.hair} strokeWidth={look.hairStyle==="curls"?13:10} strokeLinecap="round"/>}
     <path d={facePath} fill="url(#ahPortraitSkin)"/>
     <path d="M81 82 C91 56 146 53 159 82 C153 68 140 63 120 65 C102 65 91 72 81 93Z" fill={look.hair}/>
-    <path d="M91 124 C101 119 110 119 115 123 M125 123 C132 119 141 119 149 124" fill="none" stroke="#21120f" strokeOpacity=".72" strokeWidth="2" strokeLinecap="round"/>
+    <g fill="none" stroke="#21120f" strokeLinecap="round" strokeLinejoin="round">
+      <path d={faceFeatures.brow} strokeWidth={masculine ? 2.8 : 2.1} strokeOpacity=".9"/>
+      <path d={faceFeatures.eyes} strokeWidth={masculine ? 2.1 : 1.8} strokeOpacity=".88"/>
+      <path d={faceFeatures.nose} strokeWidth="1.45" strokeOpacity=".55"/>
+      <path d={faceFeatures.mouth} strokeWidth={masculine ? 1.8 : 2.2} stroke="#5d302b" strokeOpacity=".9"/>
+    </g>
+    {!masculine && <path d="M111 162 Q120 166 129 162" fill="none" stroke="#d59b83" strokeWidth="1.2" strokeLinecap="round"/>}
     {look.mask && <path d="M83 113 C105 105 135 105 157 113 L151 143 C132 150 108 150 89 143Z" fill="#0b0907" stroke="url(#ahPortraitGold)" strokeWidth="1.2"/>}
     {look.tattoos && <g fill="none" stroke="#171310" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round" opacity=".82">
       {/* Chicano-inspired black-and-grey ornamental neck and collarbone ink */}
