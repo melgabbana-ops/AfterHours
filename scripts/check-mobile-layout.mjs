@@ -21,6 +21,7 @@ const [html, baseStyles, cinematicStyles, meditationStyles, rankStyles, worldAtm
   readFile("src/navigation.ts", "utf8"),
 ]);
 const styles = baseStyles + "\n" + cinematicStyles + "\n" + meditationStyles + "\n" + rankStyles + "\n" + worldAtmosphereStyles + "\n" + worldExperienceStyles + "\n" + referenceHomeStyles + "\n" + referencePagesStyles + "\n" + tabletStyles + "\n" + coldOpenStyles + "\n" + settingsStyles;
+const layoutFinishStyles = await readFile("src/layout-finish.css", "utf8");
 
 const localVisualPaths = [...new Set([...styles.matchAll(/url\([^)]*\/visuals\/([^)]*)/g)]
   .map((match) => "public/visuals/" + match[1].replace(/["']/g, "").split(/[?#]/)[0]))];
@@ -71,6 +72,13 @@ const checks = [
   ["cold-open reduced motion disables entrance animation and transitions", coldOpenStyles.includes(".cold-open-copy{animation:none!important;filter:none!important;transform:none!important}") && coldOpenStyles.includes(".cold-open-screen *{scroll-behavior:auto!important;transition:none!important}")],
   ["settings screen collapses to one column on phones", settingsStyles.includes("@media(max-width:700px)") && settingsStyles.includes("grid-template-columns:1fr")],
   ["settings screen uses a two-column tablet and desktop grid", settingsStyles.includes("grid-template-columns:repeat(2,minmax(0,1fr))")],
+  ["final shared layout stylesheet is imported after legacy and tablet styles", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./tablet-layout.css";')],
+  ["shared layout prevents horizontal viewport drift without creating a scroll container", /\.app\s*\{[^}]*overflow-x:\s*clip/i.test(layoutFinishStyles) && /\.app\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
+  ["shared layout lets primary route content shrink within narrow screens", /\.app\s*>\s*main:not\(\.ah-reference-home\)\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
+  ["shared layout wraps long user-facing labels and copy", /overflow-wrap:\s*anywhere/i.test(layoutFinishStyles)],
+  ["shared layout preserves visible keyboard focus", /:focus-visible\s*\{[^}]*outline:\s*2px solid/i.test(layoutFinishStyles)],
+  ["shared layout honors reduced motion", layoutFinishStyles.includes("@media (prefers-reduced-motion: reduce)")],
+
   ["cold-open keeps the age declaration and PAUSE/STOP actions", coldOpenSource.includes("ageConfirmed") && coldOpenSource.includes("cold-open-pause") && coldOpenSource.includes("cold-open-stop")],
   ["cold-open artwork and logo are included in the offline app shell", coldOpenSource.includes("visuals/ah-cinematic-hero.svg") && coldOpenSource.includes("after-hours-brand-logo-transparent.svg") && serviceWorker.includes('asset("visuals/ah-cinematic-hero.svg")') && serviceWorker.includes('asset("after-hours-brand-logo-transparent.svg")')],
   ["direct safety and STOP links bypass the cold-open", navigationSource.includes('params.has("stop")') && navigationSource.includes('params.get("screen") === "safety"')],
