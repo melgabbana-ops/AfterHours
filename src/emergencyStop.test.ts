@@ -1,17 +1,53 @@
 import { describe, expect, it } from "vitest";
-import { applyLocalEmergencyStop, createEmergencyStoppedState, getEmergencyStopStatusMessage } from "./emergencyStop";
+import { applyLocalEmergencyStop, createEmergencyStoppedState, getEmergencyStopStatusMessage, hasVerifiedRemoteSessionContext } from "./emergencyStop";
 import { defaultState } from "./storage";
 import type { AfterHoursState } from "./types";
 
 function activeState() {
   const state = defaultState();
   const startedAt = "2026-11-27T02:30:00.000Z";
+  const profileId = "550e8400-e29b-41d4-a716-446655440000";
+  const sessionId = "550e8400-e29b-41d4-a716-446655440001";
   return {
     ...state,
+    profile: { ...state.profile, id: profileId },
     consent: { status: "active" as const, confirmedAt: startedAt, revokedAt: null },
-    session: { ...state.session, status: "active" as const, startedAt, updatedAt: startedAt },
+    session: { ...state.session, id: sessionId, profileId, status: "active" as const, startedAt, updatedAt: startedAt },
   };
 }
+
+
+describe("verified remote emergency STOP context", () => {
+  it("allows a real owner-matched active UUID session before the local STOP transition", () => {
+    expect(hasVerifiedRemoteSessionContext(activeState())).toBe(true);
+  });
+
+  it("rejects the synthetic default state returned when browser storage is unavailable", () => {
+    expect(hasVerifiedRemoteSessionContext(defaultState())).toBe(false);
+  });
+
+  it("rejects a session whose profile owner does not match the active profile", () => {
+    const state = activeState();
+    expect(hasVerifiedRemoteSessionContext({
+      ...state,
+      session: { ...state.session, profileId: "550e8400-e29b-41d4-a716-446655440099" },
+    })).toBe(false);
+  });
+
+  it("rejects a local or malformed session identifier even when local consent is active", () => {
+    const state = activeState();
+    expect(hasVerifiedRemoteSessionContext({
+      ...state,
+      session: { ...state.session, id: "local-session" },
+    })).toBe(false);
+  });
+
+  it("does not mistake the already-stopped local state for pre-STOP remote context", () => {
+    const state = activeState();
+    const stopped = createEmergencyStoppedState(state, "2026-12-04T05:00:00.000Z");
+    expect(hasVerifiedRemoteSessionContext(stopped)).toBe(false);
+  });
+});
 
 describe("emergency STOP status messaging", () => {
   it("does not claim local STOP succeeded when persistence failed but server revocation is confirmed", () => {
