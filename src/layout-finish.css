@@ -1115,3 +1115,112 @@
     transform: translateX(-50%);
   }
 }
+
+
+/* AFTER HOURS · Game catalogue and profile controls finishing pass */
+.app .experience-catalog,
+.app .session-mode-section,
+.app .experience-intro,
+.app .experience-grid {
+  min-width: 0;
+  width: 100%;
+}
+
+.app .experience-intro {
+  max-width: 760px;
+  margin: 28px auto 16px;
+}
+
+.app .experience-grid {
+  align-items: stretch;
+  gap: clamp(10px, 1.8vw, 16px);
+}
+
+.app .experience-card {
+  min-width: 0;
+  height: 100%;
+  padding: clamp(16px, 2.2vw, 24px);
+  border-radius: 14px;
+}
+
+.app .experience-card h3 {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+.app .experience-card p {
+  max-width: 58ch;
+  text-wrap: pretty;
+}
+
+.app .session-mode-section-heading {
+  max-width: 760px;
+  margin-inline: auto;
+}
+
+.app .session-mode-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app .session-mode-card strong,
+.app .session-mode-card small {
+  max-width: 100%;
+  text-wrap: balance;
+}
+
+.app .character-studio-body {
+  align-items: start;
+}
+
+.app .character-options {
+  min-width: 0;
+}
+
+.app .character-segment.wrap {
+  align-items: stretch;
+}
+
+.app .character-segment.wrap button {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 560px) {
+  .app .experience-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .app .experience-card {
+    padding: 17px;
+  }
+
+  .app .experience-card h3 {
+    font-size: clamp(21px, 6vw, 26px);
+  }
+
+  .app .session-mode-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 9px;
+  }
+
+  .app .session-mode-card {
+    min-height: 0;
+    padding: 15px;
+  }
+
+  .app .character-segment.wrap button {
+    min-height: 42px;
+    flex: 1 1 auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app .experience-card,
+  .app .session-mode-card {
+    scroll-behavior: auto;
+    transition: none;
+  }
+}
