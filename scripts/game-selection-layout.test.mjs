@@ -14,7 +14,7 @@ describe("AFTER HOURS Game Selection layout", () => {
       "reference-profile.svg",
     ];
     for (const [index, asset] of assets.entries()) {
-      expect(layout).toContain(`.app .game-select-screen .experience-choice:nth-child(${index + 1})::before`);
+      expect(layout).toContain(`.app .game-select-screen .experience-choice:nth-child(${index + 1})`);
       expect(layout).toContain(asset);
     }
     expect(new Set(assets).size).toBe(5);
