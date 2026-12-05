@@ -39,7 +39,6 @@ describe("AFTER HOURS Game Selection layout", () => {
   });
 
   it("respects reduced-motion preferences", () => {
-    expect(layout).toContain("@media (prefers-reduced-motion: reduce)");
-    expect(layout).toContain(".app .game-select-screen .experience-choice::before");
+    expect(layout).toContain("@media (hover: hover) and (prefers-reduced-motion: no-preference)");
   });
 });
