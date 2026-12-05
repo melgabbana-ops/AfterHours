@@ -1381,25 +1381,19 @@
   text-align: left;
 }
 
-.app .game-select-screen .experience-choice::before {
-  z-index: -1;
-  opacity: .9;
-  transition: opacity .25s ease, transform .35s ease;
-}
-
-.app .game-select-screen .experience-choice:nth-child(1)::before {
+.app .game-select-screen .experience-choice:nth-child(1) {
   background-image: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.94)), url("/AfterHours/visuals/ah-experience-photo.svg") !important;
 }
-.app .game-select-screen .experience-choice:nth-child(2)::before {
+.app .game-select-screen .experience-choice:nth-child(2) {
   background-image: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.94)), url("/AfterHours/visuals/ah-tarot-photo.svg") !important;
 }
-.app .game-select-screen .experience-choice:nth-child(3)::before {
+.app .game-select-screen .experience-choice:nth-child(3) {
   background-image: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.94)), url("/AfterHours/visuals/ah-horoscope-photo.svg") !important;
 }
-.app .game-select-screen .experience-choice:nth-child(4)::before {
+.app .game-select-screen .experience-choice:nth-child(4) {
   background-image: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.94)), url("/AfterHours/visuals/ah-tarot-frame.svg") !important;
 }
-.app .game-select-screen .experience-choice:nth-child(5)::before {
+.app .game-select-screen .experience-choice:nth-child(5) {
   background-image: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.94)), url("/AfterHours/visuals/reference-profile.svg") !important;
 }
 
@@ -1422,9 +1416,8 @@
 }
 
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .app .game-select-screen .experience-choice:hover::before {
-    opacity: 1;
-    transform: scale(1.025);
+  .app .game-select-screen .experience-choice:hover {
+    background-position: center 46% !important;
   }
 }
 
@@ -1439,11 +1432,5 @@
   .app .game-select-screen .experience-choice {
     min-height: 218px;
     padding: 20px !important;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .app .game-select-screen .experience-choice::before {
-    transition: none;
   }
 }
