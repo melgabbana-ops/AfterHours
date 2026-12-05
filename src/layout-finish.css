@@ -121,6 +121,27 @@
   min-height: 48px;
 }
 
+
+
+/* Game Selection: win against the more-specific legacy .app card rules.
+   Keep descriptions and action labels readable on narrow phones and tablets. */
+.app .game-select-grid .experience-choice > .eyebrow {
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+}
+.app .game-select-grid .experience-choice > strong {
+  font-size: 16px !important;
+  line-height: 1.35 !important;
+}
+.app .game-select-grid .experience-choice > small {
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+}
+.app .game-select-grid .experience-choice .choice-action {
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+}
+
 /* Game Selection copy was undersized in the legacy editorial card styles. */
 .game-select-screen .game-select-head p {
   font-size: 13px !important;
