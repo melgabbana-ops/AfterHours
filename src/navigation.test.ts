@@ -1,5 +1,6 @@
 import mainSource from "./main.tsx?raw";
 import teaserSource from "./Teaser.tsx?raw";
+import teaserStyles from "./reference-home.css?raw";
 import { describe, expect, it } from "vitest";
 import { initialScreenFromSearch, shouldShowColdIntro, shouldShowMaintenancePreview, shouldShowTeaser } from "./navigation";
 import manifestText from "../public/manifest.webmanifest?raw";
@@ -126,5 +127,23 @@ describe("Kink Personality Test discovery", () => {
     expect(mainSource).toContain('t("Kink persoonlijkheidstest","Kink personality test")');
     expect(mainSource).toContain('onClick={()=>setScreen("profile")}');
     expect(mainSource).toContain("<KinkPersonalityTest");
+  });
+});
+
+
+describe("public teaser status integrity", () => {
+  it("uses a truthful bilingual development label without simulated progress", () => {
+    expect(teaserSource).toContain('t("IN ONTWIKKELING","IN DEVELOPMENT")');
+    expect(teaserSource).not.toContain('t("IN ONTWIKKELING","IN PROGRESS")');
+    expect(teaserSource).not.toContain("teaser-build-track");
+    expect(teaserStyles).not.toContain("teaser-build-track");
+    expect(teaserStyles).not.toContain("teaser-build-glide");
+    expect(teaserStyles).not.toContain("width: 36%");
+  });
+
+  it("keeps the public preview and direct safety controls available", () => {
+    expect(teaserSource).toContain('url.searchParams.set("enter", "1")');
+    expect(teaserSource).toContain("className=\"maintenance-safety-stop\"");
+    expect(teaserSource).toContain("className=\"maintenance-safety-open\"");
   });
 });
