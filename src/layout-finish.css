@@ -1368,3 +1368,69 @@
     gap: 8px;
   }
 }
+
+
+/* Game Selection: give each destination its own visual cue while preserving
+   the shared black-and-champagne art direction and the existing button actions. */
+.app .game-select-screen .experience-choice {
+  isolation: isolate;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 250px;
+  padding: clamp(20px, 3vw, 28px) !important;
+  text-align: left;
+}
+
+.app .game-select-screen .experience-choice:nth-child(1) {
+  background-image: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.94)), url("/AfterHours/visuals/ah-experience-photo.svg") !important;
+}
+.app .game-select-screen .experience-choice:nth-child(2) {
+  background-image: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.94)), url("/AfterHours/visuals/ah-tarot-photo.svg") !important;
+}
+.app .game-select-screen .experience-choice:nth-child(3) {
+  background-image: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.94)), url("/AfterHours/visuals/reference-horoscope.svg") !important;
+}
+.app .game-select-screen .experience-choice:nth-child(4) {
+  background-image: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.94)), url("/AfterHours/visuals/reference-profile.svg") !important;
+}
+.app .game-select-screen .experience-choice:nth-child(5) {
+  background-image: linear-gradient(180deg, rgba(0,0,0,.08), rgba(0,0,0,.94)), url("/AfterHours/visuals/ah-profile-sigil.svg") !important;
+}
+
+.app .game-select-screen .experience-choice:focus-visible {
+  outline: 3px solid #f3d49a !important;
+  outline-offset: 3px;
+}
+
+.app .game-select-screen .experience-choice > strong,
+.app .game-select-screen .experience-choice > small,
+.app .game-select-screen .experience-choice .choice-action {
+  position: relative;
+  z-index: 1;
+  max-width: 100%;
+  text-wrap: pretty;
+}
+
+.app .game-select-screen .experience-choice > small {
+  line-height: 1.6 !important;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .app .game-select-screen .experience-choice:hover {
+    background-position: center 46% !important;
+  }
+}
+
+@media (max-width: 560px) {
+  .app .game-select-screen {
+    padding-inline: 14px;
+  }
+  .app .game-select-screen .game-select-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .app .game-select-screen .experience-choice {
+    min-height: 218px;
+    padding: 20px !important;
+  }
+}
