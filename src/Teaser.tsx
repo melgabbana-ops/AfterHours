@@ -125,8 +125,7 @@ export default function Teaser() {
       <p className="teaser-kicker">{t("Een privéwereld vol verlangen, ontdekking en bewuste keuzes is in de maak.","A private world of desire, discovery and deliberate choices is in the making.")}</p>
       <p className="teaser-copy">{t("We bouwen achter de schermen aan de ervaring. De deuren blijven nog even gesloten terwijl we de laatste details zorgvuldig afwerken.","We're building the experience behind the scenes. The doors will remain closed a little longer while we carefully finish the details.")}</p>
       <div className="teaser-build-status">
-        <div className="teaser-build-status-heading"><span>{t("DESIGNING THE EXPERIENCE","DESIGNING THE EXPERIENCE")}</span><strong>{t("IN ONTWIKKELING","IN PROGRESS")}</strong></div>
-        <div className="teaser-build-track" aria-hidden="true"><span/></div>
+        <div className="teaser-build-status-heading"><span>{t("DESIGNING THE EXPERIENCE","DESIGNING THE EXPERIENCE")}</span><strong>{t("IN ONTWIKKELING","IN DEVELOPMENT")}</strong></div>
         <small>{t("CONSENT FIRST · JOUW REGELS. JOUW TEMPO.","CONSENT FIRST · YOUR RULES. YOUR PACE.")}</small>
       </div>
       <p className="teaser-age-note">{t("AFTER HOURS is uitsluitend bedoeld voor volwassenen van 18 jaar en ouder. De app is nog niet geopend voor bezoekers.","AFTER HOURS is intended for adults aged 18 and over. The app is not yet open to visitors.")}</p>
