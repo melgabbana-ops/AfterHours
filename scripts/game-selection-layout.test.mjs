@@ -9,9 +9,9 @@ describe("AFTER HOURS Game Selection layout", () => {
     const assets = [
       "ah-experience-photo.svg",
       "ah-tarot-photo.svg",
-      "ah-horoscope-photo.svg",
-      "ah-tarot-frame.svg",
+      "reference-horoscope.svg",
       "reference-profile.svg",
+      "ah-profile-sigil.svg",
     ];
     for (const [index, asset] of assets.entries()) {
       expect(layout).toContain(`.app .game-select-screen .experience-choice:nth-child(${index + 1})`);
