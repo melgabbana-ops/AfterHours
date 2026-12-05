@@ -92,7 +92,7 @@ describe("local persistence", () => {
 
     const state = loadState();
 
-    expect(state.profile.username).toBe("nightwalker");
+    expect(state.profile.username).toBe("curioussub");
     expect(state.session.status).toBe("ready");
   });
 
