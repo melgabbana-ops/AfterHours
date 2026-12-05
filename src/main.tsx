@@ -47,6 +47,7 @@ import{supabase,supabaseConfigured}from"./services/supabase";
 import{getCurrentUser,sendMagicLink,signInWithProvider,signInWithPassword,signUpWithPassword,resetPassword,updatePassword,signOut}from"./services/auth";
 import{playNotificationSound,primeNotificationAudio}from"./services/notificationSound";
 import{levelFromXp,rankFromXp,rankIndexFromXp,rankNames,rankThresholds}from"./progression";
+import { isSessionCompletionOwner } from "./sessionOwnership";
 import{notificationEvents}from"./services/notifications";
 import { applyLocalEmergencyStop, createEmergencyStoppedState, getEmergencyStopStatusMessage, hasVerifiedRemoteSessionContext } from "./emergencyStop";
 import{canStartSessionWithVerifiedState,getPendingStopTimestamp,getSessionSafetyAnnouncement,getTaskChoiceFeedback,isTaskPassed,PASS_TASK_SELECTION,shouldResumeSession,shouldResumeSessionBeforeHydration}from"./services/sessionSafety";
