@@ -30,3 +30,28 @@
 .character-rank-meta small{color:#aaa092;font-size:9px;line-height:1.45;}
 .character-rank-meta small:last-child{flex:none;color:#d7b56f;font-variant-numeric:tabular-nums;}
 @media(max-width:560px){.character-rank-panel{margin-top:9px;padding:10px}.character-rank-heading strong{font-size:12px}.character-rank-meta small{font-size:8px}}
+
+
+/* Character Studio: give the portrait and its identity caption room to breathe
+   on the narrowest phones instead of squeezing both into tiny side-by-side tracks. */
+@media (max-width: 360px) {
+  .character-preview {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 8px !important;
+  }
+
+  .character-preview .character-art-frame {
+    width: min(100%, 220px);
+    margin-inline: auto;
+  }
+
+  .character-preview-caption {
+    padding: 8px 4px 2px;
+    text-align: center;
+  }
+
+  .character-preview-caption strong,
+  .character-preview-caption small {
+    overflow-wrap: anywhere;
+  }
+}
