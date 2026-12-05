@@ -169,8 +169,8 @@
 }
 
 
-/* Home hero photographic portrait replaces the vector placeholder. */
-/* The bundled 4K SVG is the primary Home artwork and remains available offline. */
+/* Home uses abstract architectural artwork so portrait silhouettes never collide with live profile text. */
+/* The bundled 4K SVG remains available offline and preserves the black/champagne visual language. */
 .ah-reference-home{--ah-cinematic-background:url("/AfterHours/visuals/reference-home.svg")!important}
 .ah-reference-home .hero.home-hero{
  background-image:linear-gradient(180deg,rgba(5,4,3,.02) 0%,rgba(5,4,3,.05) 28%,rgba(5,4,3,.42) 58%,rgba(5,4,3,.96) 100%),var(--ah-cinematic-background)!important;
@@ -335,4 +335,34 @@
 }
 @media(max-width:390px){
  .ah-reference-home .home-shortcuts .tile{min-height:52px!important}
+}
+
+
+/* Mobile home hero: keep live identity and progress clear of decorative artwork. */
+.ah-reference-home .hero.home-hero{
+ min-height:570px!important;
+ justify-content:flex-end!important;
+ padding-top:100px!important;
+ background-color:#050403!important;
+}
+.ah-reference-home .hero.home-hero:before{
+ background:
+  radial-gradient(ellipse at 50% 24%,rgba(199,143,72,.14),transparent 42%),
+  linear-gradient(90deg,rgba(0,0,0,.24),transparent 65%)!important;
+}
+.ah-reference-home .hero.home-hero h2,
+.ah-reference-home .hero.home-hero .home-intro,
+.ah-reference-home .hero.home-hero .home-level,
+.ah-reference-home .hero.home-hero .home-start{
+ position:relative!important;z-index:2!important;
+}
+.ah-reference-home .hero.home-hero h2{max-width:100%;overflow-wrap:anywhere}
+.ah-reference-home .hero.home-hero .home-level{margin-top:8px!important}
+.ah-reference-home .hero.home-hero .home-start{margin-top:8px!important;flex:none!important}
+@media(max-width:600px){
+ .ah-reference-home .hero.home-hero{min-height:560px!important;padding:100px 20px 34px!important}
+ .ah-reference-home .hero.home-hero .home-wordmark{top:26px!important;width:min(190px,56vw)!important}
+ .ah-reference-home .hero.home-hero .home-intro{max-width:310px!important;font-size:12px!important}
+ .ah-reference-home .hero.home-hero .home-level{width:100%!important}
+ .ah-reference-home .hero.home-hero .home-start{width:100%!important;max-width:none!important;min-height:54px!important}
 }
