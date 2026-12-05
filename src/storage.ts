@@ -11,7 +11,7 @@ export const defaultState=():AfterHoursState=>{
   ageConfirmedFor:null,
   consent:{status:"pending",confirmedAt:null,revokedAt:null},
   safety:"green",
-  profile:{id:PROFILE_ID,displayName:"Night Walker",
+  profile:{id:PROFILE_ID,displayName:"Curious Sub",
    username:"nightwalker",avatarStyle:"sigil",level:1,xp:0,sessions:0,createdAt:now},
   session:{id:crypto.randomUUID(),profileId:PROFILE_ID,status:"ready",round:0,startedAt:null,updatedAt:now},
   history:[],
