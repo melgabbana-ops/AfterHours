@@ -535,6 +535,18 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
    if(remoteResult.error){setAftercareMessage(t("Sessie kon niet veilig worden afgerond: ","The session could not be finished safely: ")+remoteResult.error);return;}
    if(remoteResult.alreadyCompleted){
     const remote=await loadRemoteState(completedSessionId,expectedUserId);
+    if(!isSessionCompletionOwner({
+     userId:syncUserIdRef.current,
+     profileId:stateRef.current.profile.id,
+     sessionId:stateRef.current.session.id
+    },{
+     userId:expectedUserId,
+     profileId:expectedProfileId,
+     sessionId:completedSessionId
+    })){
+     setAftercareMessage(t("De actieve account, het profiel of de sessie is tijdens het opnieuw laden gewijzigd. De nieuwe profielstatus is niet overschreven.","The active account, profile, or session changed during reload. The new profile state was not overwritten."));
+     return;
+    }
     if(remote)setState(current=>({...remote,ageConfirmed:current.ageConfirmed,ageConfirmedFor:current.ageConfirmedFor,safety:current.safety,consent:{status:"pending",confirmedAt:null,revokedAt:null}}));
     else setState(current=>({...current,consent:{status:"pending",confirmedAt:null,revokedAt:null},session:{...current.session,round:0,status:"completed",startedAt:null,updatedAt:completedAt}}));
     setRunning(false);
