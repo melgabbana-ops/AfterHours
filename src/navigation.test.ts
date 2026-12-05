@@ -128,3 +128,14 @@ describe("Kink Personality Test discovery", () => {
     expect(mainSource).toContain("<KinkPersonalityTest");
   });
 });
+
+
+describe("primary navigation current-page semantics", () => {
+  it("marks every screen represented by the active Games tab as the current page", () => {
+    expect(mainSource).toContain('screen==="cinematic"||screen==="prompts"||screen==="couples"||screen==="insights"?"page":undefined');
+  });
+
+  it("marks Settings and Session Control as current when the Profile tab is active", () => {
+    expect(mainSource).toContain('aria-current={screen==="profile"||screen==="settings"||screen==="admin"?"page":undefined}');
+  });
+});
