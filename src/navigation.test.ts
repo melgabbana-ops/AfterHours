@@ -75,6 +75,12 @@ describe("shouldShowTeaser", () => {
     expect(shouldShowTeaser("?screen=radio")).toBe(true);
   });
 
+  it("shows a truthful development status without simulated completion progress", () => {
+    expect(teaserSource).toContain('t("IN ONTWIKKELING","IN DEVELOPMENT")');
+    expect(teaserSource).not.toContain("teaser-build-track");
+    expect(teaserSource).not.toContain("IN PROGRESS");
+  });
+
   it("provides an obvious public landing action that opens the app preview", () => {
     expect(teaserSource).toContain('className="teaser-enter"');
     expect(teaserSource).toContain('url.searchParams.set("enter", "1")');
