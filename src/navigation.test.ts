@@ -128,3 +128,22 @@ describe("Kink Personality Test discovery", () => {
     expect(mainSource).toContain("<KinkPersonalityTest");
   });
 });
+
+
+describe("protected route precedence across entry overlays", () => {
+  it("keeps an emergency STOP route ahead of intro, teaser, and maintenance overlays", () => {
+    const emergencySearch = "?stop=1&enter=1&maintenance=1&screen=profile";
+    expect(initialScreenFromSearch(emergencySearch)).toBe("safety");
+    expect(shouldShowColdIntro(emergencySearch)).toBe(false);
+    expect(shouldShowTeaser(emergencySearch)).toBe(false);
+    expect(shouldShowMaintenancePreview(emergencySearch)).toBe(false);
+  });
+
+  it("keeps direct safety and legal routes outside promotional entry overlays", () => {
+    for (const search of ["?screen=safety&enter=1&maintenance=1", "?screen=legal&enter=1&maintenance=1"]) {
+      expect(shouldShowColdIntro(search)).toBe(false);
+      expect(shouldShowTeaser(search)).toBe(false);
+      expect(shouldShowMaintenancePreview(search)).toBe(false);
+    }
+  });
+});
