@@ -85,10 +85,7 @@
  font-size:10px!important;font-weight:700!important;letter-spacing:.11em;
  box-shadow:0 5px 24px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.42)!important;
 }
-.ah-reference-home .grid.home-shortcuts{
- display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
- gap:7px!important;margin:0 0 14px!important;
-}
+
 .ah-reference-home .home-shortcuts .tile{
  min-height:82px!important;padding:11px 5px!important;
  display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:9px!important;
@@ -149,11 +146,8 @@
 }
 
 
-/* Six destination tiles: balanced 3x2 grid on mobile, never cramped. */
-.ah-reference-home .grid.home-shortcuts{
- grid-template-columns:repeat(3,minmax(0,1fr))!important;
- gap:9px!important;margin:0 0 18px!important;
-}
+/* Legacy Home tile sizing is retained; the final shared rule below owns the shortcut grid. */
+
 .ah-reference-home .home-shortcuts .tile{
  min-height:94px!important;padding:13px 7px!important;
  background:linear-gradient(150deg,rgba(36,25,15,.96),rgba(7,6,5,.99))!important;
@@ -163,10 +157,7 @@
 .ah-reference-home .home-shortcuts .tile:active{transform:scale(.97);border-color:#f0d6a4!important}
 .ah-reference-home .home-shortcuts .tile svg{width:21px!important;height:21px!important}
 .ah-reference-home .home-shortcuts .tile span{font-size:9px!important;letter-spacing:.06em!important}
-@media(max-width:390px){
- .ah-reference-home .grid.home-shortcuts{gap:7px!important}
- .ah-reference-home .home-shortcuts .tile{min-height:86px!important}
-}
+
 
 
 /* Home hero photographic portrait replaces the vector placeholder. */
@@ -180,10 +171,7 @@
 }
 
 /* Home shortcut grid follows the approved reference: four equal destinations. */
-.ah-reference-home .grid.home-shortcuts{
- grid-template-columns:repeat(2,minmax(0,1fr))!important;
- gap:9px!important;margin:0 0 18px!important;
-}
+
 .ah-reference-home .home-shortcuts .tile{
  min-height:68px!important;padding:12px 14px!important;
  flex-direction:row!important;justify-content:flex-start!important;
