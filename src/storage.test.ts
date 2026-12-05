@@ -46,9 +46,19 @@ describe("local persistence", () => {
     const state = loadState();
 
     expect(state.profile.username).toBe("nightwalker");
+    expect(state.profile.displayName).toBe("Curious Sub");
     expect(state.session.status).toBe("ready");
     expect(state.consent.status).toBe("pending");
     expect(state.ageConfirmed).toBe(false);
+  });
+
+
+  it("preserves an existing legacy display name when loading saved profile data", () => {
+    const state = defaultState();
+    state.profile.displayName = "Night Walker";
+    saveState(state);
+
+    expect(loadState().profile.displayName).toBe("Night Walker");
   });
 
   it("round-trips a saved profile and session", () => {
