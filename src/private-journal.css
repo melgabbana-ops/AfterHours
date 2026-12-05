@@ -93,3 +93,22 @@
 .ah-journal-editor input:focus-visible,
 .ah-journal-editor textarea:focus-visible,
 .ah-journal-backup>input:focus-visible{outline:2px solid #f0d49a;outline-offset:3px}
+
+/* Keep journal entries readable and comfortably tappable on narrow phones. */
+@media(max-width:520px){
+  .ah-journal-list>button{
+    display:block;
+    width:100%;
+    margin-right:0;
+  }
+  .ah-journal-list>button strong{
+    overflow:visible;
+    text-overflow:clip;
+    white-space:normal;
+    overflow-wrap:anywhere;
+    line-height:1.45;
+  }
+  .ah-journal-list>button small{
+    white-space:normal;
+  }
+}
