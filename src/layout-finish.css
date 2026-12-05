@@ -1434,3 +1434,96 @@
     padding: 20px !important;
   }
 }
+
+
+/* Consent & Experience Engine · clearer mobile controls and focus feedback. */
+.app .consent-screen .consent-safety-note:focus {
+  outline: 3px solid #f3d49a;
+  outline-offset: 3px;
+  border-color: #f3d49a;
+}
+
+.app .consent-screen .consent-check {
+  min-height: 58px;
+  padding: 12px 14px;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.app .consent-screen .consent-check .custom-check {
+  width: 22px;
+  height: 22px;
+}
+
+.app .consent-screen .consent-boundaries,
+.app .consent-screen .consent-submit,
+.app .consent-screen .back {
+  min-height: 48px;
+}
+
+.app .consent-screen :where(.consent-boundaries, .consent-submit, .back):focus-visible,
+.app .ah-session-screen .actions button:focus-visible,
+.app .ah-session-screen .next:focus-visible,
+.app .ah-session-screen .task-card button:focus-visible {
+  outline: 3px solid #f3d49a !important;
+  outline-offset: 3px;
+}
+
+.app .ah-session-screen {
+  padding-bottom: calc(112px + env(safe-area-inset-bottom)) !important;
+}
+
+.app .ah-session-screen .task-card > div button {
+  min-height: 46px !important;
+  font-size: 10px !important;
+}
+
+.app .ah-session-screen .task-card .pass-task {
+  min-height: 46px !important;
+  margin-top: 10px;
+  padding: 10px 12px !important;
+  font-size: 10px !important;
+  line-height: 1.45;
+}
+
+.app .ah-session-screen .actions button {
+  min-height: 50px !important;
+}
+
+.app .ah-session-screen .actions button.stop {
+  min-height: 52px !important;
+}
+
+.app .ah-session-screen .next {
+  min-height: 52px !important;
+}
+
+@media (max-width: 360px) {
+  .app .ah-session-screen .round-steps {
+    gap: 4px !important;
+  }
+  .app .ah-session-screen .round-steps span {
+    padding-inline: 3px !important;
+    font-size: 7px !important;
+  }
+  .app .ah-session-screen .task-card > div {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .app .ah-session-screen .task-card > div button {
+    text-align: left;
+    padding-inline: 12px !important;
+  }
+  .app .ah-session-screen .actions {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .app .ah-session-screen .actions button.stop {
+    grid-column: 1 !important;
+  }
+
+  .app .mission-list .mission-complete {
+    grid-column: 1;
+    justify-self: start;
+    width: auto;
+    max-width: 100%;
+  }
+}
