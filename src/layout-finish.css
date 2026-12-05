@@ -1519,4 +1519,11 @@
   .app .ah-session-screen .actions button.stop {
     grid-column: 1 !important;
   }
+
+  .app .mission-list .mission-complete {
+    grid-column: 1;
+    justify-self: start;
+    width: auto;
+    max-width: 100%;
+  }
 }
