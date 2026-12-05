@@ -17,7 +17,7 @@ describe("session completion ownership", () => {
     [{ ...original, profileId: "profile-b" }, "profile switch"],
     [{ ...original, sessionId: "session-b" }, "session replacement"],
     [{ ...original, userId: null }, "sign-out"],
-  ])("rejects a stale completion after %s", (current) => {
+  ])("rejects a stale completion after %s", (_scenario, current) => {
     expect(isSessionCompletionOwner(current, original)).toBe(false);
   });
 });
