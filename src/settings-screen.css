@@ -17,6 +17,5 @@
 .settings-status{display:inline-flex;align-items:center;gap:8px;color:#dfbd83;font-size:10px}
 .settings-links{display:flex;flex-wrap:wrap;gap:9px;margin-top:12px}
 .settings-links button{min-height:44px;padding:10px 13px;border:1px solid rgba(201,161,106,.28);color:#dfbd83;background:#0d0a08;font-size:9px}
-.settings-screen button:focus-visible{outline:2px solid #f0d8ad;outline-offset:3px}
 @media(max-width:700px){.settings-grid{grid-template-columns:1fr}.settings-group-wide{grid-column:auto}.settings-row{align-items:flex-start;flex-direction:column}.settings-links button{flex:1 1 42%}}
 @media(prefers-reduced-motion:reduce){.settings-screen *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
