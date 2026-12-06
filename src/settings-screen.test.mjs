@@ -26,6 +26,14 @@ describe("Settings mobile layout and controls", () => {
     expect(styles).toContain("grid-template-columns: minmax(0, 1fr);");
   });
 
+
+  it("preserves safe-area spacing and prevents narrow-screen content overflow", () => {
+    expect(styles).toContain("env(safe-area-inset-bottom)");
+    expect(styles).toContain(".settings-screen .settings-row > div");
+    expect(styles).toContain("min-width: 0;");
+    expect(styles).toContain("overflow-wrap: anywhere;");
+  });
+
   it("keeps reduced-motion preference detection and the explicit privacy limitation", () => {
     expect(component).toContain("prefers-reduced-motion");
     expect(component).toContain("does not replace device security or encryption");
