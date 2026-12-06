@@ -107,12 +107,12 @@ const checks = [
   ["settings is a reachable app screen", mainSource.includes('screen==="settings"')],
   ["privacy mode masks private details without masking safety controls", referencePagesStyles.includes(".app.privacy-mode .profile h2") && referencePagesStyles.includes(".app.privacy-mode .cw-decrypted p") && !referencePagesStyles.includes(".app.privacy-mode .stop-controller")],
   ["tablet media frame choices use three comfortable columns", tabletStyles.includes(".media-frame-picker > div") && tabletStyles.includes("grid-template-columns: repeat(3, minmax(0, 1fr)) !important;")],
-  ["private journal mobile list uses one full-width entry per row", privateJournalStyles.includes("display:block;width:100%;margin-right:0;")],
-  ["private journal mobile entry titles wrap without truncation", privateJournalStyles.includes("white-space:normal;overflow-wrap:anywhere;line-height:1.45;")],
-  ["private journal mobile editor prevents iOS input zoom", privateJournalStyles.includes("font-size:16px;") && privateJournalStyles.includes(".ah-journal-editor input,")],
-  ["private journal mobile reflection field keeps at least 220px writing space", privateJournalStyles.includes("min-height:220px;")],
-  ["private journal mobile save and delete actions stack at full width", privateJournalStyles.includes("grid-template-columns:minmax(0,1fr);") && privateJournalStyles.includes(".ah-journal-actions button{") && privateJournalStyles.includes("width:100%;")],
-  ["private journal mobile backup actions remain full width", privateJournalStyles.includes(".ah-journal-backup-export,") && privateJournalStyles.includes("min-height:48px;")],
+  ["private journal mobile list uses one full-width entry per row", /\.ah-journal-list>button\s*\{[^}]*display\s*:\s*block\s*;[^}]*width\s*:\s*100%\s*;[^}]*margin-right\s*:\s*0\s*;/s.test(privateJournalStyles)],
+  ["private journal mobile entry titles wrap without truncation", /\.ah-journal-list>button strong\s*\{[^}]*white-space\s*:\s*normal\s*;[^}]*overflow-wrap\s*:\s*anywhere\s*;[^}]*line-height\s*:\s*1\.45\s*;/s.test(privateJournalStyles)],
+  ["private journal mobile editor prevents iOS input zoom", /\.ah-journal-editor input,[\s\S]*?font-size\s*:\s*16px\s*;/s.test(privateJournalStyles)],
+  ["private journal mobile reflection field keeps at least 220px writing space", /\.ah-journal-editor textarea\s*\{[^}]*min-height\s*:\s*220px\s*;/s.test(privateJournalStyles)],
+  ["private journal mobile save and delete actions stack at full width", /\.ah-journal-actions\s*\{[^}]*grid-template-columns\s*:\s*minmax\(0,\s*1fr\)\s*;/s.test(privateJournalStyles) && /\.ah-journal-actions button\s*\{[^}]*width\s*:\s*100%\s*;/s.test(privateJournalStyles)],
+  ["private journal mobile backup actions remain full width", /\.ah-journal-backup-export,[\s\S]*?\.ah-journal-backup-import\s*\{[^}]*width\s*:\s*100%\s*;[^}]*min-height\s*:\s*48px\s*;/s.test(privateJournalStyles)],
   ["tablet capture consent spans the complete control row", tabletStyles.includes(".media-capture-controls > .media-consent-check") && tabletStyles.includes("grid-column: 1 / -1 !important;")],
 ];
 
