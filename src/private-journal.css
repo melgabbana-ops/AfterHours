@@ -93,3 +93,32 @@
 .ah-journal-editor input:focus-visible,
 .ah-journal-editor textarea:focus-visible,
 .ah-journal-backup>input:focus-visible{outline:2px solid #f0d49a;outline-offset:3px}
+
+
+/* Mobile correction: keep each journal entry readable and controls reachable. */
+@media(max-width:520px){
+  .ah-journal-list>button{
+    display:block;
+    width:100%;
+    margin-right:0;
+  }
+  .ah-journal-list>button strong,
+  .ah-journal-list>button small{
+    overflow:visible;
+    text-overflow:clip;
+    white-space:normal;
+    overflow-wrap:anywhere;
+  }
+  .ah-journal-unlock input,
+  .ah-journal-editor input,
+  .ah-journal-editor textarea,
+  .ah-journal-backup>input{
+    font-size:16px;
+  }
+  .ah-journal-editor textarea{min-height:220px}
+  .ah-journal-actions{display:grid;grid-template-columns:1fr}
+  .ah-journal-actions .ah-journal-primary,
+  .ah-journal-actions .ah-journal-delete,
+  .ah-journal-backup-export,
+  .ah-journal-backup-import{width:100%;justify-content:center}
+}
