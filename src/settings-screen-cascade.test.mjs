@@ -7,7 +7,7 @@ describe("Settings focus cascade", () => {
   it("uses one shared visible-focus rule for both buttons and links", () => {
     expect(styles.match(/:focus-visible/g)).toHaveLength(1);
     expect(styles).toContain(".settings-screen :where(button, a):focus-visible");
-    expect(styles).toMatch(/outline:\\s*2px\\s+solid\\s+#f0d8ad;/);
-    expect(styles).toMatch(/outline-offset:\\s*3px;/);
+    expect(styles).toMatch(/outline:\s*2px\s+solid\s+#f0d8ad;/);
+    expect(styles).toMatch(/outline-offset:\s*3px;/);
   });
 });
