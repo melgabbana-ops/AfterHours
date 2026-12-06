@@ -1,6 +1,6 @@
 import { access, readFile } from "node:fs/promises";
 
-const [html, baseStyles, cinematicStyles, meditationStyles, rankStyles, worldAtmosphereStyles, worldExperienceStyles, referenceHomeStyles, referencePagesStyles, tabletStyles, coldOpenStyles, settingsStyles, mainSource, serviceWorker, onboarding, heroPoster, coldOpenSource, navigationSource] = await Promise.all([
+const [html, baseStyles, cinematicStyles, meditationStyles, rankStyles, worldAtmosphereStyles, worldExperienceStyles, referenceHomeStyles, referencePagesStyles, tabletStyles, coldOpenStyles, settingsStyles, privateJournalStyles, mainSource, serviceWorker, onboarding, heroPoster, coldOpenSource, navigationSource] = await Promise.all([
   readFile("index.html", "utf8"),
   readFile("src/styles.css", "utf8"),
   readFile("src/approved-cinematic.css", "utf8"),
@@ -13,6 +13,7 @@ const [html, baseStyles, cinematicStyles, meditationStyles, rankStyles, worldAtm
   readFile("src/tablet-layout.css", "utf8"),
   readFile("src/cold-open-intro.css", "utf8"),
   readFile("src/settings-screen.css", "utf8"),
+  readFile("src/private-journal.css", "utf8"),
   readFile("src/main.tsx", "utf8"),
   readFile("public/sw.js", "utf8"),
   readFile("src/Onboarding.tsx", "utf8"),
@@ -105,6 +106,12 @@ const checks = [
   ["direct safety and STOP links bypass the cold-open", navigationSource.includes('params.has("stop")') && navigationSource.includes('params.get("screen") === "safety"')],
   ["settings is a reachable app screen", mainSource.includes('screen==="settings"')],
   ["privacy mode masks private details without masking safety controls", referencePagesStyles.includes(".app.privacy-mode .profile h2") && referencePagesStyles.includes(".app.privacy-mode .cw-decrypted p") && !referencePagesStyles.includes(".app.privacy-mode .stop-controller")],
+  ["private journal mobile list uses one full-width entry per row", /\.ah-journal-list>button\s*\{[^}]*display\s*:\s*block\s*;[^}]*width\s*:\s*100%\s*;[^}]*margin-right\s*:\s*0\s*;/s.test(privateJournalStyles)],
+  ["private journal mobile entry titles wrap without truncation", /\.ah-journal-list>button strong\s*\{[^}]*white-space\s*:\s*normal\s*;[^}]*overflow-wrap\s*:\s*anywhere\s*;[^}]*line-height\s*:\s*1\.45\s*;/s.test(privateJournalStyles)],
+  ["private journal mobile editor prevents iOS input zoom", /\.ah-journal-editor input,[\s\S]*?font-size\s*:\s*16px\s*;/s.test(privateJournalStyles)],
+  ["private journal mobile reflection field keeps at least 220px writing space", /\.ah-journal-editor textarea\s*\{[^}]*min-height\s*:\s*220px\s*;/s.test(privateJournalStyles)],
+  ["private journal mobile save and delete actions stack at full width", /\.ah-journal-actions\s*\{[^}]*grid-template-columns\s*:\s*minmax\(0,\s*1fr\)\s*;/s.test(privateJournalStyles) && /\.ah-journal-actions button\s*\{[^}]*width\s*:\s*100%\s*;/s.test(privateJournalStyles)],
+  ["private journal mobile backup actions remain full width", /\.ah-journal-backup-export,[\s\S]*?\.ah-journal-backup-import\s*\{[^}]*width\s*:\s*100%\s*;[^}]*min-height\s*:\s*48px\s*;/s.test(privateJournalStyles)],
   ["tablet media frame choices use three comfortable columns", tabletStyles.includes(".media-frame-picker > div") && tabletStyles.includes("grid-template-columns: repeat(3, minmax(0, 1fr)) !important;")],
   ["tablet capture consent spans the complete control row", tabletStyles.includes(".media-capture-controls > .media-consent-check") && tabletStyles.includes("grid-column: 1 / -1 !important;")],
 ];
