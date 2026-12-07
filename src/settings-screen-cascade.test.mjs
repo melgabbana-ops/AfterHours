@@ -8,6 +8,6 @@ describe("Settings focus cascade", () => {
     expect(styles.match(/:focus-visible/g)).toHaveLength(1);
     expect(styles).toContain(".settings-screen :where(button, a):focus-visible");
     expect(styles).toMatch(/outline:\s*2px\s+solid\s+#f0d8ad\s*;/);
-    expect(styles).toMatch(/outline-offset:\s*3px(?:\s*;|\s*\})//);
+    expect(styles).toMatch(/outline-offset:\s*3px(?:\s*;|\s*\})/);
   });
 });
