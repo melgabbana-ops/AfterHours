@@ -77,6 +77,7 @@ const checks = [
   ["cold-open reduced motion disables entrance animation and transitions", coldOpenStyles.includes(".cold-open-copy{animation:none!important;filter:none!important;transform:none!important}") && coldOpenStyles.includes(".cold-open-screen *{scroll-behavior:auto!important;transition:none!important}")],
   ["settings screen collapses to one column on phones", settingsStyles.includes("@media(max-width:700px)") && settingsStyles.includes("grid-template-columns:1fr")],
   ["settings screen uses a two-column tablet and desktop grid", settingsStyles.includes("grid-template-columns:repeat(2,minmax(0,1fr))")],
+  ["Home shortcut grid has exactly one authoritative column declaration", (referenceHomeStyles.match(/\.ah-reference-home \.grid\.home-shortcuts\\s*\\{[^}]*grid-template-columns/g) ?? []).length === 1],
   ["Home shortcut grid matches its four-destination layout", (homeShortcutsMarkup.match(/<button className="tile"/g) ?? []).length === 4 && /onClick=\{\(\)=>setScreen\("profile"\)\}/.test(homeShortcutsMarkup)],
   ["final shared layout stylesheet is imported after legacy and tablet styles", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./tablet-layout.css";')],
   ["shared layout prevents horizontal viewport drift without creating a scroll container", /\.app\s*\{[^}]*overflow-x:\s*clip/i.test(layoutFinishStyles) && /\.app\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
