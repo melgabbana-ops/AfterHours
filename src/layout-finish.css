@@ -269,8 +269,23 @@
 
 @media (max-width: 360px) {
   .character-studio .character-preview {
-    grid-template-columns: minmax(88px, .72fr) minmax(0, 1fr) !important;
+    grid-template-columns: minmax(0, 1fr) !important;
     gap: 8px !important;
+  }
+
+  .character-studio .character-preview .character-art-frame {
+    width: min(100%, 220px);
+    margin-inline: auto;
+  }
+
+  .character-studio .character-preview-caption {
+    padding: 8px 4px 2px;
+    text-align: center;
+  }
+
+  .character-studio .character-preview-caption strong,
+  .character-studio .character-preview-caption small {
+    overflow-wrap: anywhere;
   }
 
   .character-studio .character-preview-caption strong {
