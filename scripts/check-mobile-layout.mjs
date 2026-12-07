@@ -109,6 +109,12 @@ const checks = [
   ["tablet capture consent spans the complete control row", tabletStyles.includes(".media-capture-controls > .media-consent-check") && tabletStyles.includes("grid-column: 1 / -1 !important;")],
 ];
 
+
+checks.push(
+  ["Games navigation aria-current covers every route that activates its tab", mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"||screen==="insights"?"page":undefined}')],
+  ["Profile navigation aria-current covers profile, settings and admin routes", mainSource.includes('aria-current={screen==="profile"||screen==="settings"||screen==="admin"?"page":undefined}')],
+);
+
 const failed = checks.filter(([, passed]) => !passed);
 for (const [label, passed] of checks) {
   console.log((passed ? "PASS " : "FAIL ") + label);
