@@ -107,6 +107,8 @@ const checks = [
   ["privacy mode masks private details without masking safety controls", referencePagesStyles.includes(".app.privacy-mode .profile h2") && referencePagesStyles.includes(".app.privacy-mode .cw-decrypted p") && !referencePagesStyles.includes(".app.privacy-mode .stop-controller")],
   ["tablet media frame choices use three comfortable columns", tabletStyles.includes(".media-frame-picker > div") && tabletStyles.includes("grid-template-columns: repeat(3, minmax(0, 1fr)) !important;")],
   ["tablet capture consent spans the complete control row", tabletStyles.includes(".media-capture-controls > .media-consent-check") && tabletStyles.includes("grid-column: 1 / -1 !important;")],
+  ["active session screen keeps an explicit accessible STOP action", /className="stop" onClick=\{\(\)=>stop\(\)\}><Square\/>\s*\{t\("Stop sessie","Stop session"\)\}<\/button>/.test(mainSource)],
+  ["active session STOP action keeps a 46px touch target", /\.experience-shell \.actions button\s*\{[^}]*min-height:\s*46px/i.test(styles)],
 ];
 
 const failed = checks.filter(([, passed]) => !passed);
