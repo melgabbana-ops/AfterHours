@@ -111,6 +111,7 @@ const checks = [
   ["privacy mode masks private details without masking safety controls", referencePagesStyles.includes(".app.privacy-mode .profile h2") && referencePagesStyles.includes(".app.privacy-mode .cw-decrypted p") && !referencePagesStyles.includes(".app.privacy-mode .stop-controller")],
   ["tablet media frame choices use three comfortable columns", tabletStyles.includes(".media-frame-picker > div") && tabletStyles.includes("grid-template-columns: repeat(3, minmax(0, 1fr)) !important;")],
   ["tablet capture consent spans the complete control row", tabletStyles.includes(".media-capture-controls > .media-consent-check") && tabletStyles.includes("grid-column: 1 / -1 !important;")],
+  ["Cinematic emergency actions both retain equal flexible touch targets at 360px and below", /@media \(max-width: 360px\)\s*\{[^}]*\.cw-emergency-dock-copy\s*\{[^}]*clip:\s*rect\(0,\s*0,\s*0,\s*0\)[^}]*\}[^}]*\.cw-emergency-dock button\s*\{[^}]*flex:\s*1 1 0[^}]*min-width:\s*0/i.test(worldExperienceStyles)],
 ];
 
 
