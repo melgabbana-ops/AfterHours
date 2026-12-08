@@ -119,6 +119,13 @@ checks.push(
   ["Profile navigation aria-current covers profile, settings and admin routes", mainSource.includes('aria-current={screen==="profile"||screen==="settings"||screen==="admin"?"page":undefined}')],
 );
 
+
+checks.push(
+  ["Cinematic emergency dock gives status copy its own row at 360px and below", cinematicStyles.includes("grid-template-columns: repeat(2, minmax(0, 1fr));") && cinematicStyles.includes(".cw-emergency-dock-copy {\n    grid-column: 1 / -1;")],
+  ["Cinematic emergency actions remain full-width 48px touch targets at 360px and below", /\.cw-emergency-dock button\s*\{[^}]*width:\s*100%[^}]*min-height:\s*48px/s.test(cinematicStyles)],
+  ["Cinematic STOP spans the row when PAUSE is not rendered", cinematicStyles.includes(".cw-emergency-dock:not(:has(.cw-emergency-pause)) .cw-emergency-stop")],
+);
+
 const failed = checks.filter(([, passed]) => !passed);
 for (const [label, passed] of checks) {
   console.log((passed ? "PASS " : "FAIL ") + label);
