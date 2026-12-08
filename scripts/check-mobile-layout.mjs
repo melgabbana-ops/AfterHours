@@ -92,6 +92,7 @@ const checks = [
   ["shared layout preserves visible keyboard focus", /:focus-visible\s*\{[^}]*outline:\s*2px solid/i.test(layoutFinishStyles)],
   ["shared layout honors reduced motion", layoutFinishStyles.includes("@media (prefers-reduced-motion: reduce)")],
   ["Cinematic World hero, experience and panels disable entrance animation for reduced motion", /@media\s*\(prefers-reduced-motion:\s*reduce\)\s*\{[^}]*\.cw-hero,[^}]*\.cw-experience,[^}]*\.cw-panel[^}]*animation:\s*none\s*!important/i.test(worldExperienceStyles)],
+  ["Cinematic World editorial modules stack into one column on narrow phones", /@media\s*\(\s*max-width:\s*600px\s*\)\s*\{[\s\S]*?\.cw-world\\\[data-tab=\\\"director\\\"\\\][\s\S]*?grid-template-columns:\s*minmax\(0,\s*1fr\)/i.test(worldExperienceStyles)],
   ["every declared app screen has a render branch", (() => {
     const declared = screenTypes.match(/export type Screen\s*=\s*([^;]+);/)?.[1] ?? "";
     const names = [...declared.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
