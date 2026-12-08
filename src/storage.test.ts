@@ -45,7 +45,8 @@ describe("local persistence", () => {
   it("returns a safe default when no saved state exists", () => {
     const state = loadState();
 
-    expect(state.profile.username).toBe("nightwalker");
+    expect(state.profile.displayName).toBe("Curious Sub");
+    expect(state.profile.username).toBe("curioussub");
     expect(state.session.status).toBe("ready");
     expect(state.consent.status).toBe("pending");
     expect(state.ageConfirmed).toBe(false);
@@ -79,7 +80,7 @@ describe("local persistence", () => {
     for (const invalidState of invalidStates) {
       localStorageMock.setItem("afterhours.state.v1", JSON.stringify(invalidState));
       const restored = loadState();
-      expect(restored.profile.username).toBe("nightwalker");
+      expect(restored.profile.username).toBe("curioussub");
       expect(restored.session.status).toBe("ready");
       expect(restored.consent.status).toBe("pending");
     }
@@ -90,7 +91,7 @@ describe("local persistence", () => {
 
     const state = loadState();
 
-    expect(state.profile.username).toBe("nightwalker");
+    expect(state.profile.username).toBe("curioussub");
     expect(state.session.status).toBe("ready");
   });
 
