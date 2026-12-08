@@ -1449,3 +1449,23 @@
     padding: 20px !important;
   }
 }
+
+/* Game Selection copy: the legacy .app .game-select-grid rules are more
+   specific than the shared editorial defaults above. Keep the card hierarchy
+   readable without changing the existing mobile/tablet grid composition. */
+.app .game-select-grid .experience-choice > .eyebrow {
+  font-size: 10px !important;
+  line-height: 1.4 !important;
+}
+.app .game-select-grid .experience-choice > strong {
+  font-size: 16px !important;
+  line-height: 1.35 !important;
+}
+.app .game-select-grid .experience-choice > small {
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+}
+.app .game-select-grid .experience-choice .choice-action {
+  font-size: 11px !important;
+  line-height: 1.5 !important;
+}
