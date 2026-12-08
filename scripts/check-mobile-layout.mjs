@@ -121,9 +121,9 @@ checks.push(
 
 
 checks.push(
-  ["Cinematic emergency dock gives status copy its own row at 360px and below", cinematicStyles.includes("grid-template-columns: repeat(2, minmax(0, 1fr));") && cinematicStyles.includes(".cw-emergency-dock-copy {\n    grid-column: 1 / -1;")],
-  ["Cinematic emergency actions remain full-width 48px touch targets at 360px and below", /\.cw-emergency-dock button\s*\{[^}]*width:\s*100%[^}]*min-height:\s*48px/s.test(cinematicStyles)],
-  ["Cinematic STOP spans the row when PAUSE is not rendered", cinematicStyles.includes(".cw-emergency-dock:not(:has(.cw-emergency-pause)) .cw-emergency-stop")],
+  ["Cinematic emergency dock gives status copy its own row at 360px and below", worldExperienceStyles.includes("grid-template-columns: repeat(2, minmax(0, 1fr));") && worldExperienceStyles.includes(".cw-emergency-dock-copy {\n    grid-column: 1 / -1;")],
+  ["Cinematic emergency actions remain full-width 48px touch targets at 360px and below", /\.cw-emergency-dock button\s*\{[^}]*width:\s*100%[^}]*min-height:\s*48px/s.test(worldExperienceStyles)],
+  ["Cinematic STOP spans the row when PAUSE is not rendered", worldExperienceStyles.includes(".cw-emergency-dock:not(:has(.cw-emergency-pause)) .cw-emergency-stop")],
 );
 
 const failed = checks.filter(([, passed]) => !passed);
