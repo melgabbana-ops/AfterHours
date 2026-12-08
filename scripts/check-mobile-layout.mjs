@@ -115,8 +115,8 @@ const checks = [
 
 
 checks.push(
-  ["active session screen keeps an explicit STOP action wired to the immediate stop handler", /<button className="stop" onClick=\\{\\(\\)=>stop\\(\\)\\}>\\s*<Square\\/>\\s*\\{t\\("Stop sessie","Stop session"\\)\\}\\s*<\\/button>/.test(mainSource)],
-  ["active session STOP control keeps a 50px minimum touch target", /\\.ah-session-screen \\.actions button\\s*\\{[^}]*min-height:\\s*50px/i.test(layoutFinishStyles)],
+  ["active session screen keeps an explicit STOP action wired to the immediate stop handler", /<button className="stop" onClick=\{\(\)=>stop\(\)\}>\s*<Square\/>\s*\{t\("Stop sessie","Stop session"\)\}\s*<\/button>/.test(mainSource)],
+  ["active session STOP control keeps a 50px minimum touch target", /\.ah-session-screen \.actions button\s*\{[^}]*min-height:\s*50px/i.test(layoutFinishStyles)],
 );
 
 checks.push(
