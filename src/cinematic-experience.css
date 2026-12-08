@@ -947,3 +947,26 @@
 .cw-roulette-panel .cw-privacy-note{margin:0;padding:10px 12px;border-left:2px solid rgba(207,174,121,.55);background:rgba(0,0,0,.2)}
 .cw-roulette-panel .cw-text-button{justify-self:start;display:inline-flex;align-items:center;gap:7px;min-height:40px}
 @media(max-width:520px){.cw-roulette-panel{padding:13px}.cw-roulette-panel .cw-card-actions{display:grid;grid-template-columns:1fr 1fr}.cw-roulette-panel .cw-card-actions>.cw-primary{grid-column:1/-1}.cw-roulette-panel .cw-card-actions>button{width:100%;min-height:46px}.cw-roulette-result{min-height:160px;padding:18px 12px}}
+
+
+/* Keep both emergency actions usable at the narrowest supported phone width. */
+@media (max-width: 360px) {
+  .cw-emergency-dock-copy {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+  .cw-emergency-dock button {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 6px;
+    font-size: 9px;
+    letter-spacing: .04em;
+  }
+}
