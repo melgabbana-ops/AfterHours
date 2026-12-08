@@ -947,3 +947,15 @@
 .cw-roulette-panel .cw-privacy-note{margin:0;padding:10px 12px;border-left:2px solid rgba(207,174,121,.55);background:rgba(0,0,0,.2)}
 .cw-roulette-panel .cw-text-button{justify-self:start;display:inline-flex;align-items:center;gap:7px;min-height:40px}
 @media(max-width:520px){.cw-roulette-panel{padding:13px}.cw-roulette-panel .cw-card-actions{display:grid;grid-template-columns:1fr 1fr}.cw-roulette-panel .cw-card-actions>.cw-primary{grid-column:1/-1}.cw-roulette-panel .cw-card-actions>button{width:100%;min-height:46px}.cw-roulette-result{min-height:160px;padding:18px 12px}}
+
+/* Cinematic World entrance and panels must not animate when reduced motion is requested. */
+@media (prefers-reduced-motion: reduce) {
+  .cw-hero,
+  .cw-experience,
+  .cw-panel {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
