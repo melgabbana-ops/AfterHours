@@ -963,3 +963,15 @@
     filter: none !important;
   }
 }
+
+
+/* Keep editorial modules readable when their desktop grids reach narrow phone widths. */
+@media (max-width: 600px) {
+  .cw-world[data-tab="director"] .cw-section--director,
+  .cw-world[data-tab="vault"] .cw-section--vault,
+  .cw-world[data-tab="invitation"] .cw-section--invitation,
+  .cw-world[data-tab="deck"] .cw-section--deck,
+  .cw-world[data-tab="club"] .cw-section--club {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
