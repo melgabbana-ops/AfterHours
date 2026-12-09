@@ -115,6 +115,8 @@ const checks = [
 
 
 checks.push(
+  ["floating STOP and PAUSE controls keep a 48px minimum touch target", /\.stop-controller button\s*\{[^}]*min-height\s*:\s*48px/i.test(baseStyles)],
+  ["floating emergency controller stays above fixed bottom navigation", /\.stop-controller\s*\{[^}]*z-index\s*:\s*8/i.test(baseStyles) && /nav\s*\{[^}]*z-index\s*:\s*5/i.test(baseStyles)],
   ["Games navigation aria-current covers every route that activates its tab", mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"||screen==="insights"?"page":undefined}')],
   ["Profile navigation aria-current covers profile, settings and admin routes", mainSource.includes('aria-current={screen==="profile"||screen==="settings"||screen==="admin"?"page":undefined}')],
 );
