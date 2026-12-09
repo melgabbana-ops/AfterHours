@@ -951,10 +951,12 @@
 
 /* Cinematic Experience entrance effects respect the user's reduced-motion preference. */
 @media (prefers-reduced-motion: reduce) {
-  .cw-hero,
-  .cw-experience,
-  .cw-panel,
-  .cw-section {
+  .cw-world[data-tab] .cw-hero,
+  .cw-world[data-tab] .cw-experience,
+  .cw-world[data-tab] .cw-panel,
+  .cw-world[data-tab] .cw-section,
+  .cw-world[data-tab] .cw-scene-card,
+  .cw-world[data-tab] .cw-progress span {
     animation: none !important;
     transition: none !important;
     transform: none !important;
