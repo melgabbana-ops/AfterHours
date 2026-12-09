@@ -102,7 +102,7 @@ describe("Director's Room session draft recovery", () => {
     expect(saveDirectorSceneDraft(" ", draft, storage)).toBe(false);
     expect(clearDirectorSceneDraft(" ", storage)).toBe(false);
   });
-});
+
 
   it("keeps the previous draft intact when a storage quota error rejects the next save", () => {
     const key = "afterhours.director-scene-draft.v1:player-a";
@@ -142,3 +142,4 @@ describe("Director's Room session draft recovery", () => {
     expect(clearDirectorSceneDraft("player-a", storage)).toBe(false);
     expect(storage.getItem(key)).toBe(original);
   });
+});
