@@ -103,3 +103,42 @@ describe("Director's Room session draft recovery", () => {
     expect(clearDirectorSceneDraft(" ", storage)).toBe(false);
   });
 });
+
+  it("keeps the previous draft intact when a storage quota error rejects the next save", () => {
+    const key = "afterhours.director-scene-draft.v1:player-a";
+    const original = JSON.stringify(draft);
+    const storage = {
+      getItem: (requestedKey: string) => requestedKey === key ? original : null,
+      setItem: () => { throw new Error("quota exceeded"); },
+      removeItem: () => undefined,
+    };
+
+    expect(saveDirectorSceneDraft("player-a", { ...draft, title: "Replacement" }, storage)).toBe(false);
+    expect(storage.getItem(key)).toBe(original);
+    expect(loadDirectorSceneDraft("player-a", storage)).toEqual({ status: "restored", draft });
+  });
+
+  it("does not report a successful save when read-back differs from the submitted value", () => {
+    const key = "afterhours.director-scene-draft.v1:player-a";
+    let stored: string | null = null;
+    const storage = {
+      getItem: (requestedKey: string) => requestedKey === key ? stored : null,
+      setItem: (_requestedKey: string, value: string) => { stored = value + " "; },
+      removeItem: () => undefined,
+    };
+
+    expect(saveDirectorSceneDraft("player-a", draft, storage)).toBe(false);
+  });
+
+  it("does not report a successful clear when storage ignores removeItem", () => {
+    const key = "afterhours.director-scene-draft.v1:player-a";
+    const original = JSON.stringify(draft);
+    const storage = {
+      getItem: (requestedKey: string) => requestedKey === key ? original : null,
+      setItem: () => undefined,
+      removeItem: () => undefined,
+    };
+
+    expect(clearDirectorSceneDraft("player-a", storage)).toBe(false);
+    expect(storage.getItem(key)).toBe(original);
+  });
