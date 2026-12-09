@@ -119,6 +119,11 @@ checks.push(
   ["Profile navigation aria-current covers profile, settings and admin routes", mainSource.includes('aria-current={screen==="profile"||screen==="settings"||screen==="admin"?"page":undefined}')],
 );
 
+
+checks.push(
+  ["Cinematic World editorial modules collapse to one readable column at 600px and below", /@media \(max-width: 600px\)[\s\S]*\.cw-world\[data-tab="director"\] \.cw-section--director,[\s\S]*\.cw-world\[data-tab="club"\] \.cw-section--club[\s\S]*grid-template-columns: minmax\(0, 1fr\)/.test(worldExperienceStyles)],
+);
+
 const failed = checks.filter(([, passed]) => !passed);
 for (const [label, passed] of checks) {
   console.log((passed ? "PASS " : "FAIL ") + label);
