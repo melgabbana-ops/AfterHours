@@ -148,4 +148,10 @@ describe("Character Studio appearance", () => {
       "accessory", "faceShape", "gender", "hair", "hairStyle", "mask", "neckDetail", "outfit", "persona", "skin", "tattoos",
     ]);
   });
+  it("keeps rank progress labels readable on narrow screens", () => {
+    const styles = readFileSync(new URL("./CharacterRankEvolution.css", import.meta.url), "utf8");
+    expect(styles).toContain(".character-rank-meta small{color:#aaa092;font-size:10px;line-height:1.45;}");
+    expect(styles).toContain(".character-rank-meta small{font-size:10px}");
+  });
+
 });
