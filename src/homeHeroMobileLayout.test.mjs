@@ -2,6 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 const cssSource = readFileSync(new URL("./approved-cinematic.css", import.meta.url), "utf8");
+const referenceHomeCss = readFileSync(new URL("./reference-home.css", import.meta.url), "utf8");
+const mainSource = readFileSync(new URL("./main.tsx", import.meta.url), "utf8");
 
 describe("mobile home hero hierarchy", () => {
   it("keeps the portrait in a top-aligned visual zone on phones", () => {
