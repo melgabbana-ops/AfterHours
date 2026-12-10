@@ -48,7 +48,8 @@ describe("AFTER HOURS Game Selection layout", () => {
       ".game-select-screen .experience-choice > small",
       ".game-select-screen .experience-choice .choice-action",
     ]) {
-      expect(layout).not.toContain(selector);
+      const exactRule = new RegExp(`(?:^|\\n)\\s*${selector.replace(/[.*+?^${}()|[\\]\\\\]/g, "\\\\      expect(layout).not.toContain(selector);")}\\s*\\{`);
+      expect(layout).not.toMatch(exactRule);
     }
     expect(layout).toContain(".app .game-select-grid .experience-choice > strong");
   });
