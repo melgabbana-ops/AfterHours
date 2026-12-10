@@ -226,14 +226,10 @@
   height: 1px;
   background: rgba(200,148,69,.58);
 }
-to { transform: translateX(175%); }
-}
 @media(max-width:620px) {
   .teaser-coming-soon-label { font-size: 7px; gap: 7px; }
   .teaser-coming-soon-label span { width: 14px; flex: 0 0 auto; }
 }
-@media(prefers-reduced-motion:reduce) {
-  }
 
 
 
