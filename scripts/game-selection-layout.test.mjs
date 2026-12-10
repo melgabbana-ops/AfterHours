@@ -48,7 +48,8 @@ describe("AFTER HOURS Game Selection layout", () => {
       ".game-select-screen .experience-choice > small",
       ".game-select-screen .experience-choice .choice-action",
     ]) {
-      expect(layout.split(/\r?\n/).map((line) => line.trim())).not.toContain(selector);
+      const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\      expect(layout.split(/\r?\n/).map((line) => line.trim())).not.toContain(selector);");
+      expect(layout).not.toMatch(new RegExp(`^\\s*${escapedSelector}\\s*(?:,|\\{)`, "m"));
     }
     expect(layout).toContain(".app .game-select-grid .experience-choice > strong");
   });
