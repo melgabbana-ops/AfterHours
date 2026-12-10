@@ -42,14 +42,18 @@ describe("AFTER HOURS Game Selection layout", () => {
     expect(layout).toContain("@media (hover: hover) and (prefers-reduced-motion: no-preference)");
   });
   it("keeps card typography in the specific editorial layer instead of duplicate low-specificity overrides", () => {
+    const ruleSelectors = layout
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.endsWith("{"))
+      .map((line) => line.slice(0, -1).trim());
     for (const selector of [
       ".game-select-screen .experience-choice .eyebrow",
       ".game-select-screen .experience-choice > strong",
       ".game-select-screen .experience-choice > small",
       ".game-select-screen .experience-choice .choice-action",
     ]) {
-      const escapedSelector = selector.replace(/[.*+?^${}()|[\]\\]/g, "\\      expect(layout.split(/\r?\n/).map((line) => line.trim())).not.toContain(selector);");
-      expect(layout).not.toMatch(new RegExp(`^\\s*${escapedSelector}\\s*(?:,|\\{)`, "m"));
+      expect(ruleSelectors).not.toContain(selector);
     }
     expect(layout).toContain(".app .game-select-grid .experience-choice > strong");
   });
