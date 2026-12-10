@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { CHARACTER_PERSONAS, PERSONA_AVATAR_PRESETS, getCharacterPersonaLabel, normalizeCharacterLook, resolveCharacterLookForProfile } from "./CharacterStudio";
 
