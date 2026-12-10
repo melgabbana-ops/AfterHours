@@ -75,6 +75,11 @@ describe("shouldShowTeaser", () => {
     expect(shouldShowTeaser("?screen=radio")).toBe(true);
   });
 
+  it("does not present simulated build progress on the public landing page", () => {
+    expect(teaserSource).not.toContain('className="teaser-build-status"');
+    expect(teaserSource).not.toContain('className="teaser-build-track"');
+  });
+
   it("provides an obvious public landing action that opens the app preview", () => {
     expect(teaserSource).toContain('className="teaser-enter"');
     expect(teaserSource).toContain('url.searchParams.set("enter", "1")');
