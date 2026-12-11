@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isMissionCompletionPayload, isRemoteMissionProgressPayload } from "./missions";
+import { getMissionSyncStatus, isMissionCompletionPayload, isRemoteMissionProgressPayload } from "./missions";
 
 const validCompletion = {
   mission_id: "daily-intention",
@@ -92,5 +92,16 @@ describe("mission completion RPC payload", () => {
     expect(isMissionCompletionPayload(null, "daily-intention")).toBe(false);
     expect(isMissionCompletionPayload([], "daily-intention")).toBe(false);
     expect(isMissionCompletionPayload(validCompletion, "unknown-mission")).toBe(false);
+  });
+});
+
+
+describe("mission sync account state", () => {
+  it("allows a signed-in account with no completed missions to start", () => {
+    expect(getMissionSyncStatus(true)).toBe("ready");
+  });
+
+  it("requires sign-in only when there is no authenticated account", () => {
+    expect(getMissionSyncStatus(false)).toBe("login-required");
   });
 });
