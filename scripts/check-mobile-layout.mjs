@@ -20,8 +20,8 @@ const [html, baseStyles, cinematicStyles, meditationStyles, rankStyles, worldAtm
   readFile("src/ColdOpenIntro.tsx", "utf8"),
   readFile("src/navigation.ts", "utf8"),
 ]);
-const styles = baseStyles + "\n" + cinematicStyles + "\n" + meditationStyles + "\n" + rankStyles + "\n" + worldAtmosphereStyles + "\n" + worldExperienceStyles + "\n" + referenceHomeStyles + "\n" + referencePagesStyles + "\n" + tabletStyles + "\n" + coldOpenStyles + "\n" + settingsStyles;
 const layoutFinishStyles = await readFile("src/layout-finish.css", "utf8");
+const styles = baseStyles + "\n" + cinematicStyles + "\n" + meditationStyles + "\n" + rankStyles + "\n" + worldAtmosphereStyles + "\n" + worldExperienceStyles + "\n" + referenceHomeStyles + "\n" + referencePagesStyles + "\n" + tabletStyles + "\n" + coldOpenStyles + "\n" + settingsStyles + "\n" + layoutFinishStyles;
 const screenTypes = await readFile("src/types.ts", "utf8");
 const characterStudioSource = await readFile("src/CharacterStudio.tsx", "utf8");
 
