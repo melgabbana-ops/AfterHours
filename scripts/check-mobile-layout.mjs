@@ -115,6 +115,11 @@ const checks = [
 
 
 checks.push(
+  ["active session screen keeps an explicit STOP action wired to the immediate stop handler", /<button className="stop" onClick=\{\(\)=>stop\(\)\}>\s*<Square\/>\s*\{t\("Stop sessie","Stop session"\)\}\s*<\/button>/.test(mainSource)],
+  ["active session STOP control keeps a 50px minimum touch target", /\.ah-session-screen \.actions button\s*\{[^}]*min-height:\s*50px/i.test(layoutFinishStyles)],
+);
+
+checks.push(
   ["Games navigation aria-current covers every route that activates its tab", mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"||screen==="insights"?"page":undefined}')],
   ["Profile navigation aria-current covers profile, settings and admin routes", mainSource.includes('aria-current={screen==="profile"||screen==="settings"||screen==="admin"?"page":undefined}')],
 );
