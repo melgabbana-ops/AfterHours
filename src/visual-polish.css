@@ -64,3 +64,24 @@ html,body,#root{background:#050505;color:var(--ah-ivory)}
 @media(prefers-reduced-motion:reduce){
  .app :where(*),.app :where(*::before),.app :where(*::after){scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* The public intro and maintenance surfaces share the same readable casing. */
+:where(.teaser-screen,.maintenance-screen,.cold-open-screen) :where(h1,h2,h3,h4){
+ text-transform:none!important;letter-spacing:.01em!important;
+}
+:where(.teaser-screen,.maintenance-screen,.cold-open-screen) :where(button,a,[role="button"]){
+ text-transform:none!important;letter-spacing:.025em!important;
+}
+:where(.teaser-screen,.maintenance-screen,.cold-open-screen) :where(.eyebrow,.teaser-private,.maintenance-eyebrow,.cold-open-kicker,.cold-open-footer){
+ text-transform:none!important;letter-spacing:.08em!important;
+}
+:where(.teaser-screen,.maintenance-screen,.cold-open-screen) :where(p,small){
+ line-height:1.6;
+}
+.teaser-screen .teaser-logo,.maintenance-screen .maintenance-logo{
+ max-width:min(190px,52vw);max-height:58px;object-fit:contain;
+}
+@media(max-width:600px){
+ .teaser-screen :where(.teaser-feature-card,.moodboard-feature-card){border-radius:12px}
+ .maintenance-screen h1{font-size:clamp(38px,11vw,62px)}
+}
