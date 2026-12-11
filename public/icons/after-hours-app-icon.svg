@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<title>After Hours</title>
+<defs><radialGradient id="bg"><stop stop-color="#24190f"/><stop offset="1" stop-color="#050505"/></radialGradient><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c8"/><stop offset=".5" stop-color="#d8b77e"/><stop offset="1" stop-color="#8f673c"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#bg)"/>
+<circle cx="256" cy="256" r="205" fill="none" stroke="#8f673c" stroke-opacity=".5" stroke-width="2"/>
+<circle cx="256" cy="256" r="190" fill="none" stroke="url(#g)" stroke-width="3"/>
+<path d="M151 365V224a105 105 0 0 1 210 0v141" fill="none" stroke="url(#g)" stroke-width="10" stroke-linecap="round"/>
+<path d="M183 365V229a73 73 0 0 1 146 0v136" fill="none" stroke="#8f673c" stroke-width="3"/>
+<path d="M270 100a53 53 0 1 0 54 77 45 45 0 1 1-54-77Z" fill="url(#g)"/>
+<text x="256" y="319" text-anchor="middle" fill="#f4e7d2" font-family="Georgia,serif" font-size="116" letter-spacing="-8">Ah</text>
+<path d="M194 389h124" stroke="url(#g)" stroke-width="3" stroke-linecap="round"/>
+</svg>

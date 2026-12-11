@@ -1,7 +1,7 @@
 {
-  "name": "AFTER HOURS",
-  "short_name": "AFTER HOURS",
-  "description": "AFTER HOURS: installeerbare, touch-first ervaring voor iPhone, Android, iPad en tablets.",
+  "name": "After Hours",
+  "short_name": "After Hours",
+  "description": "After Hours: installeerbare, touch-first ervaring voor iPhone, Android, iPad en tablets. Consent eerst.",
   "lang": "nl",
   "start_url": "./",
   "scope": "./",
