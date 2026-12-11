@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import rankEvolutionStyles from "./CharacterRankEvolution.css?raw";
 import { describe, expect, it, vi } from "vitest";
 import { CHARACTER_PERSONAS, PERSONA_AVATAR_PRESETS, getCharacterPersonaLabel, normalizeCharacterLook, resolveCharacterLookForProfile } from "./CharacterStudio";
 
@@ -149,8 +149,7 @@ describe("Character Studio appearance", () => {
     ]);
   });
   it("keeps rank progress labels readable on narrow screens", () => {
-    const styles = readFileSync(new URL("./CharacterRankEvolution.css", import.meta.url), "utf8");
-    expect(styles).toContain(".character-rank-meta small{color:#aaa092;font-size:10px;line-height:1.45;}");
+    expect(rankEvolutionStyles).toContain(".character-rank-meta small{color:#aaa092;font-size:10px;line-height:1.45;}");
     expect(styles).toContain(".character-rank-meta small{font-size:10px}");
   });
 
