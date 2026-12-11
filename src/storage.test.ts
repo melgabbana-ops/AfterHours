@@ -56,7 +56,6 @@ describe("local persistence", () => {
     const state = defaultState();
     state.profile.displayName = "Night Test";
     state.profile.xp = 240;
-    state.profile.level = 2; // Keep the round-trip fixture internally consistent with XP.
     state.session.status = "paused";
     state.session.round = 1;
 
