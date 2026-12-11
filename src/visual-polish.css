@@ -1,0 +1,66 @@
+/* AFTER HOURS · Quiet luxury visual system
+   Consolidates the shared visual voice without changing component behavior. */
+:root{
+  --ah-ink:#050505;
+  --ah-panel:#100d0a;
+  --ah-panel-raised:#17120d;
+  --ah-gold:#d8b77e;
+  --ah-gold-soft:#f0d6a4;
+  --ah-ivory:#f4e7d2;
+  --ah-muted:#c2b29a;
+  --ah-hairline:rgba(216,183,126,.25);
+}
+html,body,#root{background:#050505;color:var(--ah-ivory)}
+.app{background:#050505!important;color:var(--ah-ivory)!important}
+.app :where(h1,h2,h3,h4){text-transform:none!important;letter-spacing:normal}
+.app :where(button,a,[role="button"]){text-transform:none!important;letter-spacing:.025em}
+.app :where(.eyebrow,.cold-open-kicker,.cold-open-footer,.teaser-private){text-transform:none!important;letter-spacing:.09em!important}
+.app :where(p,small,label,.helper-text,.muted){letter-spacing:normal}
+.app :where(p){line-height:1.65}
+.app :where(button,a,[role="button"]){-webkit-tap-highlight-color:transparent}
+.app :where(button:focus-visible,a:focus-visible,[role="button"]:focus-visible){outline:2px solid var(--ah-gold-soft);outline-offset:3px}
+.app :where(input,textarea,select){font:inherit}
+.app :where(.eyebrow){font-size:11px!important;color:var(--ah-gold)!important;font-weight:600}
+.app :where(.app-card,.tile,.gamecard,.experience-choice,.cw-card,.cw-panel){border-color:var(--ah-hairline)}
+.app>header{min-height:64px;background:rgba(5,5,5,.96)!important;border-bottom:1px solid var(--ah-hairline)!important;backdrop-filter:blur(16px)}
+.app>header .brand-nav img{max-width:148px;max-height:34px;object-fit:contain}
+.app>nav{min-height:66px;background:rgba(5,5,5,.97)!important;border-top:1px solid var(--ah-hairline)!important;backdrop-filter:blur(18px)}
+.app>nav button{font-size:12px!important;font-weight:500!important;color:#b9a98f!important}
+.app>nav button.active{color:var(--ah-gold-soft)!important}
+.app :where(.gold,.home-start,.completion-primary,.consent-submit,.spotify-open){font-size:14px!important;font-weight:650!important;letter-spacing:.025em!important;text-transform:none!important;border-radius:8px!important}
+.app :where(.back){font-size:13px!important;letter-spacing:normal!important;text-transform:none!important;border-radius:8px!important}
+.app :where(.experience-choice){border-radius:12px!important}
+.app :where(.experience-choice .eyebrow){font-size:11px!important}
+.app :where(.experience-choice>strong){font-size:17px!important;line-height:1.35!important;letter-spacing:.01em!important;text-transform:none!important}
+.app :where(.experience-choice>small){font-size:13px!important;line-height:1.6!important}
+.app :where(.experience-choice .choice-action){font-size:12px!important;letter-spacing:.02em!important;text-transform:none!important}
+.app :where(.game-select-head h2){font-size:clamp(29px,7vw,38px)!important;letter-spacing:.01em!important;text-transform:none!important}
+.app :where(.game-select-head p){font-size:14px!important;line-height:1.65!important}
+.app :where(.consent-check){font-size:13px!important;line-height:1.55!important}
+.app :where(.consent-checks-legend){font-size:13px!important;letter-spacing:.02em!important;text-transform:none!important}
+.app :where(.consent-checks-help){font-size:12px!important}
+.app :where(.cold-open-title){text-transform:none!important;letter-spacing:.01em!important}
+.app :where(.cold-open-lede){font-size:clamp(14px,1.5vw,16px)!important}
+.app :where(.cold-open-actions button){font-size:13px!important;letter-spacing:.02em!important;text-transform:none!important;border-radius:9px}
+.app :where(.cold-open-age-note,.cold-open-session-note){font-size:12px!important}
+.app :where(.cold-open-footer){font-size:10px!important;letter-spacing:.06em!important;text-transform:none!important}
+.app :where(.badge-showcase-intro,.badge-copy span,.badge-unlock-meta small,.badge-showcase-footnote){font-size:12px!important;line-height:1.55!important}
+.app :where(.badge-showcase-heading h3){font-size:18px!important;letter-spacing:normal!important;text-transform:none!important}
+@media(max-width:600px){
+ .app>header{min-height:58px}
+ .app>header .brand-nav img{max-width:126px;max-height:30px}
+ .app>nav{min-height:62px;padding-bottom:env(safe-area-inset-bottom)}
+ .app>nav button{font-size:11px!important}
+ .app :where(.game-select-screen,.ah-editorial-screen,.ah-profile-screen,.radio-room,.insights){padding-left:16px!important;padding-right:16px!important}
+ .app :where(.game-select-head){margin:8px auto 20px!important}
+ .app :where(.game-select-head p){font-size:13px!important}
+ .app :where(.experience-choice){min-height:196px!important;padding:18px!important}
+ .app :where(.experience-choice>strong){font-size:17px!important}
+ .app :where(.experience-choice>small){font-size:13px!important}
+ .app :where(.cold-open-content){padding:34px 0!important;gap:22px!important}
+ .app :where(.cold-open-title){font-size:clamp(48px,13vw,76px)!important}
+ .app :where(.cold-open-actions button){min-height:50px;font-size:13px!important}
+}
+@media(prefers-reduced-motion:reduce){
+ .app :where(*),.app :where(*::before),.app :where(*::after){scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
