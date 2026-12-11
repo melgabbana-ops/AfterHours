@@ -85,3 +85,63 @@ html,body,#root{background:#050505;color:var(--ah-ivory)}
  .teaser-screen :where(.teaser-feature-card,.moodboard-feature-card){border-radius:12px}
  .maintenance-screen h1{font-size:clamp(38px,11vw,62px)}
 }
+
+/* Home screen: reduce visual crowding and give every element room to breathe. */
+.app :where(h1,h2,h3,h4,.eyebrow,button,a,[role="button"],summary){
+ text-transform:none!important;
+}
+.ah-reference-home{
+ max-width:560px!important;
+ padding-left:18px!important;padding-right:18px!important;
+}
+.ah-reference-home .hero.home-hero{
+ min-height:clamp(390px,56dvh,470px)!important;
+ width:calc(100% + 36px)!important;
+ margin-left:-18px!important;margin-right:-18px!important;
+ padding:24px 22px 28px!important;
+}
+.ah-reference-home .home-wordmark{
+ width:min(170px,48vw)!important;max-height:50px!important;
+}
+.ah-reference-home .hero.home-hero .eyebrow{
+ font-size:11px!important;letter-spacing:.08em!important;
+}
+.ah-reference-home .hero.home-hero h2{
+ font-size:clamp(30px,7vw,39px)!important;
+ line-height:1.12!important;letter-spacing:0!important;
+}
+.ah-reference-home .home-intro{
+ max-width:340px!important;font-size:14px!important;line-height:1.6!important;
+}
+.ah-reference-home .home-start{
+ width:min(100%,300px)!important;min-height:50px!important;
+ font-size:14px!important;letter-spacing:.02em!important;
+}
+.ah-reference-home .grid.home-shortcuts{
+ gap:10px!important;margin:0 0 18px!important;
+}
+.ah-reference-home .home-shortcuts .tile{
+ min-height:94px!important;padding:14px 9px!important;gap:11px!important;
+ border-radius:11px!important;
+}
+.ah-reference-home .home-shortcuts .tile svg{width:22px!important;height:22px!important}
+.ah-reference-home .home-shortcuts .tile span{
+ font-family:"DM Sans",sans-serif!important;font-size:12px!important;
+ line-height:1.3!important;letter-spacing:0!important;text-transform:none!important;
+}
+.ah-reference-home .home-more summary{
+ padding:16px 3px!important;font-family:"DM Sans",sans-serif!important;
+ font-size:13px!important;letter-spacing:.02em!important;text-transform:none!important;
+}
+.ah-reference-home .home-more-grid{gap:9px!important}
+.ah-reference-home .home-more-grid button{
+ min-height:46px!important;padding:11px 12px!important;
+ border-radius:8px!important;font-size:13px!important;
+}
+.app>nav button{font-size:10px!important;letter-spacing:0!important;text-transform:none!important}
+.app>nav button.active{font-weight:650!important}
+@media(max-width:390px){
+ .ah-reference-home .hero.home-hero{min-height:clamp(360px,52dvh,430px)!important}
+ .ah-reference-home .home-shortcuts .tile{min-height:88px!important}
+ .ah-reference-home .home-shortcuts .tile span{font-size:11px!important}
+}
