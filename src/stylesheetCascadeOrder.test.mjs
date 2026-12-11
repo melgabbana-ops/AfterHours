@@ -5,7 +5,7 @@ const mainSource = readFileSync(new URL("./main.tsx", import.meta.url), "utf8");
 const layoutSource = readFileSync(new URL("./layout-finish.css", import.meta.url), "utf8");
 const polishSource = readFileSync(new URL("./visual-polish.css", import.meta.url), "utf8");
 
-const stylesheetImports = [...mainSource.matchAll(/^import\s+["'](.+\.css)["'];?$/gm)]
+const stylesheetImports = [...mainSource.matchAll(/^import\s*["'](.+\.css)["'];?$/gm)]
   .map((match) => match[1]);
 
 describe("shared stylesheet cascade contract", () => {
