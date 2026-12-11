@@ -15,3 +15,9 @@ describe("mobile home hero hierarchy", () => {
     expect(cssSource).toContain(".app .hero.home-hero .home-start{width:100%!important");
   });
 });
+
+describe("mobile home shortcut grid", () => {
+  it("uses a balanced two-column grid for the four primary shortcuts on phones", () => {
+    expect(cssSource).toContain(".app .home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}");
+  });
+});
