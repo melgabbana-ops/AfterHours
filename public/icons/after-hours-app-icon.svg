@@ -1,9 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-<title>After Hours</title>
-<defs><radialGradient id="bg"><stop stop-color="#1b120b"/><stop offset="1" stop-color="#050505"/></radialGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0cf"/><stop offset=".5" stop-color="#d8b77e"/><stop offset="1" stop-color="#a96c2d"/></linearGradient></defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/>
-<circle cx="256" cy="256" r="194" fill="none" stroke="#d8b77e" stroke-opacity=".16" stroke-width="2"/>
-<path d="M203 105a112 112 0 1 0 126 165A96 96 0 1 1 203 105Z" fill="url(#gold)" opacity=".9"/>
-<g fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="m190 300-18-62 66 40 18-88 18 88 66-40-18 62q-66 26-132 0Z"/><path d="M207 304q49 18 98 0"/></g>
-<text x="256" y="405" text-anchor="middle" fill="#f4e7d2" font-family="Georgia,serif" font-size="40" letter-spacing="3">AH</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc"><title id="title">After Hours</title><desc id="desc">Champagne-gold crescent moon and crown monogram on deep black.</desc><defs><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0cf"/><stop offset=".38" stop-color="#d8b77e"/><stop offset=".72" stop-color="#b77b37"/><stop offset="1" stop-color="#f0d6a4"/></linearGradient><radialGradient id="glow"><stop stop-color="#d8a85f" stop-opacity=".2"/><stop offset="1" stop-color="#d8a85f" stop-opacity="0"/></radialGradient></defs><rect width="512" height="512" rx="96" fill="#050505"/><circle cx="256" cy="250" r="205" fill="url(#glow)"/><path d="M205 78a150 150 0 1 0 170 220A128 128 0 1 1 205 78Z" fill="url(#gold)" opacity=".94"/><g fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"><path d="M174 286 158 224l66 40 32-88 32 88 66-40-16 62q-82 29-164 0Z"/><path d="M192 291q64 23 128 0"/></g><text x="256" y="405" text-anchor="middle" fill="#f4e7d2" font-family="Cinzel,Georgia,serif" font-size="54" letter-spacing="4">AH</text></svg>
