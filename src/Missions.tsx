@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import { getNextMissionTab } from "./missionTabs";
 import { ArrowLeft, CheckCircle2, Circle, Clock3, Sparkles, ShieldCheck } from "lucide-react";
 import { supabaseConfigured } from "./services/supabase";
-import { completeMissionRemote, loadMissionProgress, type RemoteMissionProgress } from "./services/missions";
+import { completeMissionRemote, getMissionSyncStatus, loadMissionProgress, type RemoteMissionProgress } from "./services/missions";
 
 type Language = "nl" | "en";
 type MissionKind = "daily" | "weekly" | "special";
@@ -34,12 +34,11 @@ export default function Missions({language="nl",onBack,onExplore}:{language?:Lan
  const refreshRemoteProgress=async()=>{
   const rows=await loadMissionProgress();
   if(rows===null)throw new Error(t("Missieserver is niet beschikbaar.","Mission server is unavailable."));
-  setRemoteProgress(rows);
-  if(rows.length===0){
-   setSyncStatus("login-required");
-   setSyncMessage(t("Log in om missies veilig aan je account te koppelen.","Sign in to securely link missions to your account."));
-  }else setSyncStatus("ready");
-  return rows;
+  setRemoteProgress(rows.rows);
+  const status=getMissionSyncStatus(rows.authenticated);
+  setSyncStatus(status);
+  setSyncMessage(status==="login-required"?t("Log in om missies veilig aan je account te koppelen.","Sign in to securely link missions to your account."):"");
+  return rows.rows;
  };
  const retrySync=async()=>{
   setSyncStatus("loading");
@@ -54,14 +53,10 @@ export default function Missions({language="nl",onBack,onExplore}:{language?:Lan
   void loadMissionProgress().then(rows=>{
    if(!alive)return;
    if(rows===null){setSyncStatus("error");setSyncMessage(t("Missieserver is niet beschikbaar.","Mission server is unavailable."));return;}
-   setRemoteProgress(rows);
-   if(rows.length===0){
-    setSyncStatus("login-required");
-    setSyncMessage(t("Log in om missies veilig aan je account te koppelen.","Sign in to securely link missions to your account."));
-   }else{
-    setSyncStatus("ready");
-    setSyncMessage("");
-   }
+   setRemoteProgress(rows.rows);
+   const status=getMissionSyncStatus(rows.authenticated);
+   setSyncStatus(status);
+   setSyncMessage(status==="login-required"?t("Log in om missies veilig aan je account te koppelen.","Sign in to securely link missions to your account."):"");
   }).catch(error=>{
    if(alive){
     setSyncStatus("error");
