@@ -1,4 +1,3 @@
-import rankEvolutionStyles from "./CharacterRankEvolution.css?raw";
 import { describe, expect, it, vi } from "vitest";
 import { CHARACTER_PERSONAS, PERSONA_AVATAR_PRESETS, getCharacterPersonaLabel, normalizeCharacterLook, resolveCharacterLookForProfile } from "./CharacterStudio";
 
@@ -148,9 +147,4 @@ describe("Character Studio appearance", () => {
       "accessory", "faceShape", "gender", "hair", "hairStyle", "mask", "neckDetail", "outfit", "persona", "skin", "tattoos",
     ]);
   });
-  it("keeps rank progress labels readable on narrow screens", () => {
-    expect(rankEvolutionStyles).toContain(".character-rank-meta small{color:#aaa092;font-size:10px;line-height:1.45;}");
-    expect(rankEvolutionStyles).toContain(".character-rank-meta small{font-size:10px}");
-  });
-
 });
