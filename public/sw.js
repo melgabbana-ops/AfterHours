@@ -2,7 +2,7 @@ self.addEventListener("message", (event) => {
   if (event.data && event.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 
-const CACHE_NAME = "after-hours-v24";
+const CACHE_NAME = "after-hours-v25";
 const BASE_PATH = new URL(".", self.location.href).pathname;
 const asset = (path) => `${BASE_PATH}${path}`;
 
@@ -42,7 +42,8 @@ const APP_SHELL = [
   asset("after-hours-icon-180.png"),
   asset("after-hours-icon-512.png"),
   asset("after-hours-icon-512.svg"),
-  asset("icons/after-hours-master.svg")
+  asset("icons/after-hours-master.svg"),
+  asset("icons/after-hours-app-icon.svg")
 ];
 
 self.addEventListener("install", (event) => {
