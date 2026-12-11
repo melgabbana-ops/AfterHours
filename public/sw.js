@@ -42,7 +42,8 @@ const APP_SHELL = [
   asset("after-hours-icon-180.png"),
   asset("after-hours-icon-512.png"),
   asset("after-hours-icon-512.svg"),
-  asset("icons/after-hours-master.svg")
+  asset("icons/after-hours-master.svg"),
+  asset("icons/after-hours-app-icon.svg")
 ];
 
 self.addEventListener("install", (event) => {
