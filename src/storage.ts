@@ -1,4 +1,5 @@
 import type{AfterHoursState,AfterHoursNotification,SessionHistoryEntry}from"./types";
+import { levelFromXp } from "./progression";
 
 const KEY="afterhours.state.v1";
 const TIMER_KEY="afterhours.timer.v1";
@@ -101,6 +102,9 @@ export function loadState():AfterHoursState{
   if(!isState(parsed))return defaultState();
   return {
    ...parsed,
+   // Level is derived from XP. Reconcile stale persisted counters on read so
+   // the profile header, rank ladder and progression bar cannot disagree.
+   profile: { ...parsed.profile, level: levelFromXp(parsed.profile.xp) },
    history:parsed.history.filter(isSessionHistoryEntry).slice(0,12),
    notifications:parsed.notifications.filter(isAfterHoursNotification).slice(0,20)
   };

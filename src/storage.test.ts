@@ -52,6 +52,27 @@ describe("local persistence", () => {
     expect(state.ageConfirmed).toBe(false);
   });
 
+
+  it("reconciles a stale stored level from the authoritative XP total", () => {
+    const state = defaultState();
+    state.profile.xp = 850;
+    state.profile.level = 1;
+    localStorageMock.setItem("afterhours.state.v1", JSON.stringify(state));
+
+    expect(loadState().profile.level).toBe(5);
+    expect(loadState().profile.xp).toBe(850);
+  });
+
+  it("does not preserve an inflated level when stored XP is lower", () => {
+    const state = defaultState();
+    state.profile.xp = 120;
+    state.profile.level = 25;
+    localStorageMock.setItem("afterhours.state.v1", JSON.stringify(state));
+
+    expect(loadState().profile.level).toBe(1);
+    expect(loadState().profile.xp).toBe(120);
+  });
+
   it("round-trips a saved profile and session", () => {
     const state = defaultState();
     state.profile.displayName = "Night Test";
