@@ -41,4 +41,21 @@ describe("AFTER HOURS Game Selection layout", () => {
   it("respects reduced-motion preferences", () => {
     expect(layout).toContain("@media (hover: hover) and (prefers-reduced-motion: no-preference)");
   });
+  it("keeps card typography in the specific editorial layer instead of duplicate low-specificity overrides", () => {
+    const ruleSelectors = layout
+      .split(/\r?\n/)
+      .map((line) => line.trim())
+      .filter((line) => line.endsWith("{"))
+      .map((line) => line.slice(0, -1).trim());
+    for (const selector of [
+      ".game-select-screen .experience-choice .eyebrow",
+      ".game-select-screen .experience-choice > strong",
+      ".game-select-screen .experience-choice > small",
+      ".game-select-screen .experience-choice .choice-action",
+    ]) {
+      expect(ruleSelectors).not.toContain(selector);
+    }
+    expect(layout).toContain(".app .game-select-grid .experience-choice > strong");
+  });
+
 });
