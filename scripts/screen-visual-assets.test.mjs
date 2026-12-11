@@ -137,7 +137,7 @@ describe("AFTER HOURS screen-specific artwork", () => {
   });
 
   it("ships every screen artwork asset with the service worker shell", () => {
-    expect(serviceWorker).toContain('const CACHE_NAME = "after-hours-v24";');
+    expect(serviceWorker).toContain('const CACHE_NAME = "after-hours-v25";');
     for (const asset of precachedAssets) {
       expect(serviceWorker).toContain(`asset("visuals/${asset}")`);
     }
