@@ -4,9 +4,9 @@
 <rect width="1024" height="1024" fill="#050505"/><circle cx="512" cy="430" r="360" fill="url(#halo)"/>
 <path d="M650 620 C430 748 330 550 390 360 C438 210 590 150 720 220 C555 180 430 330 455 485 C470 580 550 640 650 620Z" fill="url(#gold)" opacity=".92"/>
 <g fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round">
-<path d="M394 378 L371 306 L433 348 L512 250 L591 348 L653 306 L630 378 Q512 414 394 378Z"/>
-<path d="M412 378 L412 410 Q512 438 612 410 L612 378"/>
-<path d="M512 251 L512 210 M488 274 L472 244 M536 274 L552 244"/>
+<path d="M394 278 L371 206 L433 248 L512 150 L591 248 L653 206 L630 278 Q512 314 394 278Z"/>
+<path d="M412 278 L412 310 Q512 338 612 310 L612 278"/>
+<path d="M512 151 L512 110 M488 174 L472 144 M536 174 L552 144"/>
 </g>
 <circle cx="512" cy="205" r="7" fill="#fff0cf"/>
 <text x="512" y="660" text-anchor="middle" fill="url(#gold)" font-family="Cinzel,Georgia,'Times New Roman',serif" font-size="112" letter-spacing="5">AFTER HOURS</text>
