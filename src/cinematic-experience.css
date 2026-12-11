@@ -947,3 +947,31 @@
 .cw-roulette-panel .cw-privacy-note{margin:0;padding:10px 12px;border-left:2px solid rgba(207,174,121,.55);background:rgba(0,0,0,.2)}
 .cw-roulette-panel .cw-text-button{justify-self:start;display:inline-flex;align-items:center;gap:7px;min-height:40px}
 @media(max-width:520px){.cw-roulette-panel{padding:13px}.cw-roulette-panel .cw-card-actions{display:grid;grid-template-columns:1fr 1fr}.cw-roulette-panel .cw-card-actions>.cw-primary{grid-column:1/-1}.cw-roulette-panel .cw-card-actions>button{width:100%;min-height:46px}.cw-roulette-result{min-height:160px;padding:18px 12px}}
+
+
+/* Cinematic Experience entrance effects respect the user's reduced-motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  .cw-world[data-tab] .cw-hero,
+  .cw-world[data-tab] .cw-experience,
+  .cw-world[data-tab] .cw-panel,
+  .cw-world[data-tab] .cw-section,
+  .cw-world[data-tab] .cw-scene-card,
+  .cw-world[data-tab] .cw-progress span {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+    filter: none !important;
+  }
+}
+
+
+/* Keep editorial modules readable when their desktop grids reach narrow phone widths. */
+@media (max-width: 600px) {
+  .cw-world[data-tab="director"] .cw-section--director,
+  .cw-world[data-tab="vault"] .cw-section--vault,
+  .cw-world[data-tab="invitation"] .cw-section--invitation,
+  .cw-world[data-tab="deck"] .cw-section--deck,
+  .cw-world[data-tab="club"] .cw-section--club {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
