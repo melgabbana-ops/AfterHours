@@ -230,3 +230,9 @@ html,body,#root{background:#050505;color:var(--ah-ivory)}
  .app :where(.mission-tabs button){padding:10px 8px!important;font-size:12px!important}
  .app :where(.mission-tabs small){font-size:10px!important}
 }
+
+
+/* Emergency controls: final cascade wins over legacy 40px declarations. */
+.app .stop-controller{z-index:8!important}
+.app .stop-controller button{min-height:48px!important;min-width:76px!important;touch-action:manipulation}
+@media(max-width:390px){.app .stop-controller{left:10px!important;right:10px!important;max-width:none!important}.app .stop-controller button{min-height:48px!important;padding-inline:9px!important}}
