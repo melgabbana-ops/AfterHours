@@ -947,3 +947,15 @@
 .cw-roulette-panel .cw-privacy-note{margin:0;padding:10px 12px;border-left:2px solid rgba(207,174,121,.55);background:rgba(0,0,0,.2)}
 .cw-roulette-panel .cw-text-button{justify-self:start;display:inline-flex;align-items:center;gap:7px;min-height:40px}
 @media(max-width:520px){.cw-roulette-panel{padding:13px}.cw-roulette-panel .cw-card-actions{display:grid;grid-template-columns:1fr 1fr}.cw-roulette-panel .cw-card-actions>.cw-primary{grid-column:1/-1}.cw-roulette-panel .cw-card-actions>button{width:100%;min-height:46px}.cw-roulette-result{min-height:160px;padding:18px 12px}}
+
+/* Narrow-phone layout: keep the Cinematic World readable at 320–520px. */
+@media(max-width:520px){
+  .cw-scene-grid{grid-template-columns:minmax(0,1fr)}
+  .cw-scene-card>p{min-height:0}
+  .cw-resume-card,.cw-selected-scene-gate{grid-template-columns:minmax(0,1fr)}
+  .cw-run-meta{flex-wrap:wrap;align-items:flex-start;row-gap:6px}
+  .cw-run-meta>*{min-width:0;overflow-wrap:anywhere}
+  .cw-card-actions>button{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}
+  .cw-footer{flex-wrap:wrap;align-items:flex-start}
+  .cw-footer span{white-space:normal;overflow-wrap:anywhere}
+}

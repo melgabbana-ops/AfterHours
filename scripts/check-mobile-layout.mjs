@@ -43,6 +43,10 @@ const checks = [
   ["44px minimum touch target", /button\s*\{[^}]*min-height\s*:\s*44px/i.test(styles)],
   ["Cinematic World tab controls keep a 44px mobile touch target", /\.cw-tabs button\s*\{[^}]*min-height\s*:\s*44px/i.test(worldExperienceStyles)],
   ["Cinematic World back control keeps a 44px square touch target", /\.cw-header button\s*\{[^}]*width\s*:\s*44px[^}]*height\s*:\s*44px/i.test(worldExperienceStyles)],
+
+  ["Cinematic World scene choices use one readable column on narrow phones", /@media\s*\(\s*max-width\s*:\s*520px\s*\)[\s\S]*?\.cw-scene-grid\s*\{[^}]*grid-template-columns\s*:\s*minmax\(0,1fr\)/i.test(worldExperienceStyles)],
+  ["Cinematic World resume and selected-scene panels stack on narrow phones", /@media\s*\(\s*max-width\s*:\s*520px\s*\)[\s\S]*?\.cw-resume-card,\.cw-selected-scene-gate\s*\{[^}]*grid-template-columns\s*:\s*minmax\(0,1fr\)/i.test(worldExperienceStyles)],
+  ["Cinematic World phone metadata and footer can wrap without clipping", /@media\s*\(\s*max-width\s*:\s*520px\s*\)[\s\S]*?\.cw-run-meta\s*\{[^}]*flex-wrap\s*:\s*wrap/i.test(worldExperienceStyles) && /@media\s*\(\s*max-width\s*:\s*520px\s*\)[\s\S]*?\.cw-footer\s*\{[^}]*flex-wrap\s*:\s*wrap/i.test(worldExperienceStyles)],
   ["private safeword reveal controls keep a 44px touch target", /\.safety-signal-visibility\s*\{[^}]*min-height\s*:\s*44px/i.test(baseStyles)],
   ["horizontal overflow protection", /(?:body|html,body,#root)\s*\{[^}]*overflow-x\s*:\s*(?:hidden|clip)/i.test(styles)],
   ["border-box sizing", /\*\s*\{\s*box-sizing\s*:\s*border-box/i.test(styles)],
