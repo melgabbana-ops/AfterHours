@@ -145,3 +145,36 @@ html,body,#root{background:#050505;color:var(--ah-ivory)}
  .ah-reference-home .home-shortcuts .tile{min-height:88px!important}
  .ah-reference-home .home-shortcuts .tile span{font-size:11px!important}
 }
+
+/* Editorial screens: consistent type scale, spacing and quieter card chrome. */
+.app :where(.ah-editorial-screen,.ah-profile-screen,.radio-room,.insights) :where(h1,h2){
+ font-size:clamp(27px,6.8vw,36px)!important;line-height:1.15!important;
+ letter-spacing:0!important;text-transform:none!important;
+}
+.app :where(.ah-editorial-screen,.ah-profile-screen,.radio-room,.insights) :where(p){
+ font-size:14px!important;line-height:1.65!important;
+}
+.app :where(.ah-editorial-screen,.ah-profile-screen,.radio-room,.insights) :where(.eyebrow){
+ font-size:11px!important;letter-spacing:.07em!important;text-transform:none!important;
+}
+.app :where(.experience-choice,.app-card,.tile,.gamecard,.cw-card,.cw-panel){
+ border-radius:12px!important;
+}
+.app :where(.experience-choice>strong){
+ font-size:17px!important;line-height:1.35!important;letter-spacing:0!important;
+}
+.app :where(.experience-choice>small){
+ font-size:13px!important;line-height:1.55!important;
+}
+.app :where(.consent-checks-legend){font-size:14px!important;letter-spacing:0!important}
+.app :where(.consent-checks-help,.consent-check){font-size:13px!important;line-height:1.55!important}
+.app :where(.character-rank-heading .eyebrow){font-size:11px!important;letter-spacing:.04em!important}
+.app :where(.character-rank-heading strong){font-size:15px!important;letter-spacing:0!important;text-transform:none!important}
+.app :where(.character-rank-meta small){font-size:11px!important;line-height:1.5!important}
+@media(max-width:600px){
+ .app :where(.ah-editorial-screen,.ah-profile-screen,.radio-room,.insights){padding-top:20px!important}
+ .app :where(.experience-choice){min-height:180px!important;padding:17px!important}
+ .app :where(.experience-choice.featured){min-height:220px!important}
+ .app :where(.experience-choice .eyebrow){font-size:11px!important}
+ .app :where(.experience-choice .choice-action){font-size:12px!important;letter-spacing:0!important}
+}
