@@ -48,6 +48,7 @@ import{supabase,supabaseConfigured}from"./services/supabase";
 import{getCurrentUser,sendMagicLink,signInWithProvider,signInWithPassword,signUpWithPassword,resetPassword,updatePassword,signOut}from"./services/auth";
 import{playNotificationSound,primeNotificationAudio}from"./services/notificationSound";
 import{levelFromXp,rankFromXp,rankIndexFromXp,rankNames,rankThresholds}from"./progression";
+import { isSessionCompletionOwner } from "./sessionOwnership";
 import{notificationEvents}from"./services/notifications";
 import { applyLocalEmergencyStop, createEmergencyStoppedState, getEmergencyStopStatusMessage, hasVerifiedRemoteSessionContext } from "./emergencyStop";
 import{canStartSessionWithVerifiedState,getPendingStopTimestamp,getSessionSafetyAnnouncement,getTaskChoiceFeedback,isTaskPassed,PASS_TASK_SELECTION,shouldResumeSession,shouldResumeSessionBeforeHydration}from"./services/sessionSafety";
@@ -237,6 +238,8 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
  const shareWhatsAppInvite=()=>{const invite=new URL(window.location.href);invite.search="";invite.hash="";const text=language==="en"?"Discover AFTER HOURS, a private 18+ interactive experience.":"Ontdek AFTER HOURS, een privé interactieve ervaring voor 18+.";window.open("https://wa.me/?text="+encodeURIComponent(text+" "+invite.origin+invite.pathname),"_blank","noopener,noreferrer");};
  const localizedRoundTasks=language==="en"?roundTasksEnglish:roundTasks;
  const[state,setState]=useState<AfterHoursState>(()=>loadState());
+ const stateRef=useRef(state);
+ stateRef.current=state;
  const[authReady,setAuthReady]=useState(!supabaseConfigured);
  const[rounds,setRounds]=useState(fallbackRounds);
  useEffect(()=>{let active=true;const refreshRounds=async()=>{if(!supabaseConfigured){setRounds(language==="en"?fallbackRoundsEnglish:fallbackRounds);return;}try{const remote=await loadRemoteRounds(language);if(!active)return;setRounds(remote.length===3?remote.map(item=>({title:item.title,text:item.body,time:item.durationSeconds})):(language==="en"?fallbackRoundsEnglish:fallbackRounds));}catch{if(active)setRounds(language==="en"?fallbackRoundsEnglish:fallbackRounds);}};void refreshRounds();return()=>{active=false}},[language]);
@@ -258,6 +261,8 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
  const[authMessage,setAuthMessage]=useState("");
  const[passwordRecovery,setPasswordRecovery]=useState(false);
  const[syncUserId,setSyncUserId]=useState<string|null>(null);
+ const syncUserIdRef=useRef(syncUserId);
+ syncUserIdRef.current=syncUserId;
  const kinkTestSessionKey = getKinkTestSessionKey(syncUserId, state.profile.id);
  const [kinkTestSnapshot, setKinkTestSnapshot] = useState<{ sessionKey: string; result: KinkTestResult } | null>(null);
  const activeKinkTestResult = kinkTestSnapshot?.sessionKey === kinkTestSessionKey ? kinkTestSnapshot.result : null;
@@ -528,15 +533,40 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
   if(aftercareNoteStatus==="pending"){setAftercareMessage(t("Sla je notitie op of kies overslaan voordat je afrondt.","Save your note or choose skip before finishing."));return;}
   if(!syncUserId){setAftercareMessage(t("Log in om deze sessie veilig af te ronden en XP op te slaan. Je sessie blijft bewaard totdat je bent ingelogd.","Sign in to finish this session safely and save XP. Your session remains saved until you sign in."));return;}
   const expectedUserId=syncUserId;
+  const expectedProfileId=state.profile.id;
   finishingSession.current=true;
   setFinishing(true);
   try{
    const completedAt=new Date().toISOString();
    const completedSessionId=state.session.id;
    const remoteResult=await completeRemoteSession(completedSessionId,rounds.length);
+   if(!isSessionCompletionOwner({
+    userId:syncUserIdRef.current,
+    profileId:stateRef.current.profile.id,
+    sessionId:stateRef.current.session.id
+   },{
+    userId:expectedUserId,
+    profileId:expectedProfileId,
+    sessionId:completedSessionId
+   })){
+    setAftercareMessage(t("De actieve account, het profiel of de sessie is tijdens het afronden gewijzigd. De lokale voortgang is niet aan het nieuwe profiel gekoppeld. Controleer de oorspronkelijke sessie opnieuw.","The active account, profile, or session changed while finishing. Local progress was not attached to the new profile. Recheck the original session."));
+    return;
+   }
    if(remoteResult.error){setAftercareMessage(t("Sessie kon niet veilig worden afgerond: ","The session could not be finished safely: ")+remoteResult.error);return;}
    if(remoteResult.alreadyCompleted){
     const remote=await loadRemoteState(completedSessionId,expectedUserId);
+    if(!isSessionCompletionOwner({
+     userId:syncUserIdRef.current,
+     profileId:stateRef.current.profile.id,
+     sessionId:stateRef.current.session.id
+    },{
+     userId:expectedUserId,
+     profileId:expectedProfileId,
+     sessionId:completedSessionId
+    })){
+     setAftercareMessage(t("De actieve account, het profiel of de sessie is tijdens het opnieuw laden gewijzigd. De nieuwe profielstatus is niet overschreven.","The active account, profile, or session changed during reload. The new profile state was not overwritten."));
+     return;
+    }
     if(remote)setState(current=>({...remote,ageConfirmed:current.ageConfirmed,ageConfirmedFor:current.ageConfirmedFor,safety:current.safety,consent:{status:"pending",confirmedAt:null,revokedAt:null}}));
     else setState(current=>({...current,consent:{status:"pending",confirmedAt:null,revokedAt:null},session:{...current.session,round:0,status:"completed",startedAt:null,updatedAt:completedAt}}));
     setRunning(false);
