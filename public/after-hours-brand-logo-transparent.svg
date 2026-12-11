@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
-<title id="title">AFTER HOURS</title>
+<title id="title">After Hours</title>
 <desc id="desc">The AFTER HOURS primary emblem: a crowned gold wordmark, ornate crescent moon and circular gold frame on black.</desc>
 <defs>
  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c8"/><stop offset=".22" stop-color="#f5cf78"/><stop offset=".48" stop-color="#b87924"/><stop offset=".68" stop-color="#ffe6a1"/><stop offset="1" stop-color="#8d4d12"/></linearGradient>
@@ -23,7 +23,7 @@
 <circle cx="512" cy="105" r="8" fill="#ffe4a0" filter="url(#glow)"/>
 <path d="M210 470 H814" stroke="url(#gold)" stroke-width="2" opacity=".65"/>
 <path d="M225 470 l28 -12 28 12 -28 12z M771 470 l28 -12 28 12 -28 12z" fill="none" stroke="url(#gold)" stroke-width="2"/>
-<text x="512" y="580" text-anchor="middle" fill="url(#goldText)" font-family="Cinzel, Georgia, 'Times New Roman', serif" font-size="118" letter-spacing="3">AFTER HOURS</text>
+<text x="512" y="580" text-anchor="middle" fill="url(#goldText)" font-family="Cinzel, Georgia, 'Times New Roman', serif" font-size="118" letter-spacing="1">After Hours</text>
 <path d="M208 625 H816" stroke="url(#gold)" stroke-width="2" opacity=".75"/>
 <path d="M512 612 l19 13 -19 13 -19 -13z" fill="none" stroke="url(#gold)" stroke-width="2"/>
 <g fill="none" stroke="url(#gold)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
