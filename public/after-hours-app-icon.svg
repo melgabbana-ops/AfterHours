@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+<title id="title">After Hours</title>
+<desc id="desc">A minimal champagne-gold keyhole inside an arched doorway on a matte black background.</desc>
+<defs>
+ <radialGradient id="glow"><stop offset="0" stop-color="#b77c35" stop-opacity=".24"/><stop offset="1" stop-color="#050505" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff0c8"/><stop offset=".48" stop-color="#d8b77e"/><stop offset="1" stop-color="#91602c"/></linearGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="12"/></filter>
+</defs>
+<rect width="512" height="512" rx="112" fill="#050505"/>
+<circle cx="256" cy="226" r="205" fill="url(#glow)"/>
+<rect x="15" y="15" width="482" height="482" rx="102" fill="none" stroke="url(#gold)" stroke-width="3" opacity=".8"/>
+<path d="M142 330V216a114 114 0 0 1 228 0v114" fill="none" stroke="#a87539" stroke-width="18" opacity=".18" filter="url(#soft)"/>
+<path d="M142 330V216a114 114 0 0 1 228 0v114" fill="none" stroke="url(#gold)" stroke-width="8" stroke-linecap="round"/>
+<path d="M256 172a42 42 0 0 0-24 76l-20 82h88l-20-82a42 42 0 0 0-24-76Z" fill="none" stroke="url(#gold)" stroke-width="9" stroke-linejoin="round"/>
+<path d="M184 371h144" stroke="url(#gold)" stroke-width="2" opacity=".65"/>
+<text x="256" y="425" text-anchor="middle" fill="#e7c894" font-family="Georgia,serif" font-size="35" letter-spacing="1.2">After Hours</text>
+</svg>
