@@ -178,3 +178,55 @@ html,body,#root{background:#050505;color:var(--ah-ivory)}
  .app :where(.experience-choice .eyebrow){font-size:11px!important}
  .app :where(.experience-choice .choice-action){font-size:12px!important;letter-spacing:0!important}
 }
+
+/* Missions and daily rituals: editorial, readable and less compressed on phones. */
+.app :where(.missions-screen,.daily-screen){
+ width:min(100%,760px)!important;margin:0 auto!important;
+ padding:22px 18px calc(112px + env(safe-area-inset-bottom))!important;
+}
+.app :where(.missions-hero,.daily-heading){
+ padding:22px 0 20px!important;
+}
+.app :where(.missions-hero h1,.daily-heading h1){
+ font-size:clamp(30px,7vw,42px)!important;line-height:1.13!important;
+ letter-spacing:0!important;text-transform:none!important;
+}
+.app :where(.missions-hero .eyebrow,.daily-heading .eyebrow){
+ font-size:11px!important;letter-spacing:.07em!important;text-transform:none!important;
+}
+.app :where(.missions-hero>p,.daily-heading>p){
+ max-width:58ch!important;font-size:14px!important;line-height:1.65!important;
+}
+.app :where(.missions-progress,.daily-streak){border-radius:13px!important;padding:16px!important}
+.app :where(.missions-progress span,.missions-progress small,.daily-streak>div,.daily-streak>p){
+ font-size:12px!important;line-height:1.5!important;letter-spacing:0!important;
+}
+.app :where(.mission-tabs){gap:9px!important;margin:16px 0 12px!important}
+.app :where(.mission-tabs button){min-height:62px;padding:12px!important;border-radius:11px!important;font-size:13px!important}
+.app :where(.mission-tabs small){font-size:11px!important;line-height:1.4!important}
+.app :where(.mission-category-subtitle){font-size:14px!important;line-height:1.5!important}
+.app :where(.mission-card){padding:16px!important;border-radius:13px!important;gap:12px!important}
+.app :where(.mission-card-meta){font-size:11px!important;letter-spacing:.02em!important}
+.app :where(.mission-copy h2){font-size:18px!important;line-height:1.3!important;letter-spacing:0!important}
+.app :where(.mission-copy>p){font-size:14px!important;line-height:1.6!important}
+.app :where(.mission-card-footer>span){font-size:12px!important}
+.app :where(.mission-card-footer button,.mission-complete){min-height:44px;padding:10px 14px!important;font-size:13px!important;letter-spacing:0!important;text-transform:none!important}
+.app :where(.mission-safety-note p){font-size:13px!important;line-height:1.6!important}
+.app :where(.daily-ritual-card){margin:0 0 20px!important;padding:20px!important;border-radius:14px!important}
+.app :where(.daily-card-top .eyebrow,.daily-practice>span){font-size:11px!important;letter-spacing:.04em!important;text-transform:none!important}
+.app :where(.daily-card-top>span:last-child){font-size:12px!important}
+.app :where(.daily-glyph){width:54px!important;height:54px!important;margin:18px auto!important}
+.app :where(.daily-ritual-card h2){font-size:clamp(24px,6vw,32px)!important;line-height:1.2!important;letter-spacing:0!important}
+.app :where(.daily-prompt){font-family:"DM Sans",sans-serif!important;font-size:16px!important;line-height:1.65!important;text-align:left!important}
+.app :where(.daily-practice){max-width:none!important;margin:14px 0!important;padding:14px!important;text-align:left!important}
+.app :where(.daily-practice p){font-size:14px!important;line-height:1.65!important}
+.app :where(.daily-complete){min-height:50px!important;font-size:14px!important;letter-spacing:0!important;text-transform:none!important}
+.app :where(.daily-next-steps h3){font-size:20px!important;letter-spacing:0!important}
+.app :where(.daily-next-steps button strong){font-size:14px!important}
+.app :where(.daily-next-steps button small,.daily-footnote){font-size:12px!important;line-height:1.6!important}
+@media(max-width:420px){
+ .app :where(.missions-screen,.daily-screen){padding-left:14px!important;padding-right:14px!important}
+ .app :where(.mission-card){grid-template-columns:30px minmax(0,1fr)!important;gap:9px!important}
+ .app :where(.mission-tabs button){padding:10px 8px!important;font-size:12px!important}
+ .app :where(.mission-tabs small){font-size:10px!important}
+}
