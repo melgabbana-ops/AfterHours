@@ -214,32 +214,17 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  margin-bottom: 12px;
+  margin-bottom: 0;
   color: #d7c5a6;
   font-size: 8px;
   letter-spacing: .17em;
+  justify-content: flex-start;
 }
 .teaser-build-status-heading strong {
   color: #f0cb79;
   font-size: 8px;
   font-weight: 600;
   white-space: nowrap;
-}
-.teaser-build-track {
-  position: relative;
-  height: 4px;
-  overflow: hidden;
-  border-radius: 99px;
-  background: rgba(230,187,100,.13);
-}
-.teaser-build-track span {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 36%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #987044, #f0cb79, #fff0bd);
-  box-shadow: 0 0 14px rgba(240,203,121,.34);
-  animation: teaser-build-glide 3.8s ease-in-out infinite alternate;
 }
 .teaser-build-status>small {
   display: block;
@@ -275,10 +260,6 @@
   height: 1px;
   background: rgba(200,148,69,.58);
 }
-@keyframes teaser-build-glide {
-  from { transform: translateX(0); }
-  to { transform: translateX(175%); }
-}
 @media(max-width:620px) {
   .teaser-build-status { margin-top: 22px; padding: 15px 13px; }
   .teaser-build-status-heading { font-size: 7px; letter-spacing: .1em; }
@@ -287,7 +268,6 @@
   .teaser-coming-soon-label span { width: 14px; flex: 0 0 auto; }
 }
 @media(prefers-reduced-motion:reduce) {
-  .teaser-build-track span { animation: none !important; width: 36%; }
 }
 
 
