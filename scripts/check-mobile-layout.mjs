@@ -1,6 +1,6 @@
 import { access, readFile } from "node:fs/promises";
 
-const [html, baseStyles, cinematicStyles, meditationStyles, rankStyles, worldAtmosphereStyles, worldExperienceStyles, referenceHomeStyles, referencePagesStyles, tabletStyles, coldOpenStyles, settingsStyles, mainSource, serviceWorker, onboarding, heroPoster, coldOpenSource, navigationSource] = await Promise.all([
+const [html, baseStyles, cinematicStyles, meditationStyles, rankStyles, worldAtmosphereStyles, worldExperienceStyles, referenceHomeStyles, referencePagesStyles, tabletStyles, coldOpenStyles, settingsStyles, visualPolishStyles, mainSource, serviceWorker, onboarding, heroPoster, coldOpenSource, navigationSource] = await Promise.all([
   readFile("index.html", "utf8"),
   readFile("src/styles.css", "utf8"),
   readFile("src/approved-cinematic.css", "utf8"),
@@ -13,6 +13,7 @@ const [html, baseStyles, cinematicStyles, meditationStyles, rankStyles, worldAtm
   readFile("src/tablet-layout.css", "utf8"),
   readFile("src/cold-open-intro.css", "utf8"),
   readFile("src/settings-screen.css", "utf8"),
+  readFile("src/visual-polish.css", "utf8"),
   readFile("src/main.tsx", "utf8"),
   readFile("public/sw.js", "utf8"),
   readFile("src/Onboarding.tsx", "utf8"),
@@ -20,7 +21,7 @@ const [html, baseStyles, cinematicStyles, meditationStyles, rankStyles, worldAtm
   readFile("src/ColdOpenIntro.tsx", "utf8"),
   readFile("src/navigation.ts", "utf8"),
 ]);
-const styles = baseStyles + "\n" + cinematicStyles + "\n" + meditationStyles + "\n" + rankStyles + "\n" + worldAtmosphereStyles + "\n" + worldExperienceStyles + "\n" + referenceHomeStyles + "\n" + referencePagesStyles + "\n" + tabletStyles + "\n" + coldOpenStyles + "\n" + settingsStyles;
+const styles = baseStyles + "\n" + cinematicStyles + "\n" + meditationStyles + "\n" + rankStyles + "\n" + worldAtmosphereStyles + "\n" + worldExperienceStyles + "\n" + referenceHomeStyles + "\n" + referencePagesStyles + "\n" + tabletStyles + "\n" + coldOpenStyles + "\n" + settingsStyles + "\n" + visualPolishStyles;
 const layoutFinishStyles = await readFile("src/layout-finish.css", "utf8");
 const screenTypes = await readFile("src/types.ts", "utf8");
 const characterStudioSource = await readFile("src/CharacterStudio.tsx", "utf8");
