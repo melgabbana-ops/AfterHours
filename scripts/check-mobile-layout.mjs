@@ -20,8 +20,9 @@ const [html, baseStyles, cinematicStyles, meditationStyles, rankStyles, worldAtm
   readFile("src/ColdOpenIntro.tsx", "utf8"),
   readFile("src/navigation.ts", "utf8"),
 ]);
-const styles = baseStyles + "\n" + cinematicStyles + "\n" + meditationStyles + "\n" + rankStyles + "\n" + worldAtmosphereStyles + "\n" + worldExperienceStyles + "\n" + referenceHomeStyles + "\n" + referencePagesStyles + "\n" + tabletStyles + "\n" + coldOpenStyles + "\n" + settingsStyles;
 const layoutFinishStyles = await readFile("src/layout-finish.css", "utf8");
+const visualPolishStyles = await readFile("src/visual-polish.css", "utf8");
+const styles = baseStyles + "\n" + cinematicStyles + "\n" + meditationStyles + "\n" + rankStyles + "\n" + worldAtmosphereStyles + "\n" + worldExperienceStyles + "\n" + referenceHomeStyles + "\n" + referencePagesStyles + "\n" + tabletStyles + "\n" + coldOpenStyles + "\n" + settingsStyles + "\n" + layoutFinishStyles + "\n" + visualPolishStyles;
 const screenTypes = await readFile("src/types.ts", "utf8");
 const characterStudioSource = await readFile("src/CharacterStudio.tsx", "utf8");
 
@@ -80,6 +81,7 @@ const checks = [
   ["Home shortcut grid has exactly one authoritative column declaration", (referenceHomeStyles.match(/\.ah-reference-home \.grid\.home-shortcuts\s*\{[^}]*grid-template-columns/g) ?? []).length === 1],
   ["Home shortcut grid matches its four-destination layout", (homeShortcutsMarkup.match(/<button className="tile"/g) ?? []).length === 4 && /onClick=\{\(\)=>setScreen\("profile"\)\}/.test(homeShortcutsMarkup)],
   ["final shared layout stylesheet is imported after legacy and tablet styles", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./tablet-layout.css";')],
+  ["final visual polish stylesheet is imported after shared layout and included in mobile cascade checks", mainSource.includes('import"./visual-polish.css";') && mainSource.indexOf('import"./visual-polish.css";') > mainSource.indexOf('import"./layout-finish.css";') && styles.includes(visualPolishStyles)],
   ["shared layout prevents horizontal viewport drift without creating a scroll container", /\.app\s*\{[^}]*overflow-x:\s*clip/i.test(layoutFinishStyles) && /\.app\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
   ["BDSM persona selector wraps its labels on every viewport", /className="character-segment wrap"\s+role="group"\s+aria-label=\{t\("BDSM-profielnaam",\s*"BDSM profile name"\)\}/.test(characterStudioSource)],
   ["Character Studio persona controls keep 44px touch targets and wrap long labels", layoutFinishStyles.includes(".character-studio .character-segment.wrap button") && /min-height:\s*44px/i.test(layoutFinishStyles) && /overflow-wrap:\s*anywhere/i.test(layoutFinishStyles)],
