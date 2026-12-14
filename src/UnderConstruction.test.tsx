@@ -3,6 +3,11 @@ import { describe, expect, it } from "vitest";
 import UnderConstruction from "./UnderConstruction";
 
 describe("maintenance screen safety controls", () => {
+  it("defaults to Dutch when browser storage is unavailable", () => {
+    const markup = renderToStaticMarkup(<UnderConstruction />);
+    expect(markup).toContain("Iets bijzonders is onderweg.");
+    expect(markup).toContain("IN ONDERBOUW");
+  });
   it("keeps PAUSE, STOP, and the safety plan available during an active session", () => {
     const markup = renderToStaticMarkup(
       <UnderConstruction
