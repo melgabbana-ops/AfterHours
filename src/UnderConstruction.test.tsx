@@ -6,7 +6,7 @@ describe("maintenance screen safety controls", () => {
   it("defaults to Dutch when browser storage is unavailable", () => {
     const markup = renderToStaticMarkup(<UnderConstruction />);
     expect(markup).toContain("Iets bijzonders is onderweg.");
-    expect(markup).toContain("IN ONDERBOUW");
+    expect(markup).toContain("AANBOUW");
   });
   it("keeps PAUSE, STOP, and the safety plan available during an active session", () => {
     const markup = renderToStaticMarkup(
