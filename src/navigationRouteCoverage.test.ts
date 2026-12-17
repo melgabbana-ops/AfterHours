@@ -10,7 +10,7 @@ describe("application route coverage", () => {
       readFile(new URL("./main.tsx", sourceDirectory), "utf8"),
     ]);
 
-    const screenUnion = typesSource.match(/export type Screen\\s*=\\s*([^;]+);/s)?.[1];
+    const screenUnion = typesSource.match(/export type Screen *= *([^;]+);/s)?.[1];
     expect(screenUnion, "Screen union must remain discoverable").toBeTruthy();
 
     const routes = [...screenUnion!.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
@@ -18,7 +18,7 @@ describe("application route coverage", () => {
     expect(new Set(routes).size, "Screen union must not contain duplicate routes").toBe(routes.length);
 
     const missingRenderers = routes.filter((route) =>
-      !new RegExp(`screen\\s*===\\s*["']${route}["']`).test(appSource),
+      !appSource.includes(`screen==="${route}"`) && !appSource.includes(`screen === "${route}"`),
     );
 
     expect(missingRenderers, "Every declared route needs an explicit screen renderer").toEqual([]);
