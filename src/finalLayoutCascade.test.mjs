@@ -14,7 +14,7 @@ describe("final shared layout cascade", () => {
 
   it("keeps emergency controls comfortably tappable in the final layer", () => {
     expect(layout).toContain(".app .stop-controller button");
-    expect(layout).toMatch(/min-height:\\s*48px/i);
-    expect(layout).toMatch(/min-width:\\s*76px/i);
+    expect(layout).toMatch(/min-height:\s*48px/i);
+    expect(layout).toMatch(/min-width:\s*76px/i);
   });
 });
