@@ -1469,3 +1469,28 @@
   font-size: 11px !important;
   line-height: 1.5 !important;
 }
+
+
+/* Emergency session controls remain above fixed navigation in the final cascade. */
+.app .stop-controller {
+  z-index: 8 !important;
+}
+
+.app .stop-controller button {
+  min-height: 48px !important;
+  min-width: 76px !important;
+  touch-action: manipulation;
+}
+
+@media (max-width: 390px) {
+  .app .stop-controller {
+    left: 10px !important;
+    right: 10px !important;
+    max-width: none !important;
+  }
+
+  .app .stop-controller button {
+    min-height: 48px !important;
+    padding-inline: 9px !important;
+  }
+}
