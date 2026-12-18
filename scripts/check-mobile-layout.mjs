@@ -23,7 +23,7 @@ const [html, baseStyles, cinematicStyles, meditationStyles, rankStyles, worldAtm
 const visualPolishStyles = await readFile("src/visual-polish.css", "utf8");
 const layoutFinishStyles = await readFile("src/layout-finish.css", "utf8");
 // Match the runtime import order: visual polish, then the final shared layout.
-const styles = baseStyles + "\\n" + cinematicStyles + "\\n" + meditationStyles + "\\n" + rankStyles + "\\n" + worldAtmosphereStyles + "\\n" + worldExperienceStyles + "\\n" + referenceHomeStyles + "\\n" + referencePagesStyles + "\\n" + tabletStyles + "\\n" + coldOpenStyles + "\\n" + settingsStyles + "\\n" + visualPolishStyles + "\\n" + layoutFinishStyles;
+const styles = baseStyles + "\n" + cinematicStyles + "\n" + meditationStyles + "\n" + rankStyles + "\n" + worldAtmosphereStyles + "\n" + worldExperienceStyles + "\n" + referenceHomeStyles + "\n" + referencePagesStyles + "\n" + tabletStyles + "\n" + coldOpenStyles + "\n" + settingsStyles + "\n" + visualPolishStyles + "\n" + layoutFinishStyles;
 const screenTypes = await readFile("src/types.ts", "utf8");
 const characterStudioSource = await readFile("src/CharacterStudio.tsx", "utf8");
 
