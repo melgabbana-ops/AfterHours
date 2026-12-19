@@ -8,15 +8,17 @@ export const KINK_TEST_REWARD_XP = 120;
 export const KINK_TEST_VERSION = "ah-kink-profile-v2";
 
 /**
- * Namespaces the in-memory Kink Test instance by identity. React remounts the
- * test when the active account changes, preventing one account's unfinished
- * answers or result from remaining visible in another account's profile.
+ * Namespaces the in-memory Kink Test instance by account and local profile.
+ * React remounts the test when either identity changes, preventing answers or
+ * results from one profile being shown in another profile under the same account.
  */
 export function getKinkTestSessionKey(accountId: string | null | undefined, localProfileId: string): string {
   const normalizedAccountId = typeof accountId === "string" ? accountId.trim() : "";
-  if (normalizedAccountId) return "account:" + normalizedAccountId;
   const normalizedLocalProfileId = typeof localProfileId === "string" ? localProfileId.trim() : "";
-  return "local:" + (normalizedLocalProfileId || "anonymous");
+  const profileScope = normalizedLocalProfileId || "anonymous";
+  return normalizedAccountId
+    ? "account:" + normalizedAccountId + ":profile:" + profileScope
+    : "local:" + profileScope;
 }
 
 

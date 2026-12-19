@@ -120,8 +120,9 @@ describe("Kink Test reflection model", () => {
   });
 
   it("isolates the in-memory test instance across account and local identities", () => {
-    expect(getKinkTestSessionKey("account-a", "local-profile")).toBe("account:account-a");
-    expect(getKinkTestSessionKey("account-b", "local-profile")).toBe("account:account-b");
+    expect(getKinkTestSessionKey("account-a", "local-profile")).toBe("account:account-a:profile:local-profile");
+    expect(getKinkTestSessionKey("account-b", "local-profile")).toBe("account:account-b:profile:local-profile");
+    expect(getKinkTestSessionKey("account-a", "profile-one")).not.toBe(getKinkTestSessionKey("account-a", "profile-two"));
     expect(getKinkTestSessionKey(null, "local-profile")).toBe("local:local-profile");
     expect(getKinkTestSessionKey("   ", "local-profile")).toBe("local:local-profile");
     expect(getKinkTestSessionKey(null, "   ")).toBe("local:anonymous");
