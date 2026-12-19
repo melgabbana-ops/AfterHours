@@ -93,3 +93,41 @@
 .ah-journal-editor input:focus-visible,
 .ah-journal-editor textarea:focus-visible,
 .ah-journal-backup>input:focus-visible{outline:2px solid #f0d49a;outline-offset:3px}
+
+
+/* Mobile editor ergonomics: prevent iOS input zoom and keep actions reachable. */
+@media(max-width:520px){
+  .ah-journal-editor input,
+  .ah-journal-editor textarea,
+  .ah-journal-backup>input{
+    min-height:48px;
+    padding:12px;
+    font-size:16px;
+  }
+  .ah-journal-editor textarea{
+    min-height:220px;
+    line-height:1.6;
+  }
+  .ah-journal-actions{
+    display:grid;
+    grid-template-columns:minmax(0,1fr);
+    gap:9px;
+  }
+  .ah-journal-actions button{
+    width:100%;
+    min-height:48px;
+    justify-content:center;
+  }
+  .ah-journal-backup-export,
+  .ah-journal-backup-import{
+    width:100%;
+    min-height:48px;
+  }
+  .ah-journal-lock-row{
+    flex-wrap:wrap;
+  }
+  .ah-journal-lock-row span{
+    flex:1 1 100%;
+    line-height:1.5;
+  }
+}
