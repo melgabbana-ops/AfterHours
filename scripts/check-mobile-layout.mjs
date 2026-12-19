@@ -80,6 +80,12 @@ const checks = [
   ["settings screen uses a two-column tablet and desktop grid", settingsStyles.includes("grid-template-columns:repeat(2,minmax(0,1fr))")],
   ["Home shortcut grid has exactly one authoritative column declaration", (referenceHomeStyles.match(/\.ah-reference-home \.grid\.home-shortcuts\s*\{[^}]*grid-template-columns/g) ?? []).length === 1],
   ["Home shortcut grid matches its four-destination layout", (homeShortcutsMarkup.match(/<button className="tile"/g) ?? []).length === 4 && /onClick=\{\(\)=>setScreen\("profile"\)\}/.test(homeShortcutsMarkup)],
+  ["Home shortcuts stay stacked on narrow phones", (() => {
+    const rules = [...referenceHomeStyles.matchAll(/\.ah-reference-home \.grid\.home-shortcuts\s*\{([^}]*)\}/g)];
+    const lastRule = rules.at(-1)?.[1] ?? "";
+    return /grid-template-columns:\s*minmax\(0,\s*1fr\)/.test(lastRule);
+  })()],
+  ["Home shortcut tablet expansion remains a deliberate override", /\.ah-reference-home \.grid\.home-shortcuts\s*\{[^}]*grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)\s*!important/i.test(tabletStyles)],
   ["final shared layout stylesheet is imported after legacy and tablet styles", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./tablet-layout.css";')],
   ["final shared layout stylesheet is imported after visual polish and included in mobile cascade checks", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./visual-polish.css";') && styles.includes(visualPolishStyles) && styles.includes(layoutFinishStyles)],
   ["STOP/PAUSE controls keep 48px height and 76px minimum width in the final shared layer", layoutFinishStyles.includes(".app .stop-controller button") && /min-height:\s*48px/i.test(layoutFinishStyles) && /min-width:\s*76px/i.test(layoutFinishStyles)],
