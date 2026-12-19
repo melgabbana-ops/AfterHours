@@ -1972,5 +1972,6 @@ body{color:var(--ah-ivory)!important}
  .app .hero.home-hero .home-intro{max-width:34ch!important;margin:0!important;font-size:14px!important;line-height:1.55!important}
  .app .hero.home-hero .home-level{width:100%!important;max-width:none!important;margin:6px 0 2px!important}
  .app .hero.home-hero .home-start{width:100%!important;max-width:none!important;min-height:58px!important}
+ .app .home-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
 @media(max-width:390px){.app .hero.home-hero{padding-inline:16px!important;padding-top:clamp(205px,55vw,238px)!important}}

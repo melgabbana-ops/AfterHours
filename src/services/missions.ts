@@ -70,15 +70,25 @@ export function isRemoteMissionProgressPayload(value: unknown): value is RemoteM
 }
 
 
-export async function loadMissionProgress(): Promise<RemoteMissionProgress[] | null> {
+export interface MissionProgressSnapshot {
+  rows: RemoteMissionProgress[];
+  authenticated: boolean;
+}
+
+/** Keep an empty, authenticated account distinct from a signed-out visitor. */
+export function getMissionSyncStatus(authenticated: boolean): "ready" | "login-required" {
+  return authenticated ? "ready" : "login-required";
+}
+
+export async function loadMissionProgress(): Promise<MissionProgressSnapshot | null> {
   if (!supabaseConfigured || !supabase) return null;
   const { data: auth, error: authError } = await supabase.auth.getUser();
   if (authError) throw authError;
-  if (!auth.user) return [];
+  if (!auth.user) return { rows: [], authenticated: false };
   const { data, error } = await supabase.rpc("get_mission_progress");
   if (error) throw error;
   if (!Array.isArray(data)) throw new Error("Ongeldig antwoord van missieopslag.");
-  return data.filter(isRemoteMissionProgressPayload);
+  return { rows: data.filter(isRemoteMissionProgressPayload), authenticated: true };
 }
 
 export async function loadDailyRitualDates(): Promise<string[] | null> {

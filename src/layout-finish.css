@@ -127,25 +127,6 @@
   line-height: 1.65 !important;
 }
 
-.game-select-screen .experience-choice .eyebrow {
-  font-size: 10px !important;
-  line-height: 1.4;
-}
-
-.game-select-screen .experience-choice > strong {
-  font-size: 15px !important;
-  line-height: 1.35;
-}
-
-.game-select-screen .experience-choice > small {
-  font-size: 13px !important;
-  line-height: 1.55 !important;
-}
-
-.game-select-screen .experience-choice .choice-action {
-  font-size: 11px !important;
-  line-height: 1.5;
-}
 
 /* Aftercare is a reading and recovery screen: keep its guidance legible. */
 .aftercare-screen .aftercare-card > p:not(.mood-save-message):not(.aftercare-status) {
@@ -1468,4 +1449,77 @@
 .app .game-select-grid .experience-choice .choice-action {
   font-size: 11px !important;
   line-height: 1.5 !important;
+}
+
+
+/* Emergency session controls remain above fixed navigation in the final cascade. */
+.app .stop-controller {
+  z-index: 8 !important;
+}
+
+.app .stop-controller button {
+  min-height: 48px !important;
+  min-width: 76px !important;
+  touch-action: manipulation;
+}
+
+@media (max-width: 390px) {
+  .app .stop-controller {
+    left: 10px !important;
+    right: 10px !important;
+    max-width: none !important;
+  }
+
+  .app .stop-controller button {
+    min-height: 48px !important;
+    padding-inline: 9px !important;
+  }
+}
+
+
+/* Mobile Home hero: authoritative rules belong in the final shared layer. */
+@media (max-width: 600px) {
+  .ah-reference-home .hero.home-hero {
+    min-height: min(700px, calc(100svh - 150px)) !important;
+    padding: clamp(220px, 58vw, 270px) 20px 30px !important;
+    justify-content: flex-end !important;
+    align-items: stretch !important;
+    gap: 12px !important;
+    background-image: linear-gradient(180deg, rgba(0,0,0,.02) 0%, rgba(0,0,0,.06) 24%, rgba(5,4,3,.78) 46%, #050403 72%), url("/AfterHours/visuals/reference-home.svg") !important;
+    background-size: 100% auto, 100% auto !important;
+    background-position: center top, center top !important;
+    background-repeat: no-repeat !important;
+    background-color: #050403 !important;
+  }
+  .ah-reference-home .hero.home-hero .home-wordmark {
+    position: absolute !important;
+    top: 20px !important;
+    left: 50% !important;
+    transform: translateX(-50%) !important;
+    width: min(220px, 64vw) !important;
+    max-height: 76px !important;
+    object-position: center !important;
+    margin: 0 !important;
+  }
+  .ah-reference-home .hero.home-hero > .eyebrow { margin: 0 0 2px !important; text-align: left !important; }
+  .ah-reference-home .hero.home-hero h2 {
+    width: 100% !important; margin: 0 !important; text-align: left !important;
+    font-size: clamp(30px, 8.5vw, 40px) !important; line-height: 1.04 !important;
+    overflow-wrap: anywhere !important;
+  }
+  .ah-reference-home .hero.home-hero .home-intro {
+    max-width: 34ch !important; margin: 0 !important;
+    font-size: 14px !important; line-height: 1.55 !important;
+  }
+  .ah-reference-home .hero.home-hero .home-level {
+    width: 100% !important; max-width: none !important; margin: 6px 0 2px !important;
+  }
+  .ah-reference-home .hero.home-hero .home-start {
+    width: 100% !important; max-width: none !important; min-height: 58px !important;
+  }
+}
+@media (max-width: 390px) {
+  .ah-reference-home .hero.home-hero {
+    padding-inline: 16px !important; padding-top: clamp(205px, 55vw, 238px) !important;
+  }
 }
