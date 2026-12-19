@@ -25,7 +25,7 @@ export default function UnderConstruction({
  onPause,
  onOpenSafety,
 }: Props) {
- const [language,setLanguage]=React.useState<Language>(()=>{if(initialLanguage)return initialLanguage;try{return localStorage.getItem("afterhours.language")==="en"?"en":"nl"}catch{return "en"}});
+ const [language,setLanguage]=React.useState<Language>(()=>{if(initialLanguage)return initialLanguage;try{return localStorage.getItem("afterhours.language")==="en"?"en":"nl"}catch{return "nl"}});
  React.useEffect(()=>{try{localStorage.setItem("afterhours.language",language);document.documentElement.lang=language}catch{/* Optional language preference */}},[language]);
  const t=(nl:string,en:string)=>language==="nl"?nl:en;
  const showEmergencyStop=shouldShowColdOpenEmergencyStop(sessionStatus,consentActive);
