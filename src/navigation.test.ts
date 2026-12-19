@@ -121,6 +121,7 @@ describe("home dashboard presentation", () => {
   it("does not render a construction overlay over the profile hero", () => {
     expect(mainSource).not.toContain('className="home-construction-notice"');
     expect(mainSource).not.toContain('UNDER CONSTRUCTION');
+    expect(mainSource).toContain('t("START ERVARING","START EXPERIENCE")');
     expect(mainSource).toContain('className="hero home-hero"');
     expect(mainSource).toContain('state.profile.displayName||"Mistress"');
   });
