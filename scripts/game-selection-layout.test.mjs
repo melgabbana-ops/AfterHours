@@ -44,7 +44,7 @@ describe("AFTER HOURS Game Selection layout", () => {
 
   it("keeps card typography in the specific editorial layer instead of duplicate low-specificity overrides", () => {
     const ruleSelectors = layout
-      .split(/\\r?\\n/)
+      .split(/\r?\n/)
       .map((line) => line.trim())
       .filter((line) => line.endsWith("{"))
       .map((line) => line.slice(0, -1).trim());
