@@ -744,7 +744,7 @@ function App({maintenanceConfig}:{maintenanceConfig:MaintenanceConfig}){
      <div className="home-xp" role="progressbar" aria-label={t("Voortgang naar volgend niveau","Progress to next level")} aria-valuemin={0} aria-valuemax={100} aria-valuenow={levelProgress}><i style={{width:levelProgress+"%"}}/></div>
     </div>
    </div>
-   <button className="home-start gold" onClick={()=>setScreen(consent?"gameSelect":"consent")}><Play size={15}/>{t("START EXPERIENCE","START EXPERIENCE")} <ChevronRight size={16}/></button>
+   <button className="home-start gold" onClick={()=>setScreen(consent?"gameSelect":"consent")}><Play size={15}/>{t("START ERVARING","START EXPERIENCE")} <ChevronRight size={16}/></button>
   </section>
   <section className="grid home-shortcuts" aria-label={t("Snel naar","Quick access")}>
    <button className="tile" onClick={()=>setScreen("gameSelect")}><Gamepad2/><span>{t("Games","Games")}</span><ChevronRight className="shortcut-arrow"/></button>
