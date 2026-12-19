@@ -947,3 +947,31 @@
 .cw-roulette-panel .cw-privacy-note{margin:0;padding:10px 12px;border-left:2px solid rgba(207,174,121,.55);background:rgba(0,0,0,.2)}
 .cw-roulette-panel .cw-text-button{justify-self:start;display:inline-flex;align-items:center;gap:7px;min-height:40px}
 @media(max-width:520px){.cw-roulette-panel{padding:13px}.cw-roulette-panel .cw-card-actions{display:grid;grid-template-columns:1fr 1fr}.cw-roulette-panel .cw-card-actions>.cw-primary{grid-column:1/-1}.cw-roulette-panel .cw-card-actions>button{width:100%;min-height:46px}.cw-roulette-result{min-height:160px;padding:18px 12px}}
+
+
+/* Keep the immediate safety actions independently tappable on the narrowest phones. */
+@media (max-width: 360px) {
+  .cw-emergency-dock {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+  .cw-emergency-dock-copy {
+    grid-column: 1 / -1;
+    padding: 2px 3px 4px;
+  }
+  .cw-emergency-dock-copy strong {
+    overflow-wrap: anywhere;
+  }
+  .cw-emergency-dock button {
+    width: 100%;
+    min-width: 0;
+    min-height: 48px;
+    padding-inline: 6px;
+    white-space: normal;
+    line-height: 1.2;
+  }
+  .cw-emergency-dock:not(:has(.cw-emergency-pause)) .cw-emergency-stop {
+    grid-column: 1 / -1;
+  }
+}
