@@ -20,3 +20,49 @@
 .settings-screen button:focus-visible{outline:2px solid #f0d8ad;outline-offset:3px}
 @media(max-width:700px){.settings-grid{grid-template-columns:1fr}.settings-group-wide{grid-column:auto}.settings-row{align-items:flex-start;flex-direction:column}.settings-links button{flex:1 1 42%}}
 @media(prefers-reduced-motion:reduce){.settings-screen *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+
+/* Settings mobile controls: preserve readable labels and full-width touch targets. */
+.settings-screen :where(button, a):focus-visible {
+  outline: 2px solid #f0d8ad;
+  outline-offset: 3px;
+}
+.settings-screen button {
+  min-height: 46px;
+  touch-action: manipulation;
+}
+@media (max-width: 700px) {
+  .settings-screen .settings-row {
+    align-items: stretch;
+  }
+  .settings-screen .settings-row > div {
+    min-width: 0;
+  }
+  .settings-screen .settings-row .settings-action {
+    align-self: stretch;
+    width: 100%;
+    justify-content: center;
+  }
+  .settings-screen .settings-choice-row button {
+    flex: 1 1 120px;
+  }
+  .settings-screen .settings-links button {
+    min-width: 0;
+    min-height: 48px;
+    overflow-wrap: anywhere;
+  }
+}
+@media (max-width: 360px) {
+  .settings-screen .settings-links {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .settings-screen .settings-links button {
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .settings-screen .settings-hero h1 {
+    overflow-wrap: anywhere;
+  }
+}
