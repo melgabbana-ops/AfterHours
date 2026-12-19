@@ -120,6 +120,10 @@ const checks = [
 checks.push(
   ["Games navigation aria-current covers every route that activates its tab", mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"||screen==="insights"?"page":undefined}')],
   ["Profile navigation aria-current covers profile, settings and admin routes", mainSource.includes('aria-current={screen==="profile"||screen==="settings"||screen==="admin"?"page":undefined}')],
+  ["fixed session controls remain visible above page content and respect the mobile safe area", /\.stop-controller\s*\{(?=[^}]*position:\s*fixed)(?=[^}]*z-index:\s*8)(?=[^}]*bottom:\s*calc\(\s*\d+px\s*\+\s*env\(safe-area-inset-bottom)[^}]*\}/i.test(baseStyles)],
+  ["session controls expose distinct pause and immediate stop actions", /className="stop-controller-pause"/.test(mainSource) && /className="stop-controller-stop"/.test(mainSource)],
+  ["local emergency stop is applied before any remote revocation request", mainSource.indexOf("applyLocalEmergencyStop({loadState,saveState,clearTimer},now)") >= 0 && mainSource.indexOf("applyLocalEmergencyStop({loadState,saveState,clearTimer},now)") < mainSource.indexOf("revokeRemoteConsent(remoteContext.session.id,now)")],
+  ["emergency stop remains available in the crash recovery boundary", mainSource.includes('className="safety-stop-action"') && mainSource.includes('onClick={this.handleEmergencyStop}')],
 );
 
 const failed = checks.filter(([, passed]) => !passed);
