@@ -8,7 +8,7 @@ const explicitScreens = [
   "game", "gameSelect", "complete", "profile", "admin", "insights", "radio",
   "aftercare", "prompts", "safety", "store", "onboarding", "controlroom",
   "missions", "legal", "social", "lovense", "daily", "capture", "cinematic", "couples", "settings", "journal",
-  "home", "unknown",
+  "home", "unknown", "consent",
 ];
 
 describe("initialScreenFromSearch", () => {
