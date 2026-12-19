@@ -27,6 +27,6 @@
 .character-rank-progress-track{height:7px;margin:11px 0 8px;overflow:hidden;border:1px solid rgba(198,148,69,.35);border-radius:999px;background:#21190f;}
 .character-rank-progress-fill{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#8f6937,#d7b56f,#f0d9a5);}
 .character-rank-meta{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
-.character-rank-meta small{color:#aaa092;font-size:9px;line-height:1.45;}
+ .character-rank-meta small{color:#aaa092;font-size:10px;line-height:1.45;}
 .character-rank-meta small:last-child{flex:none;color:#d7b56f;font-variant-numeric:tabular-nums;}
-@media(max-width:560px){.character-rank-panel{margin-top:9px;padding:10px}.character-rank-heading strong{font-size:12px}.character-rank-meta small{font-size:8px}}
+@media(max-width:560px){.character-rank-panel{margin-top:9px;padding:10px}.character-rank-heading strong{font-size:12px} .character-rank-meta small{font-size:10px}}
