@@ -30,7 +30,8 @@ const reducedMotionTargets = [
   ".cw-world[data-tab] .cw-panel",
   ".cw-world[data-tab] .cw-section",
   ".cw-world[data-tab] .cw-scene-card",
-  ".cw-world[data-tab] .cw-progress span"
+  ".cw-world[data-tab] .cw-progress span",
+  ".cw-world *"
 ];
 const missingReducedMotionTargets = reducedMotionTargets.filter((selector) => !reducedMotionRules.includes(selector));
 if (missingReducedMotionTargets.length || !/animation\s*:\s*none\s*!important/i.test(reducedMotionRules)) {
