@@ -124,10 +124,12 @@ checks.push(
 
 checks.push(
   ["emergency STOP/PAUSE controller stacks above the fixed bottom navigation", (() => {
-    const controller = layoutFinishStyles.match(/\\.app\\s+\\.stop-controller\\s*\\{([^}]*)\\}/i)?.[1] ?? "";
-    const navigation = layoutFinishStyles.match(/\\.app\\s*>\\s*nav\\s*\\{([^}]*)\\}/i)?.[1] ?? "";
-    return /z-index\\s*:\\s*30\\s*!important/i.test(controller)
-      && /z-index\\s*:\\s*20\\s*!important/i.test(navigation);
+    const controllerStart = layoutFinishStyles.lastIndexOf(".app .stop-controller {");
+    const navigationStart = layoutFinishStyles.lastIndexOf(".app > nav {");
+    const controller = controllerStart < 0 ? "" : layoutFinishStyles.slice(controllerStart, layoutFinishStyles.indexOf("}", controllerStart));
+    const navigation = navigationStart < 0 ? "" : layoutFinishStyles.slice(navigationStart, layoutFinishStyles.indexOf("}", navigationStart));
+    return controller.includes("z-index: 30 !important;")
+      && navigation.includes("z-index: 20 !important;");
   })()],
 );
 
