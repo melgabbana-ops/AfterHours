@@ -1407,7 +1407,7 @@
   text-wrap: pretty;
 }
 
-.app .game-select-screen .experience-choice > small {
+.app .app .game-select-grid .experience-choice > small {
   line-height: 1.6 !important;
 }
 
@@ -1704,7 +1704,7 @@
 .game-select-screen .experience-choice.featured {
   min-height: 220px !important;
 }
-.game-select-screen .experience-choice > strong {
+.app .game-select-grid .experience-choice > strong {
   font-size: 17px !important;
   line-height: 1.35 !important;
 }
@@ -1898,7 +1898,7 @@
   padding: 22px 18px;
   border: 1px solid var(--ah-screen-line);
   border-radius: 16px;
-  background: radial-gradient(ellipse at 50% 0%, rgba(180,132,68,.16), transparent 56%), #080706;
+  background: radial-gradient(ellipse at 50% 0%, rgba(180,132,68,.16), transparent 56%), url("/AfterHours/visuals/reference-completion.svg") center / cover no-repeat, #080706;
   text-align: center;
 }
 .completion-screen .completion-seal {
@@ -2116,6 +2116,10 @@
   }
   .completion-screen .completion-stats > div {
     padding-inline: 3px;
+  }
+  .app .mission-list .mission-complete {
+    grid-column: 1;
+    justify-self: start;
   }
 }
 
