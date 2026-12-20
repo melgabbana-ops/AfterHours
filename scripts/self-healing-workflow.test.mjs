@@ -49,7 +49,9 @@ const publishWorkflow = readFileSync(
 
 describe("GitHub Pages publication boundary", () => {
   it("only builds and publishes from the main branch", () => {
-    expect(publishWorkflow).toContain("branches: [main]");
+    expect(publishWorkflow).not.toMatch(/^\s*push:/m);
+    expect(publishWorkflow).toContain("workflow_dispatch:");
+    expect(publishWorkflow).toContain("if: github.ref == 'refs/heads/main'");
     expect(publishWorkflow).toContain("workflow_dispatch:");
     expect(publishWorkflow).not.toContain("pull_request:");
     expect(publishWorkflow.split("if: github.ref == 'refs/heads/main'").length - 1).toBe(2);
