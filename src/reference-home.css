@@ -307,7 +307,7 @@
   color: #c7a16c !important;
 }
 @media (min-width: 700px) {
-  .ah-reference-home .grid.home-shortcuts {
+  .ah-reference-home .home-shortcuts {
     grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
     gap: 14px !important;
   }
