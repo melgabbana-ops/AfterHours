@@ -133,7 +133,7 @@ checks.push(
     const controllerBlocks = blocksFor(".app .stop-controller");
     const navigationBlocks = blocksFor(".app > nav");
     const controller = [...controllerBlocks].reverse().find((block) => block.includes("z-index:")) ?? "";
-    const navigation = [...navigationBlocks].reverse().find((block) => /z-index\\s*:/.test(block)) ?? "";
+    const navigation = [...navigationBlocks].reverse().find((block) => block.includes("z-index:")) ?? "";
     return controller.includes("z-index: 30 !important;")
       && navigation.includes("z-index: 20 !important;");
   })()],
