@@ -125,12 +125,21 @@ checks.push(
 
 checks.push(
   ["emergency STOP/PAUSE controller stacks above the fixed bottom navigation", (() => {
+    const blocksFor = (selector) => [...layoutFinishStyles.matchAll(new RegExp(selector.replace(/[.*+?^${}()|[\]\\]/g, "\\  ["emergency STOP/PAUSE controller stacks above the fixed bottom navigation", (() => {
     const controllerStart = layoutFinishStyles.lastIndexOf(".app .stop-controller {");
     const navigationStart = layoutFinishStyles.lastIndexOf(".app > nav {");
     const controller = controllerStart < 0 ? "" : layoutFinishStyles.slice(controllerStart, layoutFinishStyles.indexOf("}", controllerStart));
     const navigation = navigationStart < 0 ? "" : layoutFinishStyles.slice(navigationStart, layoutFinishStyles.indexOf("}", navigationStart));
     return controller.includes("z-index: 30 !important;")
       && navigation.includes("z-index: 20 !important;");
+  })()],") + "\\s*\\{([^}]*)\\}", "g"))]
+      .map((match) => match[1]);
+    const controllerBlocks = blocksFor(".app .stop-controller");
+    const navigationBlocks = blocksFor(".app > nav");
+    const controller = [...controllerBlocks].reverse().find((block) => /z-index\\s*:/.test(block)) ?? "";
+    const navigation = [...navigationBlocks].reverse().find((block) => /z-index\\s*:/.test(block)) ?? "";
+    return /z-index\\s*:\\s*30\\s*!important/.test(controller)
+      && /z-index\\s*:\\s*20\\s*!important/.test(navigation);
   })()],
 );
 
