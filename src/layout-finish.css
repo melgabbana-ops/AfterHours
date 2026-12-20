@@ -1708,7 +1708,7 @@
   font-size: 17px !important;
   line-height: 1.35 !important;
 }
-.game-select-screen .experience-choice > small {
+.app .game-select-grid .experience-choice > small {
   font-size: 13px !important;
   line-height: 1.55 !important;
 }
@@ -1911,7 +1911,7 @@
   border-radius: 50%;
   color: var(--ah-screen-gold);
 }
-.completion-screen .completion-card h2 {
+.completion-screen section h2 {
   font-size: clamp(28px, 7vw, 38px) !important;
   line-height: 1.12 !important;
 }
