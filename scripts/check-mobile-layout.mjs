@@ -122,6 +122,15 @@ checks.push(
   ["Profile navigation aria-current covers profile, settings and admin routes", mainSource.includes('aria-current={screen==="profile"||screen==="settings"||screen==="admin"?"page":undefined}')],
 );
 
+checks.push(
+  ["emergency STOP/PAUSE controller stacks above the fixed bottom navigation", (() => {
+    const controller = layoutFinishStyles.match(/\\.app\\s+\\.stop-controller\\s*\\{([^}]*)\\}/i)?.[1] ?? "";
+    const navigation = layoutFinishStyles.match(/\\.app\\s*>\\s*nav\\s*\\{([^}]*)\\}/i)?.[1] ?? "";
+    return /z-index\\s*:\\s*30\\s*!important/i.test(controller)
+      && /z-index\\s*:\\s*20\\s*!important/i.test(navigation);
+  })()],
+);
+
 const failed = checks.filter(([, passed]) => !passed);
 for (const [label, passed] of checks) {
   console.log((passed ? "PASS " : "FAIL ") + label);
