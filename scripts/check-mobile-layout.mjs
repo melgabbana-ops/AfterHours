@@ -131,11 +131,12 @@ checks.push(
         .map((match) => match[1]);
     };
     const controllerBlocks = blocksFor(".app .stop-controller");
-    const navigationBlocks = blocksFor(".app > nav");
+    const navigationBlocks = [...styles.matchAll(/nav\[aria-label="Hoofdnavigatie"\]\s*\{([^}]*)\}/g)]
+      .map((match) => match[1]);
     const controller = [...controllerBlocks].reverse().find((block) => block.includes("z-index:")) ?? "";
     const navigation = [...navigationBlocks].reverse().find((block) => block.includes("z-index:")) ?? "";
-    return controller.includes("z-index: 30 !important;")
-      && navigation.includes("z-index: 20 !important;");
+    return controller.includes("z-index: 90 !important;")
+      && navigation.includes("z-index:80!important");
   })()],
 );
 
