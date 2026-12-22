@@ -1452,10 +1452,9 @@
 }
 
 
-/* Emergency session controls remain above fixed navigation in the final cascade. */
+/* Emergency session controls must sit above the fixed bottom navigation (z-index: 80). */
 .app .stop-controller {
-  /* Keep emergency controls above the shared bottom navigation (z-index: 20). */
-  z-index: 30 !important;
+  z-index: 90 !important;
 }
 
 .app .stop-controller button {
