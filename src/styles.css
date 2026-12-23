@@ -5519,3 +5519,51 @@ button,[role="button"],nav a{touch-action:manipulation}
   .badge-grid{grid-template-columns:1fr}
   .badge-unlock-meta{padding-left:46px}
 }
+
+
+/* 2026-12-23: constrain compact-phone fixes to the app's fixed primary navigation. */
+@media (max-width: 520px) {
+  .app > nav {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    gap: 0;
+    justify-content: stretch;
+    padding-left: max(4px, env(safe-area-inset-left));
+    padding-right: max(4px, env(safe-area-inset-right));
+    border-radius: 0;
+    transform: none;
+  }
+  .app > nav button {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 4px 2px;
+    font-size: clamp(7px, 2vw, 8px);
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+  .app > nav button svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+  }
+}
+
+/* Keep app children shrinkable without changing nested page layout contracts. */
+.app,
+.app > main,
+.app > header,
+.app > nav,
+.app > nav button {
+  min-width: 0;
+}
+:where(.app button, .app a, .app input, .app select, .app textarea):focus-visible {
+  outline: 2px solid var(--ah-gold-light, #f3c96b);
+  outline-offset: 3px;
+}
+@media (max-width: 360px) {
+  .app > header { padding-left: 14px; padding-right: 14px; }
+}
