@@ -124,7 +124,7 @@ checks.push(
   ["compact navigation patch contains no unscoped nav selectors", (() => {
     const patch = baseStyles.split("/* 2026-12-23: constrain compact-phone fixes")[1] ?? "";
     const selectors = patch.split("/* Keep app children")[0];
-    return selectors.includes(".app > nav") && !/(^|\\n)\\s*nav(?:\\s|[.{:#])/.test(selectors);
+    return selectors.includes(".app > nav") && !/(^|\n)\s*nav(?:\s|[.{:#])/.test(selectors);
   })()],
   ["global focus guardrails are scoped to controls inside the app", baseStyles.includes(":where(.app button, .app a, .app input, .app select, .app textarea):focus-visible")],
 );
