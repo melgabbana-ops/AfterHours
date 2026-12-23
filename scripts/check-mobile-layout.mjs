@@ -85,8 +85,11 @@ const checks = [
   ["STOP/PAUSE controls keep 48px height and 76px minimum width in the final shared layer", layoutFinishStyles.includes(".app .stop-controller button") && /min-height:\s*48px/i.test(layoutFinishStyles) && /min-width:\s*76px/i.test(layoutFinishStyles)],
   ["emergency STOP/PAUSE layer stays above the fixed bottom navigation", (() => {
     const stopLayer = layoutFinishStyles.match(/\.app\s+\.stop-controller\s*\{([^}]*)\}/)?.[1] ?? "";
-    const navLayer = layoutFinishStyles.match(/\.app\s*>\s*nav\s*\{([^}]*)\}/)?.[1] ?? "";
-    return /z-index:\s*30\s*!important/i.test(stopLayer) && /z-index:\s*20\s*!important/i.test(navLayer);
+    const navRules = [...baseStyles.matchAll(/nav\[aria-label=["']Hoofdnavigatie["']\]\s*\{([^}]*)\}/g)];
+    const navLayer = navRules.at(-1)?.[1] ?? "";
+    const stopZ = Number(stopLayer.match(/z-index:\s*(\d+)/i)?.[1] ?? 0);
+    const navZ = Number(navLayer.match(/z-index:\s*(\d+)/i)?.[1] ?? 0);
+    return stopZ > navZ && navZ > 0;
   })()],
   ["shared layout prevents horizontal viewport drift without creating a scroll container", /\.app\s*\{[^}]*overflow-x:\s*clip/i.test(layoutFinishStyles) && /\.app\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
   ["BDSM persona selector wraps its labels on every viewport", /className="character-segment wrap"\s+role="group"\s+aria-label=\{t\("BDSM-profielnaam",\s*"BDSM profile name"\)\}/.test(characterStudioSource)],
