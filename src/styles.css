@@ -5519,3 +5519,56 @@ button,[role="button"],nav a{touch-action:manipulation}
   .badge-grid{grid-template-columns:1fr}
   .badge-unlock-meta{padding-left:46px}
 }
+
+
+/* 2026-12-23: prevent fixed navigation from forcing horizontal overflow on compact phones. */
+@media (max-width: 520px) {
+  nav {
+    left: 0;
+    right: 0;
+    width: 100%;
+    max-width: 100%;
+    gap: 0;
+    justify-content: stretch;
+    padding-left: max(4px, env(safe-area-inset-left));
+    padding-right: max(4px, env(safe-area-inset-right));
+    border-radius: 0;
+    transform: none;
+  }
+  nav button {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+    padding: 4px 2px;
+    font-size: clamp(7px, 2vw, 8px);
+    letter-spacing: 0;
+    overflow-wrap: anywhere;
+  }
+  nav button svg {
+    width: 17px;
+    height: 17px;
+    flex: none;
+  }
+}
+
+/* Shared layout guardrails: children may shrink instead of widening the viewport. */
+.app,
+main,
+header,
+nav,
+nav button {
+  min-width: 0;
+}
+main {
+  padding-left: max(16px, env(safe-area-inset-left));
+  padding-right: max(16px, env(safe-area-inset-right));
+}
+:where(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--ah-gold-light, #f3c96b);
+  outline-offset: 3px;
+}
+@media (max-width: 360px) {
+  header { padding-left: 14px; padding-right: 14px; }
+  main { padding-left: 14px; padding-right: 14px; }
+}
