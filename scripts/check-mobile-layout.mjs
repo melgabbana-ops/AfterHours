@@ -83,6 +83,13 @@ const checks = [
   ["final shared layout stylesheet is imported after legacy and tablet styles", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./tablet-layout.css";')],
   ["final shared layout stylesheet is imported after visual polish and included in mobile cascade checks", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./visual-polish.css";') && styles.includes(visualPolishStyles) && styles.includes(layoutFinishStyles)],
   ["STOP/PAUSE controls keep 48px height and 76px minimum width in the final shared layer", layoutFinishStyles.includes(".app .stop-controller button") && /min-height:\s*48px/i.test(layoutFinishStyles) && /min-width:\s*76px/i.test(layoutFinishStyles)],
+  ["active game screen keeps a direct STOP action wired to the local stop handler", (() => {
+    const gameStart = mainSource.indexOf('{screen==="game"&&');
+    const aftercareStart = mainSource.indexOf('{screen==="aftercare"&&', gameStart);
+    const gameScreen = gameStart >= 0 && aftercareStart > gameStart ? mainSource.slice(gameStart, aftercareStart) : "";
+    return gameScreen.includes('className="stop" onClick={()=>stop()}')
+      && gameScreen.includes('t("Stop sessie","Stop session")');
+  })()],
   ["emergency STOP/PAUSE layer stays above the fixed bottom navigation", (() => {
     const stopLayer = layoutFinishStyles.match(/\.app\s+\.stop-controller\s*\{([^}]*)\}/)?.[1] ?? "";
     const navRules = [...baseStyles.matchAll(/nav\[aria-label=["']Hoofdnavigatie["']\]\s*\{([^}]*)\}/g)].filter((match) => /z-index\s*:/i.test(match[1]));
