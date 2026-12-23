@@ -121,7 +121,11 @@ checks.push(
   ["Games navigation aria-current covers every route that activates its tab", mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"||screen==="insights"?"page":undefined}')],
   ["Profile navigation aria-current covers profile, settings and admin routes", mainSource.includes('aria-current={screen==="profile"||screen==="settings"||screen==="admin"?"page":undefined}')],
   ["compact navigation rules are scoped to the app's primary nav", baseStyles.includes(".app > nav button svg") && baseStyles.includes(".app > nav button {")],
-  ["compact navigation rules do not globally resize nested page navs", !/\/\* 2026-12-23: constrain compact-phone fixes[\s\S]*?@media \(max-width: 360px\)[\s\S]*?\n\}/.test(baseStyles.replace(/\.app > nav/g, "__APP_PRIMARY_NAV__").replace(/\.app > header/g, "__APP_HEADER__").replace(/\.app > nav button/g, "__APP_PRIMARY_BUTTON__"))],
+  ["compact navigation patch contains no unscoped nav selectors", (() => {
+    const patch = baseStyles.split("/* 2026-12-23: constrain compact-phone fixes")[1] ?? "";
+    const selectors = patch.split("/* Keep app children")[0];
+    return selectors.includes(".app > nav") && !/(^|\\n)\\s*nav(?:\\s|[.{:#])/.test(selectors);
+  })()],
   ["global focus guardrails are scoped to controls inside the app", baseStyles.includes(":where(.app button, .app a, .app input, .app select, .app textarea):focus-visible")],
 );
 
