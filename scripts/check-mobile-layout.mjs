@@ -83,10 +83,13 @@ const checks = [
   ["final shared layout stylesheet is imported after legacy and tablet styles", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./tablet-layout.css";')],
   ["final shared layout stylesheet is imported after visual polish and included in mobile cascade checks", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./visual-polish.css";') && styles.includes(visualPolishStyles) && styles.includes(layoutFinishStyles)],
   ["STOP/PAUSE controls keep 48px height and 76px minimum width in the final shared layer", layoutFinishStyles.includes(".app .stop-controller button") && /min-height:\s*48px/i.test(layoutFinishStyles) && /min-width:\s*76px/i.test(layoutFinishStyles)],
-  ["emergency STOP controller stays above the fixed bottom navigation", (() => {
-    const stopZ = Number(layoutFinishStyles.match(/\.app \.stop-controller\s*\{[^}]*z-index:\s*(\d+)/)?.[1]);
-    const navZ = Number(baseStyles.match(/nav,\.bottom-nav,\.app-nav,\.mobile-nav\s*\{[^}]*z-index:\s*(\d+)/)?.[1]);
-    return Number.isFinite(stopZ) && Number.isFinite(navZ) && stopZ > navZ;
+  ["emergency STOP/PAUSE layer stays above the fixed bottom navigation", (() => {
+    const stopLayer = layoutFinishStyles.match(/\.app\s+\.stop-controller\s*\{([^}]*)\}/)?.[1] ?? "";
+    const navRules = [...baseStyles.matchAll(/nav\[aria-label=["']Hoofdnavigatie["']\]\s*\{([^}]*)\}/g)].filter((match) => /z-index\s*:/i.test(match[1]));
+    const navLayer = navRules.at(-1)?.[1] ?? "";
+    const stopZ = Number(stopLayer.match(/z-index:\s*(\d+)/i)?.[1] ?? 0);
+    const navZ = Number(navLayer.match(/z-index:\s*(\d+)/i)?.[1] ?? 0);
+    return stopZ > navZ && navZ > 0;
   })()],
   ["shared layout prevents horizontal viewport drift without creating a scroll container", /\.app\s*\{[^}]*overflow-x:\s*clip/i.test(layoutFinishStyles) && /\.app\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
   ["BDSM persona selector wraps its labels on every viewport", /className="character-segment wrap"\s+role="group"\s+aria-label=\{t\("BDSM-profielnaam",\s*"BDSM profile name"\)\}/.test(characterStudioSource)],
