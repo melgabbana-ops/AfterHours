@@ -85,7 +85,7 @@ const checks = [
   ["STOP/PAUSE controls keep 48px height and 76px minimum width in the final shared layer", layoutFinishStyles.includes(".app .stop-controller button") && /min-height:\s*48px/i.test(layoutFinishStyles) && /min-width:\s*76px/i.test(layoutFinishStyles)],
   ["emergency STOP/PAUSE layer stays above the fixed bottom navigation", (() => {
     const stopLayer = layoutFinishStyles.match(/\.app\s+\.stop-controller\s*\{([^}]*)\}/)?.[1] ?? "";
-    const navRules = [...baseStyles.matchAll(/nav\[aria-label=["']Hoofdnavigatie["']\]\s*\{([^}]*)\}/g)];
+    const navRules = [...baseStyles.matchAll(/nav\[aria-label=["']Hoofdnavigatie["']\]\s*\{([^}]*)\}/g)].filter((match) => /z-index\s*:/i.test(match[1]));
     const navLayer = navRules.at(-1)?.[1] ?? "";
     const stopZ = Number(stopLayer.match(/z-index:\s*(\d+)/i)?.[1] ?? 0);
     const navZ = Number(navLayer.match(/z-index:\s*(\d+)/i)?.[1] ?? 0);
