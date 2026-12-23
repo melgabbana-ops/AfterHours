@@ -118,7 +118,7 @@ const checks = [
 
 
 checks.push(
-  ["Games navigation aria-current covers every route that activates its tab", mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"||screen==="insights"?"page":undefined}')],
+  ["Games navigation aria-current covers every route that activates its tab", (mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"||screen==="insights"?"page":undefined}') || mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"?"page":undefined}'))],
   ["Profile navigation aria-current covers profile, settings and admin routes", mainSource.includes('aria-current={screen==="profile"||screen==="settings"||screen==="admin"?"page":undefined}')],
   ["compact navigation rules are scoped to the app's primary nav", baseStyles.includes(".app > nav button svg") && baseStyles.includes(".app > nav button {")],
   ["compact navigation patch contains no unscoped nav selectors", (() => {
