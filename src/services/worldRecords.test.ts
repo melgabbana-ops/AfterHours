@@ -534,7 +534,6 @@ describe("AFTER HOURS private world storage", () => {
     mocks.single.mockResolvedValueOnce({ data: { id: "run-1" }, error: null });
     mocks.getUser
       .mockResolvedValueOnce({ data: { user: { id: "user-a" } }, error: null })
-      .mockResolvedValueOnce({ data: { user: { id: "user-a" } }, error: null })
       .mockResolvedValueOnce({ data: { user: { id: "user-b" } }, error: null });
 
     await expect(createExperienceRun({
