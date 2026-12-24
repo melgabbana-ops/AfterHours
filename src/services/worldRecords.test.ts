@@ -24,7 +24,7 @@ vi.mock("./supabase", () => ({
   supabase: { auth: { getUser: mocks.getUser }, from: mocks.from },
 }));
 
-import { createExperienceInvitation, loadExperienceInvitations, deleteExperienceRun, deleteWorldRecord, ExperienceRunDeletionBlockedError, ExperienceRunResumeRollbackError, hasActiveExperienceRuns, loadExperienceRunStatus, loadExperienceRuns, loadWorldRecords, resumeExperienceRun, saveWorldRecord, updateExperienceRun } from "./worldRecords";
+import { createExperienceRun, createExperienceInvitation, loadExperienceInvitations, deleteExperienceRun, deleteWorldRecord, ExperienceRunDeletionBlockedError, ExperienceRunResumeRollbackError, hasActiveExperienceRuns, loadExperienceRunStatus, loadExperienceRuns, loadWorldRecords, resumeExperienceRun, saveWorldRecord, updateExperienceRun } from "./worldRecords";
 
 const chain = {
   select: mocks.select,
@@ -508,6 +508,61 @@ describe("AFTER HOURS private world storage", () => {
     mocks.maybeSingle.mockResolvedValueOnce({ data: null, error: { message: "Delete failed" } });
 
     await expect(deleteExperienceRun("run-1", "user-a")).rejects.toThrow("Delete failed");
+  });
+
+  it("activates a new experience only after consent is persisted and the account is revalidated", async () => {
+    mocks.single
+      .mockResolvedValueOnce({ data: { id: "run-1" }, error: null })
+      .mockResolvedValueOnce({ data: { id: "consent-1" }, error: null });
+    mocks.maybeSingle.mockResolvedValueOnce({ data: { id: "run-1" }, error: null });
+
+    await expect(createExperienceRun({
+      sceneKey: "builtin:trust-protocol",
+      sceneSnapshot: { title: "Trust protocol" },
+      totalSteps: 2,
+      expectedUserId: "user-a",
+    })).resolves.toBe("run-1");
+
+    expect(mocks.insert).toHaveBeenNthCalledWith(1, expect.objectContaining({ status: "ready", started_at: null }));
+    expect(mocks.insert).toHaveBeenNthCalledWith(2, expect.objectContaining({ run_id: "run-1", user_id: "user-a" }));
+    expect(mocks.update).toHaveBeenCalledWith({ status: "active", started_at: expect.any(String), updated_at: expect.any(String) });
+    expect(mocks.eq).toHaveBeenCalledWith("status", "ready");
+    expect(mocks.getUser).toHaveBeenCalledTimes(3);
+  });
+
+  it("does not write consent or activate a staged run after an account switch", async () => {
+    mocks.single.mockResolvedValueOnce({ data: { id: "run-1" }, error: null });
+    mocks.getUser
+      .mockResolvedValueOnce({ data: { user: { id: "user-a" } }, error: null })
+      .mockResolvedValueOnce({ data: { user: { id: "user-a" } }, error: null })
+      .mockResolvedValueOnce({ data: { user: { id: "user-b" } }, error: null });
+
+    await expect(createExperienceRun({
+      sceneKey: "builtin:trust-protocol",
+      sceneSnapshot: {},
+      totalSteps: 2,
+      expectedUserId: "user-a",
+    })).rejects.toThrow("The signed-in account changed.");
+
+    expect(mocks.insert).toHaveBeenCalledOnce();
+    expect(mocks.update).not.toHaveBeenCalled();
+  });
+
+  it("removes an unstarted ready run when consent persistence fails", async () => {
+    mocks.single
+      .mockResolvedValueOnce({ data: { id: "run-1" }, error: null })
+      .mockResolvedValueOnce({ data: null, error: { message: "Consent insert failed" } });
+
+    await expect(createExperienceRun({
+      sceneKey: "builtin:trust-protocol",
+      sceneSnapshot: {},
+      totalSteps: 2,
+      expectedUserId: "user-a",
+    })).rejects.toThrow("The consent record could not be saved.");
+
+    expect(mocks.delete).toHaveBeenCalledOnce();
+    expect(mocks.eq).toHaveBeenCalledWith("status", "ready");
+    expect(mocks.update).not.toHaveBeenCalled();
   });
 
   it("does not write if authentication cannot be verified", async () => {
