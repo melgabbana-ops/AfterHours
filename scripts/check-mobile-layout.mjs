@@ -84,11 +84,13 @@ const checks = [
   ["final shared layout stylesheet is imported after visual polish and included in mobile cascade checks", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./visual-polish.css";') && styles.includes(visualPolishStyles) && styles.includes(layoutFinishStyles)],
   ["STOP/PAUSE controls keep 48px height and 76px minimum width in the final shared layer", layoutFinishStyles.includes(".app .stop-controller button") && /min-height:\s*48px/i.test(layoutFinishStyles) && /min-width:\s*76px/i.test(layoutFinishStyles)],
   ["emergency STOP/PAUSE layer stays above the fixed bottom navigation", (() => {
-    const stopLayer = layoutFinishStyles.match(/\.app\s+\.stop-controller\s*\{([^}]*)\}/)?.[1] ?? "";
-    const navRules = [...baseStyles.matchAll(/nav\[aria-label=["']Hoofdnavigatie["']\]\s*\{([^}]*)\}/g)].filter((match) => /z-index\s*:/i.test(match[1]));
-    const navLayer = navRules.at(-1)?.[1] ?? "";
-    const stopZ = Number(stopLayer.match(/z-index:\s*(\d+)/i)?.[1] ?? 0);
-    const navZ = Number(navLayer.match(/z-index:\s*(\d+)/i)?.[1] ?? 0);
+    const stopRules = [...layoutFinishStyles.matchAll(/\.app\s+\.stop-controller\s*\{([^}]*)\}/g)]
+      .map((match) => match[1])
+      .filter((rule) => /z-index\s*:/i.test(rule));
+    const navRules = [...baseStyles.matchAll(/nav\[aria-label=["']Hoofdnavigatie["']\]\s*\{([^}]*)\}/g)]
+      .filter((match) => /z-index\s*:/i.test(match[1]));
+    const stopZ = Number(stopRules.at(-1)?.match(/z-index:\s*(\d+)/i)?.[1] ?? 0);
+    const navZ = Number(navRules.at(-1)?.[1].match(/z-index:\s*(\d+)/i)?.[1] ?? 0);
     return stopZ > navZ && navZ > 0;
   })()],
   ["shared layout prevents horizontal viewport drift without creating a scroll container", /\.app\s*\{[^}]*overflow-x:\s*clip/i.test(layoutFinishStyles) && /\.app\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
