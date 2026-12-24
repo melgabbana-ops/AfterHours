@@ -1454,7 +1454,8 @@
 
 /* Emergency session controls remain above fixed navigation in the final cascade. */
 .app .stop-controller {
-  z-index: 8 !important;
+  /* Keep emergency controls above the fixed primary navigation (z-index: 80). */
+  z-index: 90 !important;
 }
 
 .app .stop-controller button {
