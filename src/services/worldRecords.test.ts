@@ -200,6 +200,31 @@ describe("AFTER HOURS private world storage", () => {
   });
 
 
+  it("does not report a private record save as successful after the account changes", async () => {
+    const row = { id: "record-1", record_key: "profile", payload: { role: "Explorer" }, created_at: "2026-11-21T00:00:00Z", updated_at: "2026-11-21T00:00:00Z" };
+    mocks.single.mockResolvedValue({ data: row, error: null });
+    mocks.getUser
+      .mockResolvedValueOnce({ data: { user: { id: "user-a" } }, error: null })
+      .mockResolvedValueOnce({ data: { user: { id: "user-b" } }, error: null });
+
+    await expect(saveWorldRecord("dominion", "profile", { role: "Explorer" }, "user-a"))
+      .rejects.toThrow("The signed-in account changed.");
+    expect(mocks.upsert).toHaveBeenCalledOnce();
+    expect(mocks.getUser).toHaveBeenCalledTimes(2);
+  });
+
+  it("does not report a private record deletion as successful after the account changes", async () => {
+    mocks.maybeSingle.mockResolvedValueOnce({ data: { id: "record-1" }, error: null });
+    mocks.getUser
+      .mockResolvedValueOnce({ data: { user: { id: "user-a" } }, error: null })
+      .mockResolvedValueOnce({ data: { user: { id: "user-b" } }, error: null });
+
+    await expect(deleteWorldRecord("director", "scene:1", "user-a"))
+      .rejects.toThrow("The signed-in account changed.");
+    expect(mocks.delete).toHaveBeenCalledOnce();
+    expect(mocks.getUser).toHaveBeenCalledTimes(2);
+  });
+
   it("does not expose invitation token hashes when loading invitation history", async () => {
     const invitations = [{
       id: "invitation-1",
