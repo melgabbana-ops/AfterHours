@@ -89,6 +89,7 @@ export async function saveWorldRecord<T extends Record<string, unknown>>(
     .select("id,record_key,payload,created_at,updated_at")
     .single();
   if (error) throw new Error(error.message);
+  await assertWorldAccount(expectedUserId);
   return data as WorldRecord<T>;
 }
 
@@ -110,6 +111,7 @@ export async function deleteWorldRecord(
   // PostgREST can return no error when RLS filters a DELETE to zero rows.
   // Never report a privacy deletion as successful without a returned row.
   if (!data) throw new Error("Deletion could not be confirmed. Refresh and try again.");
+  await assertWorldAccount(expectedUserId);
 }
 
 export async function loadExperienceRuns(expectedUserId: string): Promise<ExperienceRun[]> {
