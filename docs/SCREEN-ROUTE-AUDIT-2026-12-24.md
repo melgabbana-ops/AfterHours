@@ -75,3 +75,28 @@ The 23 regular route keys are rendered in the main route body. Safety and Legal 
 ## Scope and safety
 
 Documentation only. No app behavior, CSS, dependencies, Supabase schema/data, workflows, Pages publication, or production configuration changed.
+
+
+## Cinematic World functional trace (source inspection, 2026-12-24)
+
+Reviewed `src/CinematicWorld.tsx` on the audited `main` base. This is a handler/storage trace, not an end-to-end pass.
+
+| Area | Source evidence | What is established | Remaining verification |
+|---|---|---|---|
+| Profile ownership | `persist` captures `remoteProfileId` and a `WorldOwnerAttempt` generation before saving; state is updated only while that owner remains current. | A stale save response is not applied to the newly selected profile's visible records. | Exercise account switching during delayed saves and inspect service-side row ownership/RLS. |
+| Experience start | `startScene` checks consent, account capability, stop-pending state, per-scene consent and a stop signal before `createExperienceRun`. It rechecks the attempt after the async create. | A late create after context change is withdrawn or marked stopped; failed server confirmation is queued for the original owner. | Run race tests with delayed create, STOP, consent withdrawal and profile switch. |
+| Resume | `resumeScene` validates the saved scene snapshot, step count and progress before resuming. It rechecks owner, consent, stop state and pending run after the server call. | Invalid snapshots fail closed; stale resumes are withdrawn/stopped or queued for retry. | Exercise all rollback branches and verify the persisted run remains stopped/paused as expected. |
+| Pause | `pauseScene` writes `paused` for the expected owner/run and clears local active state only after the write succeeds. On failure it calls STOP rather than assuming pause succeeded. | Pause failure does not silently leave the UI pretending the session is safely paused. | Test failed pause write, stale pause after navigation and repeated pause/STOP. |
+| STOP | `stopScene` clears active scene/run/consent state and invokes `onSafetyStop` before awaiting remote withdrawal. It falls back to a stopped-run update and queues a retry marker if confirmation fails. | Local STOP is immediate and does not wait for remote sync; unresolved confirmation blocks a new start. | Browser interaction test while offline, during an in-flight mutation and after account switching. |
+| Director's Room | Draft storage helpers, validation/metrics helpers, save/edit/remove handlers and owner-attempt checks are present. | The module has a real draft/save lifecycle, not only a route label. | Trace every editor control and verify draft recovery, discard confirmation and delete authorization end-to-end. |
+| Black Vault | `saveVaultNote` derives a key from a passphrase, encrypts JSON with AES-GCM and persists salt, IV and ciphertext; owner and vault-session generations guard late results. | The inspected UI path encrypts before calling the shared record persistence function. | Independently review KDF parameters, unlock/decrypt path, key zeroing, deletion and server payload; do not infer security from UI code alone. |
+| Ritual Deck / Roulette | Ritual access/draw guards and `pickRoulettePrompt` are imported as dedicated helpers. | There are separate rule/helper modules for visibility and prompt selection. | Verify draw history, repeat policy, consent gating, empty/error states and profile-scoped persistence from the actual handlers. |
+| Invitations / Dominion / Sensory Lab / Midnight Club | Dedicated owner-attempt, visibility and audio-attempt guards are imported; records are loaded and saved through the world-record service. | These paths have explicit access/attempt controls and record-backed state. | Test invite preview/accept/revoke, role visibility, audio stop on route/profile changes and milestone deduplication. |
+
+### Safety interpretation
+
+The inspected lifecycle has meaningful fail-closed behavior and immediate local STOP handling. This does **not** prove remote service authorization, database RLS, encryption at rest, all browser storage behavior, or every interaction. Those require service-level review and executable tests. No production data or Supabase schema was accessed or changed for this audit.
+
+### Next focused test slice
+
+Add or extend isolated unit tests for the highest-risk async lifecycle: start/resume completing after STOP or profile switch, pause failure falling back to STOP, and pending-stop retry ownership. Keep tests independent of production credentials and use controlled promises/mocks. Then review the service layer's expected-user checks and existing migration-ledger guards before any runtime change.
