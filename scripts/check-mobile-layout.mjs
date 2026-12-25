@@ -120,7 +120,7 @@ const checks = [
 checks.push(
   ["primary navigation exposes five distinct destinations including Insights", (() => { const nav = mainSource.match(/<nav aria-label="Hoofdnavigatie">([\s\S]*?)<\/nav>/)?.[1] ?? ""; return (nav.match(/<button\b/g) ?? []).length === 5 && nav.includes("<span>Insights</span>") && nav.includes('setScreen("insights")'); })()],
   ["primary navigation uses five shrinkable columns at phone and desktop breakpoints", (layoutFinishStyles.match(/grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/g) ?? []).length >= 2 && layoutFinishStyles.includes("overflow-wrap: anywhere;")],
-  ["Games navigation aria-current covers every route that activates its tab", mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"||screen==="insights"?"page":undefined}')],
+  ["Games navigation aria-current covers every route that activates its tab", mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"?"page":undefined}') && !mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"||screen==="insights"?"page":undefined}')],
   ["Profile navigation aria-current covers profile, settings and admin routes", mainSource.includes('aria-current={screen==="profile"||screen==="settings"||screen==="admin"?"page":undefined}')],
 );
 
