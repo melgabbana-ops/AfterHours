@@ -983,7 +983,7 @@
 
 .app > nav {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr)));
   gap: 0;
   width: 100%;
   min-width: 0;
@@ -1012,14 +1012,15 @@
 
 .app > nav button span {
   max-width: 100%;
-  overflow-wrap: normal;
-  white-space: nowrap;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 @media (min-width: 900px) {
   .app > nav {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr)));
     gap: 0;
   }
   .app > nav button {
