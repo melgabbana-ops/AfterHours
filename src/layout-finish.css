@@ -1407,7 +1407,7 @@
   text-wrap: pretty;
 }
 
-.app .game-select-screen .experience-choice > small {
+.app .game-select-grid .experience-choice > small {
   line-height: 1.6 !important;
 }
 
@@ -1454,7 +1454,8 @@
 
 /* Emergency session controls remain above fixed navigation in the final cascade. */
 .app .stop-controller {
-  z-index: 8 !important;
+  /* Emergency controls must layer above the fixed bottom navigation. */
+  z-index: 90 !important;
 }
 
 .app .stop-controller button {
@@ -1521,5 +1522,616 @@
 @media (max-width: 390px) {
   .ah-reference-home .hero.home-hero {
     padding-inline: 16px !important; padding-top: clamp(205px, 55vw, 238px) !important;
+  }
+}
+
+
+/* =========================================================
+   AFTER HOURS · PRIORITY SCREEN SYSTEM
+   One shared set of layout contracts for the reference screens.
+   Screen-specific compositions stay distinct; repeated controls
+   share the same spacing, contrast, type and touch standards.
+   ========================================================= */
+
+:root {
+  --ah-screen-gutter: clamp(16px, 4vw, 24px);
+  --ah-screen-width: 560px;
+  --ah-screen-card: linear-gradient(145deg, rgba(25,19,12,.96), rgba(8,7,6,.99));
+  --ah-screen-line: rgba(216,183,126,.32);
+  --ah-screen-gold: #e5c48d;
+  --ah-screen-ivory: #f4e7d2;
+  --ah-screen-muted: #c2b29a;
+}
+
+.app {
+  width: 100%;
+  min-width: 0;
+  min-height: 100svh;
+  padding-bottom: calc(78px + env(safe-area-inset-bottom, 0px));
+  overflow-x: clip;
+  background: #050505 !important;
+  color: var(--ah-screen-ivory) !important;
+}
+
+.app > main:not(.ah-reference-home) {
+  width: min(100%, var(--ah-screen-width)) !important;
+  max-width: var(--ah-screen-width) !important;
+  min-width: 0;
+  margin-inline: auto !important;
+  padding: 26px var(--ah-screen-gutter) calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+}
+
+.app > main :where(section, article, form, fieldset, .grid, .game-select-grid) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.app :where(h1, h2, h3, h4) {
+  color: var(--ah-screen-ivory);
+  text-wrap: pretty;
+}
+
+.app :where(p) {
+  color: var(--ah-screen-muted);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.app :where(button, a, input, textarea, select) {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app :where(button, a, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid #f0d6a4;
+  outline-offset: 3px;
+}
+
+.app :where(input, textarea, select) {
+  min-width: 0;
+  max-width: 100%;
+  font-size: 16px;
+}
+
+.app :where(.gold, .home-start, .completion-primary, .consent-submit, .aftercare-complete) {
+  min-height: 52px;
+  border: 1px solid rgba(240,214,164,.75);
+  border-radius: 10px;
+  background: linear-gradient(180deg, #edcf9a, #bd8c4c);
+  color: #1b1209;
+  font-weight: 700;
+  letter-spacing: .035em;
+  box-shadow: 0 8px 26px rgba(0,0,0,.32), inset 0 1px rgba(255,255,255,.35);
+}
+
+.app :where(.back, .completion-secondary) {
+  min-height: 48px;
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 10px;
+  color: var(--ah-screen-gold);
+}
+
+/* HOME */
+.ah-reference-home {
+  width: min(100%, 560px) !important;
+  max-width: 560px !important;
+  padding: 0 var(--ah-screen-gutter) calc(112px + env(safe-area-inset-bottom, 0px)) !important;
+  margin-inline: auto !important;
+  overflow: visible;
+}
+.ah-reference-home .hero.home-hero {
+  width: calc(100% + 2 * var(--ah-screen-gutter)) !important;
+  min-height: clamp(440px, 62svh, 570px) !important;
+  margin: 0 calc(-1 * var(--ah-screen-gutter)) 16px !important;
+  padding: clamp(205px, 54vw, 250px) var(--ah-screen-gutter) 26px !important;
+  gap: 10px !important;
+  justify-content: flex-end !important;
+  border-bottom: 1px solid var(--ah-screen-line) !important;
+}
+.ah-reference-home .hero.home-hero .home-wordmark {
+  top: 18px !important;
+  width: min(210px, 60vw) !important;
+  max-height: 68px !important;
+}
+.ah-reference-home .hero.home-hero h2 {
+  font-size: clamp(30px, 8vw, 42px) !important;
+  line-height: 1.05 !important;
+}
+.ah-reference-home .hero.home-hero .home-intro {
+  max-width: 34ch !important;
+  font-size: 14px !important;
+  line-height: 1.55 !important;
+}
+.ah-reference-home .home-level {
+  width: 100%;
+  max-width: 360px;
+  margin: 8px 0 !important;
+}
+.ah-reference-home .home-start {
+  width: 100% !important;
+  max-width: 360px !important;
+  min-height: 54px !important;
+}
+.ah-reference-home .home-more {
+  margin: 8px 0 20px;
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 10px;
+  background: var(--ah-screen-card);
+}
+.ah-reference-home .home-more summary {
+  min-height: 50px;
+  padding: 0 16px;
+  display: flex;
+  align-items: center;
+  color: var(--ah-screen-gold);
+}
+.ah-reference-home .home-more-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0 12px 12px;
+}
+.ah-reference-home .home-more-grid button {
+  min-height: 46px;
+  padding: 10px;
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 8px;
+  background: rgba(255,255,255,.025);
+  text-align: left;
+  font-size: 12px;
+}
+
+/* GAME SELECTION */
+.game-select-screen .game-select-head {
+  padding: 14px 4px 20px;
+  margin-bottom: 18px !important;
+}
+.game-select-screen .game-select-head h2 {
+  font-size: clamp(30px, 7vw, 40px) !important;
+  line-height: 1.08 !important;
+}
+.game-select-screen .game-select-grid {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 12px !important;
+}
+.game-select-screen .experience-choice {
+  min-width: 0;
+  min-height: 170px !important;
+  padding: 20px !important;
+  border: 1px solid var(--ah-screen-line) !important;
+  border-radius: 12px !important;
+  background-color: #100d0a !important;
+}
+.game-select-screen .experience-choice.featured {
+  min-height: 220px !important;
+}
+.app .game-select-grid .experience-choice > strong {
+  font-size: 17px !important;
+  line-height: 1.35 !important;
+}
+.app .game-select-grid .experience-choice > small {
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+}
+
+/* CONSENT */
+.consent-screen .consent-visual {
+  min-height: 300px;
+  padding: 32px 20px 24px !important;
+  margin: -26px calc(-1 * var(--ah-screen-gutter)) 20px !important;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  background-position: center 38% !important;
+  background-size: cover !important;
+}
+.consent-screen .consent-visual h2 {
+  max-width: 12ch;
+  font-size: clamp(30px, 8vw, 40px) !important;
+  line-height: 1.08 !important;
+}
+.consent-screen .consent-form {
+  display: grid;
+  gap: 14px;
+}
+.consent-screen .consent-checks {
+  padding: 18px 14px;
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 12px;
+  background: var(--ah-screen-card);
+}
+.consent-screen .consent-check {
+  min-height: 54px;
+  padding: 10px 4px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.consent-screen .consent-submit,
+.consent-screen .back {
+  width: 100%;
+}
+
+/* EXPERIENCE ENGINE */
+.ah-session-screen .game-top {
+  min-height: 48px;
+  gap: 10px;
+}
+.ah-session-screen .round-steps {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 14px 0 10px;
+  scrollbar-width: none;
+}
+.ah-session-screen .round-steps > span {
+  flex: 0 0 auto;
+  max-width: 44%;
+  padding: 9px 11px;
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 20px;
+  font-size: 11px;
+}
+.ah-session-screen .round {
+  padding: 20px 16px;
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 14px;
+  background: linear-gradient(180deg, rgba(15,12,9,.88), rgba(5,5,5,.96));
+}
+.ah-session-screen .round h2 {
+  font-size: clamp(28px, 7vw, 38px) !important;
+  line-height: 1.1 !important;
+}
+.ah-session-screen .task-card {
+  margin-top: 20px;
+  padding: 18px 14px;
+  border: 1px solid rgba(216,183,126,.36);
+  border-radius: 12px;
+  background: rgba(0,0,0,.42);
+}
+.ah-session-screen .task-card > strong {
+  display: block;
+  margin: 8px 0 14px;
+  font-size: 16px;
+  line-height: 1.5;
+}
+.ah-session-screen .task-card > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 8px;
+}
+.ah-session-screen .task-card > div button,
+.ah-session-screen .pass-task {
+  min-height: 48px;
+  padding: 10px;
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 9px;
+  background: rgba(255,255,255,.035);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.ah-session-screen .timer {
+  margin: 28px auto 22px;
+}
+.ah-session-screen .timer strong {
+  font-size: clamp(56px, 15vw, 76px) !important;
+}
+.ah-session-screen .actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0,1fr));
+  gap: 9px;
+}
+.ah-session-screen .actions button {
+  min-height: 52px !important;
+  justify-content: center;
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 10px;
+  font-size: 13px !important;
+}
+.ah-session-screen .actions .stop {
+  grid-column: 1 / -1;
+  min-height: 56px !important;
+  border-color: rgba(216,183,126,.68) !important;
+}
+.ah-session-screen .consent {
+  margin-top: 18px;
+  padding: 14px;
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 10px;
+}
+
+/* AFTERCARE */
+.aftercare-screen .aftercare-card {
+  display: grid;
+  gap: 14px;
+}
+.aftercare-screen .aftercare-card h2 {
+  font-size: clamp(30px, 7.5vw, 40px) !important;
+  line-height: 1.1 !important;
+}
+.aftercare-screen .aftercare-options {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+  gap: 9px !important;
+}
+.aftercare-screen .aftercare-options button {
+  min-width: 0;
+  min-height: 116px !important;
+  padding: 14px 12px !important;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+  border: 1px solid var(--ah-screen-line) !important;
+  border-radius: 11px !important;
+  background: var(--ah-screen-card) !important;
+  text-align: left;
+}
+.aftercare-screen .aftercare-options button svg {
+  width: 21px;
+  height: 21px;
+  color: var(--ah-screen-gold);
+}
+.aftercare-screen .aftercare-options button strong {
+  font-size: 13px !important;
+}
+.aftercare-screen .aftercare-options button span {
+  font-size: 11px !important;
+  line-height: 1.45 !important;
+}
+.aftercare-screen .aftercare-note {
+  padding: 14px;
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 10px;
+  background: rgba(255,255,255,.025);
+}
+.aftercare-screen .aftercare-complete,
+.aftercare-screen .back {
+  width: 100%;
+}
+
+/* COMPLETION */
+.completion-screen .completion-card {
+  display: grid;
+  gap: 16px;
+  padding: 22px 18px;
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 0%, rgba(180,132,68,.16), transparent 56%), url("/AfterHours/visuals/reference-completion.svg") center / cover no-repeat, #080706;
+  text-align: center;
+}
+.completion-screen .completion-seal {
+  width: 58px;
+  height: 58px;
+  margin-inline: auto;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 50%;
+  color: var(--ah-screen-gold);
+}
+.completion-screen section h2 {
+  font-size: clamp(28px, 7vw, 38px) !important;
+  line-height: 1.12 !important;
+}
+.completion-screen .completion-xp,
+.completion-screen .completion-stats > div {
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 11px;
+  background: rgba(255,255,255,.025);
+}
+.completion-screen .completion-xp {
+  padding: 18px;
+}
+.completion-screen .completion-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 8px;
+}
+.completion-screen .completion-stats > div {
+  min-width: 0;
+  padding: 13px 6px;
+}
+.completion-screen .completion-stats strong {
+  display: block;
+  font-size: 18px;
+}
+.completion-screen .completion-stats small {
+  font-size: 9px;
+  overflow-wrap: anywhere;
+}
+.completion-screen .completion-primary,
+.completion-screen .completion-secondary {
+  width: 100%;
+}
+
+/* INSIGHTS, RADIO AND PROFILE */
+.insights, .radio-room, .ah-profile-screen {
+  width: min(100%, var(--ah-screen-width)) !important;
+  max-width: var(--ah-screen-width) !important;
+}
+.ah-profile-screen .profile {
+  display: grid;
+  gap: 14px;
+}
+.ah-profile-screen .profile > .avatar {
+  margin-inline: auto;
+}
+.ah-profile-screen .profile > h2 {
+  font-size: clamp(30px, 7vw, 40px) !important;
+  text-align: center;
+}
+.ah-profile-screen .profile > p {
+  text-align: center;
+}
+.ah-profile-screen .stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0,1fr));
+  gap: 8px;
+}
+.ah-profile-screen .stats > div {
+  min-width: 0;
+  padding: 14px 8px;
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 10px;
+  background: var(--ah-screen-card);
+  text-align: center;
+}
+.ah-profile-screen .history-row,
+.ah-profile-screen .name-editor,
+.ah-profile-screen .avatar-picker,
+.ah-profile-screen .rank-ladder {
+  min-width: 0;
+  padding: 14px;
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 11px;
+  background: var(--ah-screen-card);
+}
+.ah-profile-screen .name-editor > div {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.ah-profile-screen .name-editor input {
+  flex: 1 1 150px;
+  min-height: 46px;
+}
+.ah-profile-screen .name-editor button {
+  min-height: 46px;
+  padding: 0 14px;
+  border: 1px solid var(--ah-screen-line);
+  border-radius: 8px;
+}
+.ah-profile-screen .rank-ladder > div {
+  display: grid;
+  gap: 7px;
+}
+.ah-profile-screen .rank-ladder > div > span {
+  padding: 8px 10px;
+  border-bottom: 1px solid rgba(216,183,126,.12);
+  font-size: 12px;
+}
+
+/* SHARED BOTTOM NAVIGATION */
+.app > nav {
+  position: fixed !important;
+  z-index: 20 !important;
+  left: 0 !important;
+  right: 0 !important;
+  bottom: 0 !important;
+  height: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 7px max(10px, env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(10px, env(safe-area-inset-left,0px)) !important;
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0,1fr)) !important;
+  gap: 4px !important;
+  background: rgba(5,5,5,.97) !important;
+  border-top: 1px solid var(--ah-screen-line) !important;
+  backdrop-filter: blur(18px);
+}
+.app > nav button {
+  min-width: 0 !important;
+  min-height: 48px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  border-radius: 9px;
+  color: #a99a82 !important;
+  font-size: 10px !important;
+}
+.app > nav button svg {
+  width: 19px !important;
+  height: 19px !important;
+}
+.app > nav button.active {
+  color: var(--ah-screen-gold) !important;
+  background: rgba(216,183,126,.075);
+}
+.app > nav button span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  font-size: 10px !important;
+  line-height: 1.2;
+}
+
+/* TABLET AND DESKTOP: keep the cinematic portrait feel while using available space. */
+@media (min-width: 700px) {
+  .app > main:not(.ah-reference-home) {
+    width: min(100%, 900px) !important;
+    max-width: 900px !important;
+    padding: 34px clamp(28px, 4vw, 56px) calc(124px + env(safe-area-inset-bottom,0px)) !important;
+  }
+  .ah-reference-home {
+    width: min(100%, 1120px) !important;
+    max-width: 1120px !important;
+    padding-inline: clamp(28px, 4vw, 56px) !important;
+  }
+  .ah-reference-home .hero.home-hero {
+    width: 100% !important;
+    min-height: clamp(500px, 65vh, 700px) !important;
+    margin: 0 0 22px !important;
+    padding: 38px clamp(32px, 5vw, 64px) 42px !important;
+  }
+  .game-select-screen .game-select-grid {
+    grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+    gap: 14px !important;
+  }
+  .game-select-screen .experience-choice.featured {
+    grid-column: 1 / -1;
+  }
+  .aftercare-screen .aftercare-options {
+    grid-template-columns: repeat(3, minmax(0,1fr)) !important;
+  }
+  .app > nav {
+    height: calc(76px + env(safe-area-inset-bottom,0px)) !important;
+    padding-inline: max(24px, env(safe-area-inset-left,0px)) max(24px, env(safe-area-inset-right,0px)) !important;
+  }
+  .app > nav button {
+    flex-direction: row !important;
+    gap: 10px !important;
+    font-size: 13px !important;
+  }
+  .app > nav button span {
+    font-size: 13px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .ah-reference-home .home-shortcuts .tile {
+    min-height: 68px !important;
+    padding-inline: 9px !important;
+    gap: 8px !important;
+  }
+  .ah-reference-home .home-shortcuts .tile span {
+    font-size: 10px !important;
+  }
+  .ah-session-screen .task-card > div {
+    grid-template-columns: minmax(0,1fr);
+  }
+  .aftercare-screen .aftercare-options {
+    grid-template-columns: minmax(0,1fr) !important;
+  }
+  .completion-screen .completion-stats {
+    gap: 5px;
+  }
+  .completion-screen .completion-stats > div {
+    padding-inline: 3px;
+  }
+  .app .mission-list .mission-complete {
+    grid-column: 1;
+    justify-self: start;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app :where(main, button, a) {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
   }
 }

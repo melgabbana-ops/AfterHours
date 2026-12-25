@@ -83,6 +83,16 @@ const checks = [
   ["final shared layout stylesheet is imported after legacy and tablet styles", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./tablet-layout.css";')],
   ["final shared layout stylesheet is imported after visual polish and included in mobile cascade checks", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./visual-polish.css";') && styles.includes(visualPolishStyles) && styles.includes(layoutFinishStyles)],
   ["STOP/PAUSE controls keep 48px height and 76px minimum width in the final shared layer", layoutFinishStyles.includes(".app .stop-controller button") && /min-height:\s*48px/i.test(layoutFinishStyles) && /min-width:\s*76px/i.test(layoutFinishStyles)],
+  ["emergency STOP/PAUSE layer stays above the fixed bottom navigation", (() => {
+    const stopRules = [...layoutFinishStyles.matchAll(/\.app\s+\.stop-controller\s*\{([^}]*)\}/g)]
+      .map((match) => match[1])
+      .filter((rule) => /z-index\s*:/i.test(rule));
+    const navRules = [...baseStyles.matchAll(/nav\[aria-label=["']Hoofdnavigatie["']\]\s*\{([^}]*)\}/g)]
+      .filter((match) => /z-index\s*:/i.test(match[1]));
+    const stopZ = Number(stopRules.at(-1)?.match(/z-index:\s*(\d+)/i)?.[1] ?? 0);
+    const navZ = Number(navRules.at(-1)?.[1].match(/z-index:\s*(\d+)/i)?.[1] ?? 0);
+    return stopZ > navZ && navZ > 0;
+  })()],
   ["shared layout prevents horizontal viewport drift without creating a scroll container", /\.app\s*\{[^}]*overflow-x:\s*clip/i.test(layoutFinishStyles) && /\.app\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
   ["BDSM persona selector wraps its labels on every viewport", /className="character-segment wrap"\s+role="group"\s+aria-label=\{t\("BDSM-profielnaam",\s*"BDSM profile name"\)\}/.test(characterStudioSource)],
   ["Character Studio persona controls keep 44px touch targets and wrap long labels", layoutFinishStyles.includes(".character-studio .character-segment.wrap button") && /min-height:\s*44px/i.test(layoutFinishStyles) && /overflow-wrap:\s*anywhere/i.test(layoutFinishStyles)],
@@ -118,7 +128,10 @@ const checks = [
 
 
 checks.push(
-  ["Games navigation aria-current covers every route that activates its tab", mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"||screen==="insights"?"page":undefined}')],
+  ["primary navigation exposes exactly five distinct destinations including Insights", (() => { const nav = mainSource.match(/<nav aria-label="Hoofdnavigatie">([\s\S]*?)<\/nav>/)?.[1] ?? ""; return (nav.match(/<button\b/g) ?? []).length === 5 && nav.includes("<span>Insights</span>") && nav.includes('setScreen("insights")'); })()],
+  ["primary navigation uses one authoritative five-column grid, retains the tablet/desktop layout section and wraps labels", (layoutFinishStyles.match(/grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/g) ?? []).length === 1 && layoutFinishStyles.includes("@media (min-width: 700px)") && /\.app\s*>\s*nav button span\s*\{[^}]*overflow-wrap:\s*anywhere/s.test(layoutFinishStyles)],
+  ["Games navigation aria-current covers every route that activates its tab", mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"?"page":undefined}')],
+  ["Insights has its own accessible navigation destination", mainSource.includes('aria-current={screen==="insights"?"page":undefined}') && mainSource.includes("<Sparkles/><span>Insights</span>")],
   ["Profile navigation aria-current covers profile, settings and admin routes", mainSource.includes('aria-current={screen==="profile"||screen==="settings"||screen==="admin"?"page":undefined}')],
 );
 
