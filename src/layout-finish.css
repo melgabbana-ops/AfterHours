@@ -2051,6 +2051,10 @@
   background: rgba(216,183,126,.075);
 }
 .app > nav button span {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
   font-size: 10px !important;
   line-height: 1.2;
 }
