@@ -160,33 +160,79 @@ export async function createExperienceRun(args: {
   expectedUserId: string;
 }): Promise<string> {
   const user = await assertWorldAccount(args.expectedUserId);
-  if (!args.sceneKey.trim() || args.totalSteps < 1 || args.totalSteps > 40) throw new Error("Invalid experience scene.");
+  if (!args.sceneKey.trim() || !Number.isInteger(args.totalSteps) || args.totalSteps < 1 || args.totalSteps > 40) {
+    throw new Error("Invalid experience scene.");
+  }
   const now = new Date().toISOString();
-  const { data: run, error } = await supabase!
+
+  // Stage the run as ready. It must not become active until its consent row
+  // is persisted and the same account has been revalidated.
+  const { data: run, error: runError } = await supabase!
     .from("afterhours_experience_runs")
     .insert({
       user_id: user.id,
       scene_key: args.sceneKey,
       scene_snapshot: args.sceneSnapshot,
-      status: "active",
+      status: "ready",
       current_step: 0,
       total_steps: args.totalSteps,
       interaction_log: [],
       consent_version: "1.0",
-      started_at: now,
+      started_at: null,
       updated_at: now,
     })
     .select("id")
     .single();
-  if (error) throw new Error(error.message);
+  if (runError) throw new Error(runError.message);
 
-  const { error: consentError } = await supabase!
+  const removeUnstartedRun = async () => {
+    // Cleanup is best-effort and only attempted while the original account
+    // remains authenticated. A failed cleanup leaves a non-active ready row.
+    await assertWorldAccount(args.expectedUserId);
+    const { error: cleanupError } = await supabase!
+      .from("afterhours_experience_runs")
+      .delete()
+      .eq("id", run.id)
+      .eq("user_id", args.expectedUserId)
+      .eq("status", "ready");
+    if (cleanupError) throw new Error(cleanupError.message);
+  };
+
+  await assertWorldAccount(args.expectedUserId);
+  const { data: consent, error: consentError } = await supabase!
     .from("afterhours_experience_run_consents")
-    .insert({ run_id: run.id, user_id: user.id, consent_version: "1.0", consented_at: now });
-  if (consentError) {
-    await supabase!.from("afterhours_experience_runs").delete().eq("id", run.id).eq("user_id", user.id);
-    throw new Error("The consent record could not be saved. The scene was not started. " + consentError.message);
+    .insert({ run_id: run.id, user_id: user.id, consent_version: "1.0", consented_at: now })
+    .select("id")
+    .single();
+  if (consentError || !consent) {
+    try { await removeUnstartedRun(); } catch { /* Keep the original consent failure. */ }
+    throw new Error("The consent record could not be saved. The scene was not started. " + (consentError?.message ?? "Consent was not confirmed."));
   }
+
+  // A switched account must never activate or receive the staged run.
+  await assertWorldAccount(args.expectedUserId);
+  const { data: activated, error: activationError } = await supabase!
+    .from("afterhours_experience_runs")
+    .update({ status: "active", started_at: now, updated_at: now })
+    .eq("id", run.id)
+    .eq("user_id", args.expectedUserId)
+    .eq("status", "ready")
+    .select("id")
+    .maybeSingle();
+  if (activationError || !activated) {
+    try {
+      await assertWorldAccount(args.expectedUserId);
+      await supabase!
+        .from("afterhours_experience_run_consents")
+        .update({ revoked_at: now })
+        .eq("run_id", run.id)
+        .eq("user_id", args.expectedUserId)
+        .is("revoked_at", null);
+      await removeUnstartedRun();
+    } catch { /* Fail closed: the run was never activated. */ }
+    throw new Error(activationError?.message ?? "The scene could not be activated. It remains unstarted.");
+  }
+
   return run.id as string;
 }
 
@@ -303,6 +349,11 @@ export async function resumeExperienceRun(args: {
     .maybeSingle();
   if (consentError) throw new Error(consentError.message);
   if (!consent) throw new Error("Fresh consent could not be confirmed. This scene remains paused.");
+
+  // Consent renewal is an asynchronous write. Re-check the account after it
+  // completes and before the paused run can be activated.
+  await assertWorldAccount(args.expectedUserId);
+
   const { data, error } = await supabase!
     .from("afterhours_experience_runs")
     .update({ status: "active", current_step: args.currentStep, updated_at: now })
