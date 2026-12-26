@@ -45,7 +45,7 @@ const chain = {
 
 describe("AFTER HOURS private world storage", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
     mocks.getUser.mockResolvedValue({ data: { user: { id: "user-a" } }, error: null });
     mocks.from.mockReturnValue(chain);
     mocks.select.mockReturnValue(chain);
