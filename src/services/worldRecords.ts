@@ -349,6 +349,11 @@ export async function resumeExperienceRun(args: {
     .maybeSingle();
   if (consentError) throw new Error(consentError.message);
   if (!consent) throw new Error("Fresh consent could not be confirmed. This scene remains paused.");
+
+  // Consent renewal is an asynchronous write. Re-check the account after it
+  // completes and before the paused run can be activated.
+  await assertWorldAccount(args.expectedUserId);
+
   const { data, error } = await supabase!
     .from("afterhours_experience_runs")
     .update({ status: "active", current_step: args.currentStep, updated_at: now })
