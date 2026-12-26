@@ -279,6 +279,23 @@ describe("AFTER HOURS private world storage", () => {
     expect(mocks.update).toHaveBeenNthCalledWith(2, expect.objectContaining({ status: "active", current_step: 2 }));
   });
 
+  it("does not activate a paused run when the account changes during consent renewal", async () => {
+    mocks.maybeSingle.mockResolvedValueOnce({ data: { id: "run-1", total_steps: 3 }, error: null });
+    mocks.getUser
+      .mockResolvedValueOnce({ data: { user: { id: "user-a" } }, error: null })
+      .mockResolvedValueOnce({ data: { user: { id: "user-b" } }, error: null });
+
+    await expect(resumeExperienceRun({
+      runId: "run-1",
+      expectedUserId: "user-a",
+      currentStep: 2,
+    })).rejects.toThrow("The signed-in account changed.");
+
+    expect(mocks.update).toHaveBeenCalledOnce();
+    expect(mocks.update).toHaveBeenCalledWith({ consented_at: expect.any(String), revoked_at: null });
+    expect(mocks.from).toHaveBeenCalledTimes(2);
+  });
+
   it("does not renew consent when the persisted run is no longer paused", async () => {
     mocks.maybeSingle.mockResolvedValueOnce({ data: null, error: null });
 
