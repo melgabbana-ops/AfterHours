@@ -281,6 +281,7 @@ describe("AFTER HOURS private world storage", () => {
 
   it("does not activate a paused run when the account changes during consent renewal", async () => {
     mocks.maybeSingle.mockResolvedValueOnce({ data: { id: "run-1", total_steps: 3 }, error: null });
+    mocks.maybeSingle.mockResolvedValueOnce({ data: { id: "consent-1" }, error: null });
     mocks.getUser
       .mockResolvedValueOnce({ data: { user: { id: "user-a" } }, error: null })
       .mockResolvedValueOnce({ data: { user: { id: "user-b" } }, error: null });
