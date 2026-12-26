@@ -14,8 +14,10 @@ describe("final shared layout cascade", () => {
 
   it("layers emergency STOP/PAUSE controls above fixed navigation", () => {
     const rules = [...layout.matchAll(/\.app\s+\.stop-controller\s*\{([^}]*)\}/g)];
-    const lastRule = rules.at(-1)?.[1] ?? "";
-    expect(lastRule).toMatch(/z-index:\s*90\s*!important/i);
+    const zIndexDeclarations = rules.flatMap(([, body]) =>
+      [...body.matchAll(/z-index:\s*(\d+)\s*!important/gi)].map((match) => match[1]),
+    );
+    expect(zIndexDeclarations.at(-1)).toBe("90");
   });
 
   it("keeps emergency controls comfortably tappable in the final layer", () => {
