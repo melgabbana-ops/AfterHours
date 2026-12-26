@@ -13,7 +13,7 @@ describe("final shared layout cascade", () => {
   });
 
   it("layers emergency STOP/PAUSE controls above fixed navigation", () => {
-    const rules = [...layout.matchAll(/\.app\\s+\\.stop-controller\\s*\\{([^}]*)\\}/g)];
+    const rules = [...layout.matchAll(/\.app\s+\.stop-controller\s*\{([^}]*)\}/g)];
     const lastRule = rules.at(-1)?.[1] ?? "";
     expect(lastRule).toMatch(/z-index:\\s*90\\s*!important/i);
   });
