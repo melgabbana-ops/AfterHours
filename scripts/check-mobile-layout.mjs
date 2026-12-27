@@ -128,6 +128,8 @@ const checks = [
 
 
 checks.push(
+  ["final navigation layer preserves left, right and bottom device safe areas", /\.app\\s*>\\s*nav\\s*\\{[^}]*padding:\\s*7px\\s+max\\(10px,\\s*env\\(safe-area-inset-right,?\\s*0px\\)\\)\\s+calc\\(7px\\s*\\+\\s*env\\(safe-area-inset-bottom,?\\s*0px\\)\\)\\s+max\\(10px,\\s*env\\(safe-area-inset-left,?\\s*0px\\)\\)\\s*!important/is.test(layoutFinishStyles)],
+  ["final shared layer keeps app-scoped keyboard focus visible after legacy styles", layoutFinishStyles.includes(".app :where(button, a, input, textarea, select, [tabindex]):focus-visible") && /outline:\\s*2px solid/i.test(layoutFinishStyles)],
   ["primary navigation exposes exactly five distinct destinations including Insights", (() => { const nav = mainSource.match(/<nav aria-label="Hoofdnavigatie">([\s\S]*?)<\/nav>/)?.[1] ?? ""; return (nav.match(/<button\b/g) ?? []).length === 5 && nav.includes("<span>Insights</span>") && nav.includes('setScreen("insights")'); })()],
   ["primary navigation uses one authoritative five-column grid, retains the tablet/desktop layout section and wraps labels", (layoutFinishStyles.match(/grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/g) ?? []).length === 1 && layoutFinishStyles.includes("@media (min-width: 700px)") && /\.app\s*>\s*nav button span\s*\{[^}]*overflow-wrap:\s*anywhere/s.test(layoutFinishStyles)],
   ["Games navigation aria-current covers every route that activates its tab", mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"?"page":undefined}')],
