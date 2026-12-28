@@ -19,7 +19,8 @@ function isProtectedPublicRoute(params: URLSearchParams): boolean {
   return params.has("stop")
     || params.has("couple")
     || params.get("screen") === "safety"
-    || params.get("screen") === "legal";
+    || params.get("screen") === "legal"
+    || params.get("screen") === "consent";
 }
 
 export function shouldShowColdIntro(search: string): boolean {
