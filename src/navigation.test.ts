@@ -8,7 +8,7 @@ const explicitScreens = [
   "game", "gameSelect", "complete", "profile", "admin", "insights", "radio",
   "aftercare", "prompts", "safety", "store", "onboarding", "controlroom",
   "missions", "legal", "social", "lovense", "daily", "capture", "cinematic", "couples", "settings", "journal",
-  "home", "unknown",
+  "home", "unknown", "consent",
 ];
 
 describe("initialScreenFromSearch", () => {
@@ -57,6 +57,7 @@ describe("shouldShowColdIntro", () => {
     expect(shouldShowColdIntro("?screen=settings")).toBe(false);
     expect(shouldShowColdIntro("?stop=1")).toBe(false);
     expect(shouldShowColdIntro("?screen=legal")).toBe(false);
+    expect(shouldShowColdIntro("?screen=consent")).toBe(false);
   });
 
   it("does not interrupt a private couple-room invitation with the promotional intro", () => {
@@ -96,6 +97,7 @@ describe("shouldShowTeaser", () => {
     expect(shouldShowTeaser("?stop=1")).toBe(false);
     expect(shouldShowTeaser("?screen=safety")).toBe(false);
     expect(shouldShowTeaser("?screen=legal")).toBe(false);
+    expect(shouldShowTeaser("?screen=consent")).toBe(false);
     expect(shouldShowTeaser("?couple=ABCD2345XY")).toBe(false);
   });
 });
