@@ -18,3 +18,16 @@ describe("final shared layout cascade", () => {
     expect(layout).toMatch(/min-width:\s*76px/i);
   });
 });
+
+
+  it("restores the tablet content width after the later shared phone-first width rule", () => {
+    const tabletOverride = layout.lastIndexOf("/* Tablet content widths must win");
+    const sharedWidthRule = layout.lastIndexOf("max-width: 900px");
+    expect(tabletOverride).toBeGreaterThan(sharedWidthRule);
+    expect(layout.slice(tabletOverride)).toMatch(/@media \(min-width: 700px\)[\s\S]*?max-width: 1120px !important/);
+  });
+
+  it("restores the wider landscape iPad content width in the final cascade", () => {
+    const tabletOverride = layout.lastIndexOf("/* Tablet content widths must win");
+    expect(layout.slice(tabletOverride)).toMatch(/@media \(min-width: 1024px\) and \(orientation: landscape\)[\s\S]*?max-width: 1240px !important/);
+  });
