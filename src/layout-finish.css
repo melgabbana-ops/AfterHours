@@ -1523,3 +1523,21 @@
     padding-inline: 16px !important; padding-top: clamp(205px, 55vw, 238px) !important;
   }
 }
+
+
+/* Tablet content widths must win after the shared phone-first rules above.
+   tablet-layout.css is imported earlier, so its 1120/1240px contracts were
+   otherwise overwritten by the later 900px shared-main rule. */
+@media (min-width: 700px) {
+  .app > main:not(.ah-reference-home) {
+    width: min(100%, 1120px) !important;
+    max-width: 1120px !important;
+  }
+}
+
+@media (min-width: 1024px) and (orientation: landscape) {
+  .app > main:not(.ah-reference-home) {
+    width: min(100%, 1240px) !important;
+    max-width: 1240px !important;
+  }
+}
