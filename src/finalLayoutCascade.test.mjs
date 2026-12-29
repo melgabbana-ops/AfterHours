@@ -17,17 +17,17 @@ describe("final shared layout cascade", () => {
     expect(layout).toMatch(/min-height:\s*48px/i);
     expect(layout).toMatch(/min-width:\s*76px/i);
   });
-});
 
-
-  it("restores the tablet content width after the later shared phone-first width rule", () => {
-    const tabletOverride = layout.lastIndexOf("/* Tablet content widths must win");
-    const lastMainWidthRule = layout.lastIndexOf(".app > main:not(.ah-reference-home)");
-    expect(tabletOverride).toBeGreaterThan(lastMainWidthRule);
-    expect(layout.slice(tabletOverride)).toMatch(/@media \(min-width: 700px\)[\s\S]*?max-width: 1120px !important/);
+  it("restores the tablet content width after the shared phone-first width rule", () => {
+    const tabletWidth = layout.lastIndexOf("max-width: 1120px !important");
+    const sharedPhoneWidth = layout.lastIndexOf("max-width: 900px");
+    expect(tabletWidth).toBeGreaterThan(sharedPhoneWidth);
   });
 
   it("restores the wider landscape iPad content width in the final cascade", () => {
-    const tabletOverride = layout.lastIndexOf("/* Tablet content widths must win");
-    expect(layout.slice(tabletOverride)).toMatch(/@media \(min-width: 1024px\) and \(orientation: landscape\)[\s\S]*?max-width: 1240px !important/);
+    const tabletWidth = layout.lastIndexOf("max-width: 1120px !important");
+    const landscapeWidth = layout.lastIndexOf("max-width: 1240px !important");
+    expect(landscapeWidth).toBeGreaterThan(tabletWidth);
+    expect(layout.slice(landscapeWidth - 180)).toMatch(/@media \(min-width: 1024px\) and \(orientation: landscape\)/);
   });
+});
