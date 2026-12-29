@@ -29,6 +29,6 @@ describe("final shared layout cascade", () => {
     const tabletWidth = layout.lastIndexOf("max-width: 1120px !important");
     const landscapeWidth = layout.lastIndexOf("max-width: 1240px !important");
     expect(landscapeWidth).toBeGreaterThan(tabletWidth);
-    expect(layout.slice(landscapeWidth - 180)).toMatch(/@media \\(min-width: 1024px\\) and \\(orientation: landscape\\)/);
+    expect(layout.slice(landscapeWidth - 180)).toContain("@media (min-width: 1024px) and (orientation: landscape)");
   });
 });
