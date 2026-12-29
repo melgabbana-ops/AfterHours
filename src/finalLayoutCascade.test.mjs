@@ -22,8 +22,8 @@ describe("final shared layout cascade", () => {
 
   it("restores the tablet content width after the later shared phone-first width rule", () => {
     const tabletOverride = layout.lastIndexOf("/* Tablet content widths must win");
-    const sharedWidthRule = layout.lastIndexOf("max-width: 900px");
-    expect(tabletOverride).toBeGreaterThan(sharedWidthRule);
+    const lastMainWidthRule = layout.lastIndexOf(".app > main:not(.ah-reference-home)");
+    expect(tabletOverride).toBeGreaterThan(lastMainWidthRule);
     expect(layout.slice(tabletOverride)).toMatch(/@media \(min-width: 700px\)[\s\S]*?max-width: 1120px !important/);
   });
 
