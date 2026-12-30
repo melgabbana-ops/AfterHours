@@ -2153,3 +2153,12 @@
     max-width: 1240px !important;
   }
 }
+
+/* The final shared 2-column Home rule is imported after reference-home.css.
+   Reassert the tablet 4-column layout here, at equal specificity and later order. */
+@media (min-width: 700px) {
+  .ah-reference-home .grid.home-shortcuts {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+}
