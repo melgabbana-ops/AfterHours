@@ -3,7 +3,7 @@ import type { Screen } from "./types";
 const DEEP_LINK_SCREENS: readonly Screen[] = [
   "game", "gameSelect", "complete", "profile", "admin", "insights", "radio",
   "aftercare", "prompts", "safety", "store", "onboarding", "controlroom",
-  "missions", "legal", "social", "lovense", "daily", "capture", "cinematic", "couples", "settings", "journal",
+  "missions", "legal", "social", "lovense", "daily", "capture", "cinematic", "couples", "settings", "journal", "consent",
 ];
 
 export function initialScreenFromSearch(search: string): Screen {
@@ -19,7 +19,8 @@ function isProtectedPublicRoute(params: URLSearchParams): boolean {
   return params.has("stop")
     || params.has("couple")
     || params.get("screen") === "safety"
-    || params.get("screen") === "legal";
+    || params.get("screen") === "legal"
+    || params.get("screen") === "consent";
 }
 
 export function shouldShowColdIntro(search: string): boolean {

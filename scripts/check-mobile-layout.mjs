@@ -78,14 +78,27 @@ const checks = [
   ["cold-open reduced motion disables entrance animation and transitions", coldOpenStyles.includes(".cold-open-copy{animation:none!important;filter:none!important;transform:none!important}") && coldOpenStyles.includes(".cold-open-screen *{scroll-behavior:auto!important;transition:none!important}")],
   ["settings screen collapses to one column on phones", settingsStyles.includes("@media(max-width:700px)") && settingsStyles.includes("grid-template-columns:1fr")],
   ["settings screen uses a two-column tablet and desktop grid", settingsStyles.includes("grid-template-columns:repeat(2,minmax(0,1fr))")],
-  ["Home shortcut grid has exactly one authoritative column declaration", (referenceHomeStyles.match(/\.ah-reference-home \.grid\.home-shortcuts\s*\{[^}]*grid-template-columns/g) ?? []).length === 1],
+  ["Home shortcut grid has one authoritative two-column rule in the final shared layer", (layoutFinishStyles.match(/\.ah-reference-home \.grid\.home-shortcuts\s*\{[^}]*grid-template-columns:\s*repeat\(2,/g) ?? []).length === 1],
+  ["tablet Home shortcut grid restores four columns after the final mobile rule", /@media \(min-width: 700px\)\s*\{\s*\.ah-reference-home \.grid\.home-shortcuts\s*\{\s*grid-template-columns:\s*repeat\(4,/s.test(layoutFinishStyles)],
   ["Home shortcut grid matches its four-destination layout", (homeShortcutsMarkup.match(/<button className="tile"/g) ?? []).length === 4 && /onClick=\{\(\)=>setScreen\("profile"\)\}/.test(homeShortcutsMarkup)],
   ["final shared layout stylesheet is imported after legacy and tablet styles", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./tablet-layout.css";')],
   ["final shared layout stylesheet is imported after visual polish and included in mobile cascade checks", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./visual-polish.css";') && styles.includes(visualPolishStyles) && styles.includes(layoutFinishStyles)],
   ["STOP/PAUSE controls keep 48px height and 76px minimum width in the final shared layer", layoutFinishStyles.includes(".app .stop-controller button") && /min-height:\s*48px/i.test(layoutFinishStyles) && /min-width:\s*76px/i.test(layoutFinishStyles)],
+  ["emergency STOP/PAUSE layer stays above the fixed bottom navigation", (() => {
+    const stopRules = [...layoutFinishStyles.matchAll(/\.app\s+\.stop-controller\s*\{([^}]*)\}/g)]
+      .map((match) => match[1])
+      .filter((rule) => /z-index\s*:/i.test(rule));
+    const navRules = [...baseStyles.matchAll(/nav\[aria-label=["']Hoofdnavigatie["']\]\s*\{([^}]*)\}/g)]
+      .filter((match) => /z-index\s*:/i.test(match[1]));
+    const stopZ = Number(stopRules.at(-1)?.match(/z-index:\s*(\d+)/i)?.[1] ?? 0);
+    const navZ = Number(navRules.at(-1)?.[1].match(/z-index:\s*(\d+)/i)?.[1] ?? 0);
+    return stopZ > navZ && navZ > 0;
+  })()],
   ["shared layout prevents horizontal viewport drift without creating a scroll container", /\.app\s*\{[^}]*overflow-x:\s*clip/i.test(layoutFinishStyles) && /\.app\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
   ["BDSM persona selector wraps its labels on every viewport", /className="character-segment wrap"\s+role="group"\s+aria-label=\{t\("BDSM-profielnaam",\s*"BDSM profile name"\)\}/.test(characterStudioSource)],
   ["Character Studio persona controls keep 44px touch targets and wrap long labels", layoutFinishStyles.includes(".character-studio .character-segment.wrap button") && /min-height:\s*44px/i.test(layoutFinishStyles) && /overflow-wrap:\s*anywhere/i.test(layoutFinishStyles)],
+  ["Character Studio narrow-phone override preserves the 44px touch target", /@media\s*\(max-width:\s*520px\)[\s\S]*?\.app \.character-segment\.wrap button\s*\{[^}]*min-height:\s*44px\s*;/i.test(layoutFinishStyles)],
+  ["Character Studio compact-phone override preserves the 44px touch target through 560px", /@media\s*\(max-width:\s*560px\)[\s\S]*?\.app \.character-segment\.wrap button\s*\{[^}]*min-height:\s*44px\s*;/i.test(layoutFinishStyles)],
   ["Character Studio consent-independent appearance toggles remain easy to tap", layoutFinishStyles.includes(".character-studio .character-mask-toggle") && /min-height:\s*48px/i.test(layoutFinishStyles)],
   ["Character Studio stacks its portrait and identity copy at 360px and below", layoutFinishStyles.includes("@media (max-width: 360px)") && layoutFinishStyles.includes(".character-studio .character-preview {\n    grid-template-columns: minmax(0, 1fr) !important;")],
   ["Character Studio portrait frame stays centered and bounded on narrow phones", layoutFinishStyles.includes(".character-studio .character-preview .character-art-frame") && layoutFinishStyles.includes("width: min(100%, 220px);") && layoutFinishStyles.includes("margin-inline: auto;")],
@@ -118,7 +131,12 @@ const checks = [
 
 
 checks.push(
-  ["Games navigation aria-current covers every route that activates its tab", mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"||screen==="insights"?"page":undefined}')],
+  ["final navigation layer preserves left, right and bottom device safe areas", layoutFinishStyles.includes("padding: 7px max(10px, env(safe-area-inset-right,0px)) calc(7px + env(safe-area-inset-bottom,0px)) max(10px, env(safe-area-inset-left,0px)) !important;")],
+  ["final shared layer keeps app-scoped keyboard focus visible after legacy styles", layoutFinishStyles.includes(".app :where(button, a, input, textarea, select, [tabindex]):focus-visible") && layoutFinishStyles.includes("outline: 2px solid var(--ah-layout-focus)")],
+  ["primary navigation exposes exactly five distinct destinations including Insights", (() => { const nav = mainSource.match(/<nav aria-label="Hoofdnavigatie">([\s\S]*?)<\/nav>/)?.[1] ?? ""; return (nav.match(/<button\b/g) ?? []).length === 5 && nav.includes("<span>Insights</span>") && nav.includes('setScreen("insights")'); })()],
+  ["primary navigation uses one authoritative five-column grid, retains the tablet/desktop layout section and wraps labels", (layoutFinishStyles.match(/grid-template-columns:\s*repeat\(5,\s*minmax\(0,\s*1fr\)\)/g) ?? []).length === 1 && layoutFinishStyles.includes("@media (min-width: 700px)") && /\.app\s*>\s*nav button span\s*\{[^}]*overflow-wrap:\s*anywhere/s.test(layoutFinishStyles)],
+  ["Games navigation aria-current covers every route that activates its tab", mainSource.includes('aria-current={screen==="game"||screen==="gameSelect"||screen==="complete"||screen==="consent"||screen==="cinematic"||screen==="prompts"||screen==="couples"?"page":undefined}')],
+  ["Insights has its own accessible navigation destination", mainSource.includes('aria-current={screen==="insights"?"page":undefined}') && mainSource.includes("<Sparkles/><span>Insights</span>")],
   ["Profile navigation aria-current covers profile, settings and admin routes", mainSource.includes('aria-current={screen==="profile"||screen==="settings"||screen==="admin"?"page":undefined}')],
 );
 
