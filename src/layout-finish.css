@@ -2137,6 +2137,15 @@
 }
 
 
+/* Home shortcuts: authoritative two-column phone layout.
+   The tablet override below is deliberately later in this final cascade layer. */
+.ah-reference-home .grid.home-shortcuts {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 10px !important;
+  margin: 0 0 18px !important;
+}
+
 /* Tablet content widths must win after the shared phone-first rules above.
    This stylesheet is imported after tablet-layout.css, so these final
    contracts prevent the shared 900px rule from narrowing iPad content. */
