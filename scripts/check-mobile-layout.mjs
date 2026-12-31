@@ -114,6 +114,10 @@ const checks = [
   ["privacy mode masks private details without masking safety controls", referencePagesStyles.includes(".app.privacy-mode .profile h2") && referencePagesStyles.includes(".app.privacy-mode .cw-decrypted p") && !referencePagesStyles.includes(".app.privacy-mode .stop-controller")],
   ["tablet media frame choices use three comfortable columns", tabletStyles.includes(".media-frame-picker > div") && tabletStyles.includes("grid-template-columns: repeat(3, minmax(0, 1fr)) !important;")],
   ["tablet capture consent spans the complete control row", tabletStyles.includes(".media-capture-controls > .media-consent-check") && tabletStyles.includes("grid-column: 1 / -1 !important;")],
+
+  ["Game Selection keeps a readable single-column stack on narrow phones", /@media \(max-width: 360px\)[\s\S]*?\.app \.game-select-screen \.game-select-grid\s*\{[^}]*gap:\s*10px\s*!important/i.test(layoutFinishStyles)],
+  ["Game Selection narrow-phone cards retain a bounded height and readable copy", /\.app \.game-select-screen \.experience-choice\s*\{[^}]*min-height:\s*196px\s*!important/i.test(layoutFinishStyles) && /\.app \.game-select-screen \.experience-choice > small\s*\{[^}]*font-size:\s*12px\s*!important/i.test(layoutFinishStyles)],
+
 ];
 
 
