@@ -1523,3 +1523,26 @@
     padding-inline: 16px !important; padding-top: clamp(205px, 55vw, 238px) !important;
   }
 }
+
+
+/* Compact Game Selection only on the narrowest phones. Keep the existing
+   single-column reading order and preserve the larger phone/tablet layouts. */
+@media (max-width: 360px) {
+  .app .game-select-screen {
+    padding-inline: 12px !important;
+  }
+
+  .app .game-select-screen .game-select-grid {
+    gap: 10px !important;
+  }
+
+  .app .game-select-screen .experience-choice {
+    min-height: 196px !important;
+    padding: 17px !important;
+  }
+
+  .app .game-select-screen .experience-choice > small {
+    font-size: 12px !important;
+    line-height: 1.55 !important;
+  }
+}
