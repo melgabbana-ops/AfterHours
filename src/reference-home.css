@@ -235,7 +235,6 @@
 
 /* Approved mobile home: stacked destinations and four-item bottom navigation. */
 .ah-reference-home .grid.home-shortcuts{
- grid-template-columns:minmax(0,1fr)!important;
  gap:8px!important;
  margin:0 0 16px!important;
 }
