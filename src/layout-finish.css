@@ -1523,3 +1523,14 @@
     padding-inline: 16px !important; padding-top: clamp(205px, 55vw, 238px) !important;
   }
 }
+
+/* Home shortcut grid: the final shared layer owns the responsive column count. */
+.ah-reference-home .grid.home-shortcuts {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+}
+
+@media (min-width: 700px) {
+  .ah-reference-home .grid.home-shortcuts {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  }
+}
