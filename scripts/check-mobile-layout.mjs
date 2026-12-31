@@ -122,6 +122,12 @@ checks.push(
   ["Profile navigation aria-current covers profile, settings and admin routes", mainSource.includes('aria-current={screen==="profile"||screen==="settings"||screen==="admin"?"page":undefined}')],
 );
 
+checks.push(
+  ["Consent introduction keeps 14px readable copy in the final shared layer", layoutFinishStyles.includes(".consent-screen .consent-visual p {\n  font-size: 14px !important;")],
+  ["Consent agreements and progress keep readable text", layoutFinishStyles.includes(".consent-screen .consent-check {\n  font-size: 14px;") && layoutFinishStyles.includes(".consent-screen .consent-checks-help,\n.consent-screen .consent-checks-progress {\n  font-size: 13px !important;")],
+  ["Consent safety and navigation controls retain 48px minimum touch height", layoutFinishStyles.includes(".consent-screen .consent-boundaries {\n  font-size: 13px;\n  line-height: 1.5;\n  min-height: 48px;") && layoutFinishStyles.includes(".consent-screen .consent-submit,\n.consent-screen .back {\n  font-size: 13px;\n  min-height: 48px;")],
+);
+
 const failed = checks.filter(([, passed]) => !passed);
 for (const [label, passed] of checks) {
   console.log((passed ? "PASS " : "FAIL ") + label);
