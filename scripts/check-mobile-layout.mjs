@@ -122,6 +122,15 @@ checks.push(
   ["Profile navigation aria-current covers profile, settings and admin routes", mainSource.includes('aria-current={screen==="profile"||screen==="settings"||screen==="admin"?"page":undefined}')],
 );
 
+
+  ["fixed session controls remain visible above page content and respect the mobile safe area", /\\.stop-controller\\s*\\{(?=[^}]*position:\\s*fixed)(?=[^}]*z-index:\\s*8)(?=[^}]*bottom:\\s*calc\\(\\s*\\d+px\\s*\\+\\s*env\\(safe-area-inset-bottom)/i.test(baseStyles)],
+  ["session controls expose distinct pause and immediate stop actions", mainSource.includes('className="stop-controller-pause"') && mainSource.includes('className="stop-controller-stop"')],
+  ["local emergency stop is applied before any remote revocation request", (() => {
+    const localStop = mainSource.indexOf("applyLocalEmergencyStop({loadState,saveState,clearTimer},now)");
+    const remoteRevocation = mainSource.indexOf("void revokeRemoteConsent(remoteContext.session.id,now)");
+    return localStop >= 0 && remoteRevocation > localStop;
+  })()],
+
 const failed = checks.filter(([, passed]) => !passed);
 for (const [label, passed] of checks) {
   console.log((passed ? "PASS " : "FAIL ") + label);
