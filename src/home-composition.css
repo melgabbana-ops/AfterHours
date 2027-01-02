@@ -1,0 +1,166 @@
+/* AFTER HOURS · Home composition reset
+   One explicit owner for the Home hero and shortcut grid. This replaces the
+   conflicting stacked/row/3-column declarations in earlier reference layers. */
+
+.app > main.ah-reference-home {
+  width: min(100%, 1120px) !important;
+  max-width: 1120px !important;
+  margin-inline: auto !important;
+  padding: clamp(14px, 2.4vw, 28px) clamp(14px, 3vw, 32px) calc(104px + env(safe-area-inset-bottom)) !important;
+  box-sizing: border-box !important;
+  overflow: visible !important;
+}
+
+.ah-reference-home .hero.home-hero {
+  width: 100% !important;
+  min-height: clamp(390px, 58vw, 560px) !important;
+  margin: 0 0 18px !important;
+  padding: clamp(150px, 23vw, 230px) clamp(20px, 4vw, 42px) 28px !important;
+  box-sizing: border-box !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: flex-end !important;
+  gap: 10px !important;
+  border: 1px solid rgba(211,174,112,.24) !important;
+  border-radius: 12px !important;
+  background-image:
+    linear-gradient(180deg, rgba(0,0,0,.08) 0%, rgba(0,0,0,.12) 34%, rgba(5,4,3,.9) 100%),
+    url("/AfterHours/visuals/reference-home.svg") !important;
+  background-position: center 32%, center 32% !important;
+  background-size: cover, cover !important;
+  background-repeat: no-repeat !important;
+}
+
+.ah-reference-home .hero.home-hero .home-wordmark {
+  top: clamp(18px, 3vw, 30px) !important;
+  width: min(220px, 48vw) !important;
+  max-height: 70px !important;
+}
+
+.ah-reference-home .hero.home-hero > .eyebrow,
+.ah-reference-home .hero.home-hero h2,
+.ah-reference-home .hero.home-hero .home-intro,
+.ah-reference-home .hero.home-hero .home-level,
+.ah-reference-home .hero.home-hero .home-start {
+  position: relative !important;
+  z-index: 1 !important;
+  width: min(100%, 560px) !important;
+  max-width: 560px !important;
+  margin-inline: 0 !important;
+}
+
+.ah-reference-home .hero.home-hero h2 {
+  font-size: clamp(30px, 5vw, 48px) !important;
+  line-height: 1.05 !important;
+  overflow-wrap: anywhere !important;
+}
+
+.ah-reference-home .hero.home-hero .home-intro {
+  font-size: clamp(13px, 1.5vw, 15px) !important;
+  line-height: 1.6 !important;
+}
+
+.ah-reference-home .hero.home-hero .home-level {
+  display: flex !important;
+  align-items: center !important;
+  gap: 12px !important;
+}
+
+.ah-reference-home .hero.home-hero .home-start {
+  width: min(100%, 320px) !important;
+  min-height: 52px !important;
+  justify-content: center !important;
+}
+
+.ah-reference-home .grid.home-shortcuts {
+  display: grid !important;
+gap: 10px !important;
+  width: 100% !important;
+  margin: 0 0 18px !important;
+}
+
+.ah-reference-home .home-shortcuts .tile {
+  width: 100% !important;
+  min-width: 0 !important;
+  min-height: 76px !important;
+  padding: 14px 16px !important;
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 12px !important;
+  box-sizing: border-box !important;
+  border: 1px solid rgba(211,174,112,.38) !important;
+  border-radius: 9px !important;
+  background: linear-gradient(135deg, rgba(37,27,17,.98), rgba(8,7,6,.99)) !important;
+  text-align: left !important;
+}
+
+.ah-reference-home .home-shortcuts .tile > svg:first-child {
+  width: 21px !important;
+  height: 21px !important;
+  flex: 0 0 auto !important;
+}
+
+.ah-reference-home .home-shortcuts .tile span {
+  min-width: 0 !important;
+  font-size: 11px !important;
+  line-height: 1.35 !important;
+  overflow-wrap: anywhere !important;
+}
+
+.ah-reference-home .home-shortcuts .tile .shortcut-arrow {
+  width: 15px !important;
+  height: 15px !important;
+  flex: 0 0 auto !important;
+  margin-left: auto !important;
+}
+
+.ah-reference-home .home-more {
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+@media (min-width: 760px) {
+  .ah-reference-home .hero.home-hero {
+    min-height: 500px !important;
+    padding-top: 210px !important;
+  }
+  .ah-reference-home .home-shortcuts .tile {
+    min-height: 82px !important;
+    padding: 12px !important;
+    gap: 9px !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .app > main.ah-reference-home {
+    padding-inline: 12px !important;
+  }
+  .ah-reference-home .hero.home-hero {
+    min-height: 390px !important;
+    padding: 164px 16px 22px !important;
+    gap: 8px !important;
+  }
+  .ah-reference-home .hero.home-hero .home-wordmark {
+    width: min(190px, 58vw) !important;
+  }
+  .ah-reference-home .grid.home-shortcuts {
+    gap: 8px !important;
+  }
+  .ah-reference-home .home-shortcuts .tile {
+    min-height: 68px !important;
+    padding: 11px 9px !important;
+    gap: 8px !important;
+  }
+  .ah-reference-home .home-shortcuts .tile span {
+    font-size: 10px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ah-reference-home .home-shortcuts .tile {
+    transition: none !important;
+  }
+}
