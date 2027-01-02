@@ -16,6 +16,7 @@ import"./cinematic-world.css";
 import"./tablet-layout.css";
 import"./visual-polish.css";
 import"./layout-finish.css";
+import "./home-composition.css";
 import ConsentScreen from "./ConsentScreen";
 
 
