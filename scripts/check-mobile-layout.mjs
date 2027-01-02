@@ -22,7 +22,8 @@ const [html, baseStyles, cinematicStyles, meditationStyles, rankStyles, worldAtm
 ]);
 const visualPolishStyles = await readFile("src/visual-polish.css", "utf8");
 const layoutFinishStyles = await readFile("src/layout-finish.css", "utf8");
-const styles = baseStyles + "\n" + cinematicStyles + "\n" + meditationStyles + "\n" + rankStyles + "\n" + worldAtmosphereStyles + "\n" + worldExperienceStyles + "\n" + referenceHomeStyles + "\n" + referencePagesStyles + "\n" + tabletStyles + "\n" + coldOpenStyles + "\n" + settingsStyles + "\n" + visualPolishStyles + "\n" + layoutFinishStyles;
+const homeCompositionStyles = await readFile("src/home-composition.css", "utf8");
+const styles = baseStyles + "\n" + cinematicStyles + "\n" + meditationStyles + "\n" + rankStyles + "\n" + worldAtmosphereStyles + "\n" + worldExperienceStyles + "\n" + referenceHomeStyles + "\n" + referencePagesStyles + "\n" + tabletStyles + "\n" + coldOpenStyles + "\n" + settingsStyles + "\n" + visualPolishStyles + "\n" + layoutFinishStyles + "\n" + homeCompositionStyles;
 const screenTypes = await readFile("src/types.ts", "utf8");
 const characterStudioSource = await readFile("src/CharacterStudio.tsx", "utf8");
 
@@ -78,9 +79,10 @@ const checks = [
   ["cold-open reduced motion disables entrance animation and transitions", coldOpenStyles.includes(".cold-open-copy{animation:none!important;filter:none!important;transform:none!important}") && coldOpenStyles.includes(".cold-open-screen *{scroll-behavior:auto!important;transition:none!important}")],
   ["settings screen collapses to one column on phones", settingsStyles.includes("@media(max-width:700px)") && settingsStyles.includes("grid-template-columns:1fr")],
   ["settings screen uses a two-column tablet and desktop grid", settingsStyles.includes("grid-template-columns:repeat(2,minmax(0,1fr))")],
-  ["Home shortcut grid has exactly one authoritative column declaration", (referenceHomeStyles.match(/\.ah-reference-home \.grid\.home-shortcuts\s*\{[^}]*grid-template-columns/g) ?? []).length === 1],
+  ["Home shortcut grid column ownership lives only in the final shared layer", (referenceHomeStyles.match(/\.ah-reference-home \.grid\.home-shortcuts\s*\{[^}]*grid-template-columns/g) ?? []).length === 0 && (layoutFinishStyles.match(/\.ah-reference-home \.grid\.home-shortcuts\s*\{[^}]*grid-template-columns/g) ?? []).length === 2 && /grid-template-columns:\s*repeat\(2,\s*minmax\(0,\s*1fr\)\)/.test(layoutFinishStyles) && /grid-template-columns:\s*repeat\(4,\s*minmax\(0,\s*1fr\)\)/.test(layoutFinishStyles)],
   ["Home shortcut grid matches its four-destination layout", (homeShortcutsMarkup.match(/<button className="tile"/g) ?? []).length === 4 && /onClick=\{\(\)=>setScreen\("profile"\)\}/.test(homeShortcutsMarkup)],
   ["final shared layout stylesheet is imported after legacy and tablet styles", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./tablet-layout.css";')],
+  ["Home composition stylesheet is imported after the shared layout layer", mainSource.includes('import "./home-composition.css";') && mainSource.indexOf('import "./home-composition.css";') > mainSource.indexOf('import"./layout-finish.css";') && styles.includes(homeCompositionStyles)],
   ["final shared layout stylesheet is imported after visual polish and included in mobile cascade checks", mainSource.includes('import"./layout-finish.css";') && mainSource.indexOf('import"./layout-finish.css";') > mainSource.indexOf('import"./visual-polish.css";') && styles.includes(visualPolishStyles) && styles.includes(layoutFinishStyles)],
   ["STOP/PAUSE controls keep 48px height and 76px minimum width in the final shared layer", layoutFinishStyles.includes(".app .stop-controller button") && /min-height:\s*48px/i.test(layoutFinishStyles) && /min-width:\s*76px/i.test(layoutFinishStyles)],
   ["shared layout prevents horizontal viewport drift without creating a scroll container", /\.app\s*\{[^}]*overflow-x:\s*clip/i.test(layoutFinishStyles) && /\.app\s*\{[^}]*min-width:\s*0/i.test(layoutFinishStyles)],
